@@ -144,7 +144,7 @@ src/
   lib/i18n.ts             shared UI strings, date formatting
   lib/links.ts            WhatsApp/phone/email links with ref codes + UTM helper
   layouts/BaseLayout.astro  <head>: SEO, hreflang, OG, fonts, JSON-LD
-  components/             Header, Footer, EmergencyBar, AuthorBox, References, Disclosure, …
+  components/             Header, Footer, AuthorBox, References, Disclosure, …
   content/pages/          topic-page copy (AR + EN data)
   content/articles/       article copy (AR + EN data), index.ts collects them
   content/refs.ts         verified references

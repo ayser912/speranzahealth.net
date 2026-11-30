@@ -1,7 +1,7 @@
 ---
 /**
- * Footer (redesigned 24 Nov 2026, Aissar items 11–14):
- * - brand + short description (no founder line, no emergency line — the emergency strip stays at the top of every page);
+ * Footer (redesigned 24 Nov 2026, Aissar items 11–14; 30 Nov 2026 items 1–2):
+ * - logo + name only (no description), on the start side: right in Arabic, left in English;
  * - one bar with three menus («العناية بالجروح», «للكوادر الصحية», «روابط»): each opens when the mouse points at it
  *   (or on click / tap / keyboard) and the visitor picks a link;
  * - under the bar, the contact links as small 3D icons (ContactIcons).
@@ -26,7 +26,6 @@ const menus = [
   <div class="wrap">
     <div class="footer-about">
       <h2 class="footer-brand"><img src={site.logo.mark} width="40" height="40" alt="" loading="lazy" decoding="async" />{site.siteName[lang]}</h2>
-      <p>{s.footerAbout}</p>
     </div>
     <nav class="footer-bar" aria-label={lang === 'ar' ? 'روابط الموقع' : 'Site links'}>
       {menus.map((m) => (

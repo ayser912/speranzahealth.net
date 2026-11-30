@@ -35,7 +35,6 @@
   /* ---------- Page-to-page transition (browsers that support it) ---------- */
   @view-transition { navigation: auto; }
   .site-header { view-transition-name: site-header; }
-  .emergency { view-transition-name: emergency; }
   /* Motion style 3: a green circle grows from the point you clicked until it fills the screen, then shrinks
      away to reveal the new page. BaseLayout's head script shows .vt-ripple (with --vt-x/--vt-y) only while
      a page transition runs; browsers without cross-page transitions simply change page. */
@@ -110,6 +109,7 @@
   .js .nav-scrim.open { clip-path: circle(150vmax at var(--cx, 100%) var(--cy, 0)); transition: clip-path 760ms var(--ease-ripple), opacity 300ms var(--ease-std), visibility 0s; }
   .js .site-nav.open .nav-list > li { animation: menu-item 520ms var(--ease-out) both; animation-delay: calc(140ms + var(--i, 0) * 50ms); }
   @keyframes menu-item { from { opacity: 0; transform: scale(0.94) translateY(6px); } }
+  .js .site-nav.open .nav-search { animation: menu-item 520ms var(--ease-out) 100ms both; }
   .js .site-nav .sub { transition: grid-template-rows 340ms var(--ease-out), visibility 0s linear 340ms; }
   .js .site-nav .sub.open { transition: grid-template-rows 340ms var(--ease-out), visibility 0s; }
   .sub-toggle svg, .fmenu-toggle svg { transition: transform var(--dur-2) var(--ease-out); }
@@ -159,6 +159,14 @@
   .c3d:hover .c3d-tip, .c3d:focus-visible .c3d-tip { transition: opacity 200ms var(--ease-std), transform 260ms var(--ease-out), visibility 0s; }
   .c3d-list li { animation: c3d-in 700ms var(--ease-out) both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
   @keyframes c3d-in { from { opacity: 0; transform: translateY(14px) scale(0.85); } }
+
+  /* ---------- Homepage moving strip (30 Nov 2026, item 8) ----------
+     Two copies of the text side by side; moving by one copy (50%) loops without a jump.
+     Arabic reads from the right, so the text travels to the right there. */
+  .tk-track { animation: ticker var(--tk-dur, 40s) linear infinite; will-change: transform; }
+  html[dir='rtl'] .tk-track { animation-name: ticker-rtl; }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+  @keyframes ticker-rtl { to { transform: translateX(50%); } }
 
   /* ---------- Small panels ---------- */
   .consent:not([hidden]) { animation: rise 420ms var(--ease-out) both; }
