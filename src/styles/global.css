@@ -581,14 +581,6 @@ main#main::before { content: ''; position: absolute; inset: -4rem -10% auto; hei
 .brand-hero h1 .h1-title { max-width: 30rem; }
 .brand-logo { overflow: visible; }
 
-/* Compact introduction (24 Nov 2026, item 2). 30 Nov 2026 (item 7): no logo and no visible name, only the
-   small «Speranza · الأمل» label and the one-line promise. */
-.hero-compact { padding-block: clamp(1.1rem, 2.6vw, 1.75rem); }
-.hero-compact .wrap { grid-template-columns: minmax(0, 1fr); gap: 0; }
-.hero-compact .brand-eyebrow { margin-bottom: 0.5rem; padding-block: 0.15rem; }
-.hero-compact h1 { margin: 0; font-size: clamp(1.25rem, 1rem + 1vw, 1.7rem); line-height: 1.5; }
-.hero-compact h1 .h1-title { font-size: 1em; font-weight: 700; color: var(--teal-deep); margin: 0; max-width: none; }
-
 /* Moving strip right above the two announcements (30 Nov 2026, item 8): the platform description scrolls
    slowly and never stops (to the right in Arabic, to the left in English, animation in motion.css). It
    stands still only for visitors whose device asks for reduced motion, and wraps onto several lines. */

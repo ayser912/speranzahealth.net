@@ -7,8 +7,8 @@
  * 3) the awareness videos.
  * Removed from the homepage: the meaning of «Speranza», why we created it, the services list, the
  * multidisciplinary team, how we work, and the featured articles (all still covered on their own pages).
- * 30 Nov 2026 (Aissar items 3, 7, 8): no logo and no visible name in the introduction (the name stays in the
- * <h1> for search engines and screen readers); the description is a small moving strip right above the two
+ * 30 Nov 2026 (Aissar items 3, 7, 8 + follow-up): no introduction band at all (the name and promise stay in a
+ * visually hidden <h1> for search engines and screen readers); the description is a small moving strip right above the two
  * announcements; the contact section at the bottom is gone (the footer has the contact icons).
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -72,17 +72,9 @@ const live = flags.remoteConsultationLive;
 const remoteHref = live ? path(lang, 'consult') : `${path(lang, 'contact')}?reason=remote`;
 ---
 <BaseLayout lang={lang} pageKey="home" title={copy.title} description={copy.description} schema={schema}>
-  <section class="hero brand-hero hero-compact">
-    <div class="wrap">
-      <div class="hc-text">
-        <p class="brand-eyebrow"><span lang="it">Speranza</span> · {lang === 'ar' ? 'الأمل' : 'Hope'}</p>
-        <h1><span class="visually-hidden">{copy.h1}{lang === 'ar' ? '، ' : ': '}</span><span class="h1-title">{copy.h1Sub}</span></h1>
-      </div>
-    </div>
-  </section>
-
   <section class="section promos" aria-label={copy.promos}>
     <div class="wrap">
+      <h1 class="visually-hidden">{copy.h1}{lang === 'ar' ? '، ' : ': '}{copy.h1Sub}</h1>
       <div class="ticker" data-ticker>
         <div class="tk-viewport">
           <div class="tk-track">
