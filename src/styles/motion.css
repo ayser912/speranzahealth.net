@@ -30,11 +30,11 @@
   .site-header, .site-header .wrap, .brand-logo { transition: min-height var(--dur-2) var(--ease-out), height var(--dur-2) var(--ease-out), max-height var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-std), transform var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-std); }
 
   /* ---------- Entrances (hero and page titles) ---------- */
-  .hero-ed .he-copy > * { animation: rise var(--dur-3) var(--ease-out) both; }
-  .hero-ed .he-copy > *:nth-child(2) { animation-delay: 50ms; }
-  .hero-ed .he-copy > *:nth-child(3) { animation-delay: 100ms; }
-  .hero-ed .he-copy > *:nth-child(n+4) { animation-delay: 150ms; }
-  .hero-ed .he-visual { animation: fade-in 500ms var(--ease-out) 120ms both; }
+  .hero-noir .hn-copy > * { animation: rise var(--dur-3) var(--ease-out) both; }
+  .hero-noir .hn-copy > *:nth-child(2) { animation-delay: 50ms; }
+  .hero-noir .hn-copy > *:nth-child(3) { animation-delay: 100ms; }
+  .hero-noir .hn-copy > *:nth-child(n+4) { animation-delay: 150ms; }
+  .hero-noir .hn-paths { animation: fade-in 500ms var(--ease-out) 120ms both; }
   .page-head h1 { animation: rise var(--dur-3) var(--ease-out) both; }
   .page-head .lead, .page-head .byline, .page-head .page-dates { animation: rise var(--dur-3) var(--ease-out) 60ms both; }
 
@@ -61,7 +61,7 @@
   }
   .btn:active, .header-consult:active { transform: scale(0.98); transition-duration: 80ms; }
   .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
-  .video-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(16, 55, 45, 0.22); }
+  .video-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(7, 26, 22, 0.22); }
   .video-cta:hover .play { transform: scale(1.06); }
   .arrow-i { transition: transform var(--dur-2) var(--ease-out); }
   a:hover .arrow-i, .btn:hover .arrow-i { transform: translateX(3px); }

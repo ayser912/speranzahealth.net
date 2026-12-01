@@ -10,7 +10,7 @@ interface Props { id: string; label: string; lang: Lang }
 const { id, label, lang } = Astro.props;
 const alt = lang === 'ar' ? `رسم توضيحي عام: ${label}` : `Generic illustration: ${label}`;
 
-const C = { skin: '#efd6c4', skinLine: '#d9b49c', fat: '#f7e9c8', bed: '#c96f63', bedDeep: '#a9524a', ink: '#10372d', teal: '#174b3a', gold: '#c4a15a', white: '#ffffff', grey: '#9aa7a2' };
+const C = { skin: '#efd6c4', skinLine: '#d9b49c', fat: '#f7e9c8', bed: '#c96f63', bedDeep: '#a9524a', ink: '#071a16', teal: '#0a6b52', gold: '#d4af6a', white: '#ffffff', grey: '#9aa7a2' };
 const leg = ['short-stretch', 'long-stretch', 'multilayer', 'stockings', 'wraps', 'ipc'].includes(id);
 const ostomy = ['one-piece', 'two-piece', 'closed-bag', 'drainable-bag', 'convex', 'stoma-accessories', 'irrigation'].includes(id);
 const onSkin = ['one-piece', 'two-piece', 'closed-bag', 'drainable-bag'].includes(id);
@@ -23,7 +23,7 @@ const dots = (n: number, x0: number, x1: number, y0: number, y1: number, seed = 
 };
 ---
 <svg class="dc-art" viewBox="0 0 320 180" role="img" aria-label={alt} xmlns="http://www.w3.org/2000/svg">
-  {ostomy && <rect x="0" y="0" width="320" height="180" fill={onSkin ? C.skin : '#e8eee8'} />}
+  {ostomy && <rect x="0" y="0" width="320" height="180" fill={onSkin ? C.skin : '#ddf3ec'} />}
   {id === 'one-piece' && (
     <g>
       <path d={bag(100, 24, 120, 146)} fill="#f4ead8" stroke="#c9b48f" stroke-width="2" />
@@ -72,7 +72,7 @@ const dots = (n: number, x0: number, x1: number, y0: number, y1: number, seed = 
   {id === 'stoma-accessories' && (
     <g>
       <circle cx="70" cy="90" r="34" fill="#e8c99a" />
-      <circle cx="70" cy="90" r="15" fill="#e8eee8" />
+      <circle cx="70" cy="90" r="15" fill="#ddf3ec" />
       <rect x="128" y="52" width="40" height="86" rx="8" fill={C.white} stroke={C.grey} stroke-width="2" />
       <rect x="138" y="40" width="20" height="14" rx="3" fill={C.teal} />
       <rect x="190" y="74" width="120" height="30" rx="8" fill="#d9e6e1" stroke={C.teal} stroke-width="2" />

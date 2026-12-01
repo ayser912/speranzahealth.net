@@ -2,16 +2,17 @@
 /**
  * Homepage — full editorial front page (redesign 1 Dec 2026, Aissar: «صفحة كاملة جديدة»; replaces the slim
  * 24/30 Nov homepage). Each section has its own composition so the page has rhythm, not a stack of cards:
- *  1. hero: headline, short copy, two actions, the Speranza Health emblem;
- *  2. two audience entry points: patients and families / healthcare professionals (text + one action each);
- *  3. announcements kept from the previous homepage: remote consultation + ABWM preparation;
- *  4. wound-care specialties as a numbered editorial index;
- *  5. how Speranza works (the remote-consultation pathway, as it actually runs);
- *  6. the multidisciplinary team (from `team` in site.ts);
- *  7. educational articles (newest, one featured + a list);
- *  8. healing journeys (how the private gallery protects patients; status from launch.galleryOpen);
- *  9. education and training for healthcare professionals (counts from src/content/portal.ts);
- * 10. awareness videos (kept), 11. contact.
+ *  1. hero (emerald noir, abstract line art): headline, two actions, and the two audience paths
+ *     (patients and families / healthcare professionals) — the separate audience section was merged in;
+ *  2. announcements kept from the previous homepage: remote consultation + ABWM preparation;
+ *  3. wound-care specialties as a numbered editorial index;
+ *  4. how Speranza works (the remote-consultation pathway) with the multidisciplinary team (`team` in site.ts);
+ *  5. educational articles (newest, one featured + a list);
+ *  6. healing journeys (how the private gallery protects patients; status from launch.galleryOpen);
+ *  7. education and training for healthcare professionals (counts from src/content/portal.ts);
+ *  8. awareness videos (kept), 9. contact.
+ * Design critique (Aissar, 1 Dec 2026): palette A «زمرد ليلي», dark hero, 9 sections instead of 11, three
+ * background tones only (ivory, white, emerald noir).
  * Second review (Aissar, 1 Dec 2026): nothing about the founder on the homepage (he is reached from the footer
  * «روابط» → «عن المؤسس»), and no repeated link lists between sections.
  * Every fact comes from site.ts, consult/portal data or existing page copy: no invented figures,
@@ -20,11 +21,10 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import VideoSection from '../../components/VideoSection.astro';
 import AbwmPromo from '../../components/AbwmPromo.astro';
-import LogoArt from '../../components/LogoArt.astro';
 import Icon from '../../components/Icon.astro';
 import TopicIcon from '../../components/TopicIcon.astro';
 import ContactActions from '../../components/ContactActions.astro';
-import { site, flags, team, type Lang } from '../../config/site';
+import { flags, team, type Lang } from '../../config/site';
 import { path, pages, langs, isPublic, menuLabel, proHubLabel, proItems, type PageKey } from '../../lib/routes';
 import { pageGraph } from '../../lib/schema';
 import { track } from '../../lib/links';
@@ -49,10 +49,9 @@ const copy = {
     description: 'سبيرانزا هيلث: منصة رقمية عربية للعناية بالجروح موجّهة لكل العالم: استشارة عن بعد مع المختص المعني، وتثقيف موثوق للمرضى والأسر، وتدريب للكوادر الصحية.',
     eyebrow: 'منصة عربية للعناية بالجروح',
     kicker: 'سبيرانزا هيلث',
-    h1: 'العناية بالجروح بالعلم والأمل',
+    h1a: 'العناية بالجروح', h1b: 'بالعلم والأمل',
     lead: 'منصة رقمية عربية متخصصة في العناية بالجروح لكل الناس حول العالم: استشارة عن بعد مع المختص المعني من فريق متعدد التخصصات، ومعلومة واضحة مبنية على الدليل العلمي للمرضى والأسر، وتدريب للكوادر الصحية.',
     ctaConsult: 'احجز استشارة عن بعد', ctaGuides: 'تصفّح أدلة العناية بالجروح',
-    emblem: ['استشارة عن بعد', 'تثقيف موثوق', 'تعليم وتدريب'],
     audH: 'من أين تبدأ؟',
     patients: { tag: 'للمرضى والأسر', h: 'معلومة موثوقة واستشارة عندما تحتاجها', p: 'أدلة مبسطة لكل نوع من الجروح، وفيديوهات تثقيفية قصيرة، واستشارة عن بعد مع المختص المعني.', cta: 'ابدأ من أدلة العناية بالجروح' },
     pros: { tag: 'للكوادر الصحية', h: 'التعليم والتدريب', p: 'كورسات مجانية وكورسات متقدمة، وتحضير لامتحان البورد الأمريكي، وأدوات عملية للأطباء والممرضين والصيادلة وأخصائيي العلاج الطبيعي.', cta: 'تصفّح الكورسات' },
@@ -89,10 +88,9 @@ const copy = {
     description: 'Speranza Health is an Arabic digital wound-care platform for a global audience: remote consultation with the relevant specialist, reliable education and training.',
     eyebrow: 'An Arabic wound-care platform',
     kicker: 'Speranza Health',
-    h1: 'Wound care built on evidence and hope',
+    h1a: 'Wound care built on', h1b: 'evidence and hope',
     lead: 'An Arabic digital platform dedicated to wound care, for people worldwide: remote consultation with the relevant specialist from a multidisciplinary team, clear evidence-based information for patients and families, and training for healthcare teams.',
     ctaConsult: 'Book a remote consultation', ctaGuides: 'Explore wound-care guides',
-    emblem: ['Remote consultation', 'Reliable education', 'Training'],
     audH: 'Where to start',
     patients: { tag: 'Patients and families', h: 'Reliable information, and a consultation when you need one', p: 'Plain-language guides for each type of wound, short awareness videos, and remote consultation with the relevant specialist.', cta: 'Start with the wound-care guides' },
     pros: { tag: 'Healthcare professionals', h: 'Education and training', p: 'Free and advanced courses, ABWM exam preparation and practical tools for physicians, nurses, pharmacists and physiotherapists.', cta: 'Browse the courses' },
@@ -149,49 +147,49 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
 ---
 <BaseLayout lang={lang} pageKey="home" title={copy.title} description={copy.description} schema={schema}>
 
-  <!-- 1. Hero -->
-  <section class="hero-ed" aria-labelledby="home-h1">
-    <div class="wrap he-grid">
-      <div class="he-copy">
-        <p class="eyebrow">{copy.eyebrow}</p>
-        <h1 id="home-h1"><span class="he-kicker">{copy.kicker}</span>{copy.h1}</h1>
-        <p class="he-lead">{copy.lead}</p>
+  <!-- 1. Hero (emerald noir): headline, two actions, and the two audience paths -->
+  <section class="hero-noir" aria-labelledby="home-h1">
+    <svg class="hn-art" aria-hidden="true" focusable="false" viewBox="0 0 720 620" fill="none">
+      <g stroke="currentColor" stroke-width="1">
+        <circle cx="520" cy="250" r="120" opacity=".22" />
+        <circle cx="520" cy="250" r="190" opacity=".16" />
+        <circle cx="520" cy="250" r="270" opacity=".1" />
+        <circle cx="520" cy="250" r="360" opacity=".06" />
+      </g>
+      <path class="hn-line" d="M-20 470 C 120 470 170 380 260 380 S 400 470 470 400 S 560 210 720 170" stroke-width="1.6" />
+      <path class="hn-line hn-line-2" d="M-20 520 C 140 520 200 450 300 450 S 430 520 520 450 S 610 300 720 280" stroke-width="1" />
+      <circle class="hn-dot" cx="260" cy="380" r="4" />
+      <circle class="hn-dot" cx="470" cy="400" r="4" />
+      <circle class="hn-dot hn-dot-gold" cx="640" cy="196" r="5" />
+    </svg>
+    <div class="wrap hn-grid">
+      <div class="hn-copy">
+        <p class="hn-eyebrow">{copy.eyebrow}</p>
+        <h1 id="home-h1"><span class="hn-kicker">{copy.kicker}</span>{copy.h1a} <span class="hn-glow">{copy.h1b}</span></h1>
+        <p class="hn-lead">{copy.lead}</p>
         <div class="actions">
-          <a class="btn btn-primary" href={remoteHref} {...t('hero-consult')}><Icon name="video" />{copy.ctaConsult}</a>
-          <a class="btn btn-secondary" href={path(lang, 'articles')} {...t('hero-guides')}>{copy.ctaGuides}</a>
+          <a class="btn btn-glow" href={remoteHref} {...t('hero-consult')}><Icon name="video" />{copy.ctaConsult}</a>
+          <a class="btn btn-outline-light" href={path(lang, 'articles')} {...t('hero-guides')}>{copy.ctaGuides}</a>
         </div>
       </div>
-      <div class="he-visual" aria-hidden="true">
-        <div class="he-emblem">
-          <LogoArt which="stacked" class="he-logo" width={site.logo.stackedSize.w} height={site.logo.stackedSize.h} label={site.siteName[lang]} />
-        </div>
-        <ul class="he-pillars">{copy.emblem.map((x) => <li>{x}</li>)}</ul>
-      </div>
+      <nav class="hn-paths" aria-label={copy.audH}>
+        <a class="hn-path" href={path(lang, 'articles')} {...t('path-patients')}>
+          <span class="hn-path-tag"><TopicIcon name="bandage" />{copy.patients.tag}</span>
+          <strong>{copy.patients.h}</strong>
+          <span class="hn-path-p">{copy.patients.p}</span>
+          <span class="hn-path-go">{copy.patients.cta}<Fragment set:html={arrow} /></span>
+        </a>
+        <a class="hn-path" href={path(lang, 'education')} {...t('path-pros')}>
+          <span class="hn-path-tag"><TopicIcon name="award" />{copy.pros.tag}</span>
+          <strong>{copy.pros.h}</strong>
+          <span class="hn-path-p">{copy.pros.p}</span>
+          <span class="hn-path-go">{copy.pros.cta}<Fragment set:html={arrow} /></span>
+        </a>
+      </nav>
     </div>
   </section>
 
-  <!-- 2. Two audience entry points -->
-  <section class="audiences" aria-labelledby="aud-h">
-    <div class="wrap">
-      <h2 id="aud-h" class="visually-hidden">{copy.audH}</h2>
-      <div class="aud-grid">
-        <article class="aud-panel aud-patients">
-          <p class="aud-tag"><TopicIcon name="bandage" />{copy.patients.tag}</p>
-          <h3>{copy.patients.h}</h3>
-          <p>{copy.patients.p}</p>
-          <a class="btn btn-primary" href={path(lang, 'articles')} {...t('aud-patients')}>{copy.patients.cta}<Fragment set:html={arrow} /></a>
-        </article>
-        <article class="aud-panel aud-pros">
-          <p class="aud-tag"><TopicIcon name="award" />{copy.pros.tag}</p>
-          <h3>{copy.pros.h}</h3>
-          <p>{copy.pros.p}</p>
-          <a class="btn btn-light" href={path(lang, 'education')} {...t('aud-pros')}>{copy.pros.cta}<Fragment set:html={arrow} /></a>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. Announcements (kept from the previous homepage) -->
+<!-- 2. Announcements (kept from the previous homepage) -->
   <section class="section promos" aria-label={copy.promosH}>
     <div class="wrap promo-grid">
       <article class="consult-promo" aria-labelledby="consult-promo-h">
@@ -209,7 +207,7 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
     </div>
   </section>
 
-  <!-- 4. Specialties -->
+  <!-- 3. Specialties -->
   <section class="section section-alt" aria-labelledby="spec-h">
     <div class="wrap">
       <div class="sec-head">
@@ -235,7 +233,7 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
     </div>
   </section>
 
-  <!-- 5. How it works -->
+  <!-- 4. How it works + the multidisciplinary team -->
   <section class="section" aria-labelledby="how-h">
     <div class="wrap">
       <div class="sec-head">
@@ -251,27 +249,21 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
           <li class="how-step"><span class="how-n" aria-hidden="true">{i + 1}</span><h3>{h}</h3><p>{p}</p></li>
         ))}
       </ol>
+      <div class="how-team" aria-labelledby="team-h">
+        <div>
+          <h3 id="team-h">{copy.teamH}</h3>
+          <p>{copy.teamP}</p>
+        </div>
+        <ul class="team-chips" role="list">
+          {team.map((m) => <li class={m.id === 'other' ? 'team-other' : undefined}>{m[lang]}</li>)}
+        </ul>
+      </div>
       <p class="muted how-note">{copy.remoteNote}</p>
     </div>
   </section>
 
-  <!-- 6. Team -->
-  <section class="section section-sage" aria-labelledby="team-h">
-    <div class="wrap team-ed">
-      <div>
-        <p class="eyebrow">{copy.teamEyebrow}</p>
-        <h2 id="team-h">{copy.teamH}</h2>
-        <p>{copy.teamP}</p>
-        <a class="ed-link" href={`${path(lang, 'consult')}#specialties`} {...t('team-consult')}>{copy.teamCta}<Fragment set:html={arrow} /></a>
-      </div>
-      <ul class="team-cols" role="list">
-        {team.map((m) => <li class={m.id === 'other' ? 'team-other' : undefined}>{m[lang]}</li>)}
-      </ul>
-    </div>
-  </section>
-
-  <!-- 7. Articles -->
-  <section class="section" aria-labelledby="art-h">
+<!-- 5. Articles -->
+  <section class="section section-alt" aria-labelledby="art-h">
     <div class="wrap">
       <div class="sec-head">
         <div>
@@ -304,9 +296,9 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
     </div>
   </section>
 
-  <!-- 8. Healing journeys -->
+  <!-- 6. Healing journeys -->
   {isPublic('journeys') && (
-    <section class="section section-alt" aria-labelledby="jr-h">
+    <section class="section" aria-labelledby="jr-h">
       <div class="wrap jr-grid">
         <div>
           <p class="eyebrow">{copy.jrEyebrow}{!launch.galleryOpen && ` · ${copy.jrSoon}`}</p>
@@ -321,8 +313,8 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
     </section>
   )}
 
-  <!-- 9. Education and training -->
-  <section class="section academy-band" aria-labelledby="ac-h">
+  <!-- 7. Education and training -->
+  <section class="section section-alt academy-band" aria-labelledby="ac-h">
     <div class="wrap ac-grid">
       <div class="ac-copy">
         <p class="eyebrow">{copy.acEyebrow}</p>
@@ -341,12 +333,12 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
     </div>
   </section>
 
-  <!-- 10. Awareness videos -->
-  <section class="section section-alt home-videos">
+  <!-- 8. Awareness videos -->
+  <section class="section home-videos">
     <div class="wrap"><VideoSection lang={lang} page="home" /></div>
   </section>
 
-  <!-- 11. Contact -->
+  <!-- 9. Contact -->
   <section class="section" aria-labelledby="contact-h">
     <div class="wrap">
       <div class="contact-band">
