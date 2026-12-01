@@ -11,7 +11,7 @@ export type PageKey =
   | 'home' | 'about' | 'chronic' | 'contact' | 'legal'
   | 'pressure' | 'diabeticFoot' | 'surgical' | 'npwt' | 'education' | 'articles' | 'homeVisits' | 'dressings' | 'journeys' | 'consult'
   | 'videos' | 'proVideos' | 'abwm' | 'community' | 'reportTool'
-  | 'shop' | 'policies' | 'courses';
+  | 'shop' | 'policies' | 'courses' | 'portal';
 
 interface PageDef {
   slug: string;
@@ -19,6 +19,8 @@ interface PageDef {
   built: boolean;
   /** true = built but not public yet (launch switches in src/config/launch.ts) */
   hidden?: boolean;
+  /** true = linked in menus but never indexed (sign-in / account pages): noindex, not in the sitemap, search or llms.txt */
+  noindex?: boolean;
   /** sitemap priority hint */
   priority: number;
 }
@@ -39,6 +41,8 @@ export const pages: Record<PageKey, PageDef> = {
   dressings: { slug: 'advanced-wound-dressings', nav: { ar: 'ضمادات الجروح الحديثة', en: 'Dressings' }, built: true, priority: 0.8 },
   journeys: { slug: 'healing-journeys', nav: { ar: 'معرض الحالات', en: 'Case gallery' }, built: true, priority: 0.6 },
   education: { slug: 'wound-care-education', nav: { ar: 'التعليم والتدريب', en: 'Education and training' }, built: true, priority: 0.7 },
+  /** Course portal for healthcare professionals (1 Dec 2026): sign-in, account, free courses, enrolment requests. */
+  portal: { slug: 'course-portal', nav: { ar: 'بوابة الكورسات', en: 'Course portal' }, built: true, noindex: true, priority: 0.5 },
   /** Wound-care hub (merged with the former Articles section on 15 Oct 2026): guides by wound type + articles. */
   articles: { slug: 'wound-care', nav: { ar: 'العناية بالجروح', en: 'Wound care' }, built: true, priority: 0.8 },
   homeVisits: { slug: 'home-wound-care', nav: { ar: 'الزيارات المنزلية', en: 'Home visits' }, built: false && flags.homeVisitsPage, priority: 0.8 },
@@ -66,12 +70,14 @@ export function path(lang: Lang, key: PageKey): string {
 export const isBuilt = (key: PageKey) => pages[key].built;
 /** Built AND not hidden: the only pages that may be linked, listed in the sitemap or indexed. */
 export const isPublic = (key: PageKey) => pages[key].built && !pages[key].hidden;
+/** Public AND meant for search engines: the only pages in the sitemap and llms.txt. */
+export const isIndexable = (key: PageKey) => isPublic(key) && !pages[key].noindex;
 
 /** Wound-care topic pages, shown as the "Wound care" menu group and footer column. */
 export const careNav: PageKey[] = ['chronic', 'pressure', 'diabeticFoot', 'surgical', 'npwt'];
 export const careLabel: Record<Lang, string> = { ar: 'العناية بالجروح', en: 'Wound care' };
 /** Pages for healthcare professionals, shown as the "For professionals" menu group and footer column. */
-export const proNav: PageKey[] = ['education', 'proVideos', 'abwm', 'courses', 'community', 'reportTool'];
+export const proNav: PageKey[] = ['education', 'portal', 'proVideos', 'abwm', 'courses', 'community', 'reportTool'];
 export const proLabel: Record<Lang, string> = { ar: 'للكوادر الصحية', en: 'For professionals' };
 
 /** Menu groups (rendered as submenus). Hidden pages drop out of every list automatically. */

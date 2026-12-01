@@ -30,6 +30,7 @@ npm test             # build + internal link check + SEO/structured-data check
 | Homepage (Speranza: meaning, purpose, services incl. remote consultation) | `src/pages/[lang]/index.astro` |
 | Remote consultation: specialties, providers (doctors), their hours | `src/config/consult.ts` (page: `src/pages/[lang]/remote-consultation.astro`, room: `consultation-room.astro`, browser code: `src/lib/consult-client.ts`, booking server: `gallery/lib/consult*.js`, see `gallery/README.md`) |
 | Founder page (photo, interview, figures, credentials, press, FAQ) | `src/pages/[lang]/[about].astro` (URL stays `/…/about-aissar-shawaqfeh/`, menu label “About the founder”) |
+| Course portal: free courses, advanced paid courses (syllabus), formats, audiences, lesson videos | `src/content/portal.ts` (catalogue: `src/pages/[lang]/wound-care-education.astro`; portal page: `course-portal.astro`; browser code: `src/lib/portal-client.ts`; accounts server: `gallery/lib/portal*.js`, see `gallery/README.md`). Local test: start `portal-server` and `website-dev-portal` from `.claude/launch.json` in the work folder. |
 
 ### Feature flags (`src/config/site.ts → flags`)
 

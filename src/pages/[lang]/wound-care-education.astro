@@ -1,99 +1,98 @@
 ---
+/**
+ * Education and training = the catalogue of the course portal (restructured 1 Dec 2026, Aissar):
+ * FREE courses and ADVANCED paid courses in two separate sections, each leading into the portal
+ * (/…/course-portal/: sign-in, free course viewer, enrolment requests). Course data: src/content/portal.ts.
+ */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Disclosure from '../../components/Disclosure.astro';
 import ArticleCards from '../../components/ArticleCards.astro';
-import Illustration from '../../components/Illustration.astro';
-import { profiles, type Lang } from '../../config/site';
+import AdvancedCourseCard from '../../components/AdvancedCourseCard.astro';
+import { type Lang } from '../../config/site';
 import TopicIcon from '../../components/TopicIcon.astro';
-import { path, langs, credentialsHref, isPublic, pages } from '../../lib/routes';
+import { path, langs, isPublic, pages } from '../../lib/routes';
 import { pageGraph } from '../../lib/schema';
-import { t, formatDate } from '../../lib/i18n';
+import { formatDate } from '../../lib/i18n';
 import { track } from '../../lib/links';
 import { articles } from '../../content/articles/index';
+import { freeCourses, advancedCourses, formats, audiences } from '../../content/portal';
 
 export function getStaticPaths() { return langs.map((lang) => ({ params: { lang } })); }
 const lang = Astro.params.lang as Lang;
-const s = t(lang);
-const updated = '2026-11-11';
-const youtube = profiles.find((p) => p.id === 'youtube');
+const ar = lang === 'ar';
+const updated = '2026-12-01';
+const portal = path(lang, 'portal');
+const n2 = (i: number) => String(i + 1).padStart(2, '0');
 
-const copy = {
-  ar: {
-    title: 'التعليم والتدريب في العناية بالجروح | أيسر شواقفه CWS®',
-    description: 'محاضرات وورش عمل للأطباء والممرضين والصيادلة وأخصائيي العلاج الطبيعي حول العالم في تقييم الجروح واختيار الضمادات وقرح الضغط والقدم السكري والعلاج بالضغط السلبي.',
-    h1: 'التعليم والتدريب في العناية بالجروح',
-    lead: 'محاضرات وورش عمل تطبيقية للكوادر الصحية في أي مكان في العالم، مع تركيز على الشرق الأوسط، تساعد الأطباء والممرضين والصيادلة وأخصائيي العلاج الطبيعي ومقدمي الرعاية على العناية بالجروح بثقة وأمان ووفق الدليل العلمي.',
-    topicsH: 'موضوعات التدريب',
-    topics: [
-      ['تقييم الجروح وتوثيقها', 'التاريخ الصحي، والقياس، ووصف الأنسجة والإفرازات والحواف، والتوثيق الذي يسمح بمتابعة التقدم.'],
-      ['تحضير قاع الجرح وإطار TIME', 'التعامل مع الأنسجة الميتة والعدوى والرطوبة والحواف بطريقة منظّمة.'],
-      ['اختيار الضمادات', 'اختيار الضماد حسب نوع الأنسجة وكمية الإفرازات وحالة الجلد المحيط، دون التحيز لعلامة تجارية.'],
-      ['الوقاية من قرح الضغط وتصنيفها', 'تقييم الخطر، وتغيير الوضعية، وأسطح توزيع الضغط، والتصنيف الصحيح.'],
-      ['القدم السكري', 'فحص القدم، وعلامات الخطر، وتخفيف الضغط، ومتى تكون الإحالة عاجلة.'],
-      ['أساسيات العلاج بالضغط السلبي NPWT', 'دواعي الاستعمال وموانعه، وتطبيق الضماد وإحكام إغلاقه، والتعامل مع الإنذارات.'],
-      ['التعرّف على عدوى الجروح', 'العلامات الموضعية والعامة، ومتى يجب إبلاغ الطبيب.'],
-      ['التغذية العلاجية والفحوصات المخبرية', 'دور التغذية والفيتامينات في الالتئام، وقراءة الفحوصات المخبرية والصور الشعاعية المرتبطة بالجروح.'],
-      ['الضمادات الضاغطة والقرح الوريدية', 'أنواع الرباط الضاغط والجوارب الضاغطة، ومتى تُستخدم ومتى تكون خطرة.'],
-      ['تثقيف المرضى والأسر', 'كيف تُشرح خطة العناية المنزلية بوضوح وأمان.'],
-    ],
-    audienceH: 'لمن هذا التدريب؟',
-    audience: ['الأطباء من مختلف التخصصات.', 'الممرضون في المستشفيات والمراكز الصحية وخدمات الرعاية المنزلية.', 'الصيادلة.', 'أخصائيو العلاج الطبيعي.', 'طلبة المهن الصحية.', 'مقدمو الرعاية وأفراد الأسرة الذين يعتنون بمريض في المنزل.', 'المنشآت الصحية التي ترغب في تدريب فرقها، في أي بلد.'],
-    formatsH: 'أشكال التدريب',
-    formats: ['محاضرة أو عرض علمي.', 'ورشة عمل تطبيقية.', 'تدريب داخل المنشأة الصحية.', 'تدريب عن بعد (أونلاين).', 'برنامج يُصمَّم حسب احتياج الفريق.'],
-    formatsNote: 'يتم الاتفاق على المحتوى والمدة واللغة (العربية أو الإنجليزية) مسبقًا مع الجهة الطالبة.',
-    approachH: 'منهج التدريب',
-    approach: 'يعتمد التدريب على الإرشادات الدولية في العناية بالجروح، ويراعي نطاق ممارسة كل مهنة والأنظمة المحلية في البلد الذي يُقدَّم فيه. يركّز على الحالات العملية والمهارات التي يحتاجها كل عضو في الفريق الصحي في عمله اليومي.',
-    ctaH: 'اطلب تدريبًا لفريقك',
-    ctaP: 'أرسل استفسارًا قصيرًا يتضمن نوع الجهة وعدد المشاركين والموضوعات التي تهمك، وسيتم التواصل معك لترتيب التفاصيل.',
-    cta: 'اطلب تدريبًا',
-    videos: 'شاهد الفيديوهات التعليمية',
-    readH: 'مقالات تعليمية للبدء',
-    updated: 'آخر تحديث',
-  },
-  en: {
-    title: 'Wound-Care Education and Training | Aissar Shawaqfeh, CWS®',
-    description: 'Lectures and workshops for physicians, nurses, pharmacists and physiotherapists worldwide on wound assessment, dressings, pressure injuries, diabetic foot and NPWT.',
-    h1: 'Wound-care education and training',
-    lead: 'Lectures and hands-on workshops for healthcare teams anywhere in the world, with a focus on the Middle East, helping physicians, nurses, pharmacists, physiotherapists and caregivers provide wound care confidently, safely and in line with the evidence.',
-    topicsH: 'Training topics',
-    topics: [
-      ['Wound assessment and documentation', 'Health history, measurement, describing tissue, exudate and edges, and documentation that makes progress visible.'],
-      ['Wound bed preparation and the TIME framework', 'A structured approach to dead tissue, infection, moisture and the wound edge.'],
-      ['Choosing dressings', 'Matching the dressing to tissue type, exudate level and surrounding skin, without brand bias.'],
-      ['Pressure injury prevention and staging', 'Risk assessment, repositioning, pressure-redistributing surfaces and accurate staging.'],
-      ['The diabetic foot', 'Foot checks, warning signs, offloading and when referral is urgent.'],
-      ['Fundamentals of negative pressure wound therapy', 'Indications and contraindications, applying and sealing the dressing, and managing alarms.'],
-      ['Recognising wound infection', 'Local and systemic signs, and when to inform the physician.'],
-      ['Clinical nutrition and laboratory tests', 'The role of nutrition and vitamins in healing, and reading the laboratory tests and imaging relevant to wounds.'],
-      ['Compression bandaging and venous ulcers', 'Types of compression bandage and stocking, when they are used and when they are dangerous.'],
-      ['Educating patients and families', 'Explaining a home-care plan clearly and safely.'],
-    ],
-    audienceH: 'Who is it for?',
-    audience: ['Physicians from different specialties.', 'Nurses in hospitals, healthcare centres and home-care services.', 'Pharmacists.', 'Physiotherapists.', 'Students of the health professions.', 'Caregivers and family members looking after a patient at home.', 'Healthcare facilities in any country that want to train their teams.'],
-    formatsH: 'Formats',
-    formats: ['A lecture or scientific talk.', 'A hands-on workshop.', 'On-site training at a healthcare facility.', 'Online (remote) training.', 'A programme tailored to a team’s needs.'],
-    formatsNote: 'Content, duration and language (Arabic or English) are agreed in advance with the requesting organisation.',
-    approachH: 'Approach',
-    approach: 'Training is based on international wound-care guidelines and respects each profession’s scope of practice and the local regulations of the country where it is delivered. It focuses on practical cases and the skills every member of the healthcare team needs in daily work.',
-    ctaH: 'Request training for your team',
-    ctaP: 'Send a short enquiry with the type of organisation, the number of participants and the topics you are interested in, and you will be contacted to arrange the details.',
-    cta: 'Request training',
-    videos: 'Watch educational videos',
-    readH: 'Articles to start with',
-    updated: 'Last updated',
-  },
-}[lang];
+const copy = ar
+  ? {
+      title: 'التعليم والتدريب في العناية بالجروح | أيسر شواقفه CWS®',
+      description: 'بوابة كورسات للأطباء والممرضين والصيادلة وأخصائيي العلاج الطبيعي: 14 كورسًا مجانيًا في العناية بالجروح، وكورسات متقدمة مدفوعة أونلاين أو وجاهيًا.',
+      h1: 'التعليم والتدريب في العناية بالجروح',
+      lead: 'بوابة كورسات سبيرانزا لمقدمي الرعاية الصحية في أي مكان في العالم: ابدأ بالكورسات المجانية بعد إنشاء حساب، ثم تقدّم إلى الكورسات المتقدمة المدفوعة، أونلاين مسجّلة أو حسب الطلب أونلاين مباشرة ووجاهيًا.',
+      register: 'أنشئ حسابًا مجانيًا', login: 'تسجيل الدخول',
+      forWhom: ['الأطباء', 'الممرضون', 'الصيادلة', 'أخصائيو العلاج الطبيعي', 'طلبة المهن الصحية', 'الشركات والمستشفيات'],
+      jumpFree: 'الكورسات المجانية', jumpAdv: 'الكورسات المتقدمة المدفوعة', updated: 'آخر تحديث',
+      freeH: 'الكورسات المجانية', freeBadge: 'مجاني',
+      freeP: 'كورسات قصيرة ومجانية بالكامل لكل مقدمي الرعاية الصحية. أنشئ حسابًا مجانيًا لتفتحها من البوابة وتتابع تقدّمك فيها.',
+      start: 'ابدأ الكورس',
+      advH: 'الكورسات المتقدمة المدفوعة', advBadge: 'مدفوع',
+      advP: 'برامج متعمّقة لمقدمي الرعاية الصحية والشركات والمستشفيات. اختر طريقة الحضور التي تناسبك وأرسل طلب التسجيل من البوابة، ليؤكد معك فريق سبيرانزا السعر والموعد. لا يتم أي دفع على الموقع.',
+      waysH: 'طرق الحضور',
+      groupNote: 'الكورسات حسب الطلب متاحة للأفراد ولمجموعات مقدمي الرعاية الصحية وللشركات والمستشفيات. التدريب للمجموعات يحتاج تنسيقًا مسبقًا مع فريق سبيرانزا قبل تأكيد الموعد والسعر.',
+      audienceH: 'لمن الكورسات المتقدمة؟',
+      stepsH: 'كيف تعمل البوابة؟',
+      steps: [
+        ['أنشئ حسابك', 'بالاسم والبريد الإلكتروني وكلمة سر، وتدخل بعدها بالبريد أو اسم المستخدم.'],
+        ['ابدأ مجانًا', 'افتح الكورسات المجانية وعلّم ما أكملته منها.'],
+        ['اطلب كورسًا متقدمًا', 'اختر الكورس وطريقة الحضور ولمن هو التدريب.'],
+        ['نؤكد معك التفاصيل', 'يتواصل معك الفريق لتأكيد السعر والموعد، وتتابع حالة طلبك في البوابة.'],
+      ],
+      orgH: 'تدريب لفريقك أو منشأتك؟',
+      orgP: 'اطلب أي كورس متقدم لمجموعة أو شركة أو مستشفى من البوابة، أو تواصل معنا مباشرة لترتيب برنامج يناسب احتياج فريقك.',
+      orgCta: 'تواصل معنا',
+      prosH: 'للكوادر الصحية على سبيرانزا',
+      readH: 'مقالات تعليمية للبدء',
+    }
+  : {
+      title: 'Wound-Care Education and Training | Aissar Shawaqfeh, CWS®',
+      description: 'A course portal for physicians, nurses, pharmacists and physiotherapists: 14 free wound-care courses and advanced paid courses online or in person.',
+      h1: 'Wound-care education and training',
+      lead: 'The Speranza course portal for healthcare professionals anywhere in the world: start with the free courses once you create an account, then move on to the advanced paid courses, recorded online or on request live online and in person.',
+      register: 'Create a free account', login: 'Sign in',
+      forWhom: ['Physicians', 'Nurses', 'Pharmacists', 'Physiotherapists', 'Health-professions students', 'Companies and hospitals'],
+      jumpFree: 'Free courses', jumpAdv: 'Advanced paid courses', updated: 'Last updated',
+      freeH: 'Free courses', freeBadge: 'Free',
+      freeP: 'Short courses, completely free for every healthcare professional. Create a free account to open them in the portal and keep track of your progress.',
+      start: 'Start the course',
+      advH: 'Advanced paid courses', advBadge: 'Paid',
+      advP: 'In-depth programmes for healthcare professionals, companies and hospitals. Choose the format that suits you and send an enrolment request from the portal; the Speranza team then confirms the price and dates with you. Nothing is paid on the website.',
+      waysH: 'Formats',
+      groupNote: 'On-request courses are available to individuals, groups of healthcare professionals, companies and hospitals. Group training is arranged in advance with the Speranza team before the dates and price are confirmed.',
+      audienceH: 'Who are the advanced courses for?',
+      stepsH: 'How the portal works',
+      steps: [
+        ['Create your account', 'With your name, email and a password; afterwards sign in with your email or username.'],
+        ['Start for free', 'Open the free courses and mark the ones you finish.'],
+        ['Request an advanced course', 'Choose the course, the format and who the training is for.'],
+        ['We confirm the details', 'The team contacts you to confirm the price and dates, and you follow the status in the portal.'],
+      ],
+      orgH: 'Training for your team or facility?',
+      orgP: 'Request any advanced course for a group, company or hospital from the portal, or contact us directly to arrange a programme that fits your team.',
+      orgCta: 'Contact us',
+      prosH: 'For healthcare professionals on Speranza',
+      readH: 'Articles to start with',
+    };
+const formatIcon = { recorded: 'reel', live: 'globe', onsite: 'pin' } as const;
 /** Professionals' section (23 Nov 2026). Hidden pages (src/config/launch.ts) drop out automatically. */
-const prosCopy = lang === 'ar'
-  ? { h: 'للكوادر الصحية على سبيرانزا', p: { proVideos: 'مكتبة فيديوهات تعليمية حسب الموضوع، مع حجز الكورس المحترف.', abwm: 'أهمية شهادة البورد الأمريكي للجروح، ومن يحق له التقدّم، والتسجيل في برنامج التحضير.', courses: 'الدورات المتاحة ومدتها وسعرها، أونلاين أو وجاهيًا.', community: 'مساحة مهنية لتبادل المعرفة والحالات بعد إخفاء هويتها، مع شروط الانتساب.', reportTool: 'أنشئ تقرير تقييم جرح منظّمًا وجاهزًا للطباعة خلال دقائق.' } }
-  : { h: 'For healthcare professionals on Speranza', p: { proVideos: 'A library of educational videos by topic, with booking for the professional course.', abwm: 'Why the American Board wound certification matters, who can apply, and the preparation programme.', courses: 'Available courses with duration, price and format, online or in person.', community: 'A professional space to share knowledge and de-identified cases, with membership terms.', reportTool: 'Create a structured, print-ready wound assessment report in minutes.' } };
-const prosIcons = { proVideos: 'play', abwm: 'award', courses: 'teach', community: 'team', reportTool: 'doc' } as const;
-const prosLinks = (['proVideos', 'abwm', 'courses', 'community', 'reportTool'] as const)
-  .filter((k) => isPublic(k))
-  .map((k) => ({ key: k, icon: prosIcons[k] === 'teach' ? 'award' : prosIcons[k], p: prosCopy.p[k] }));
-const starter = articles.filter((a) => ['when-to-see-a-wound-care-specialist', 'wound-infection-warning-signs', 'venous-vs-arterial-leg-ulcers'].includes(a.slug));
-const schema = pageGraph({ lang, key: 'education', type: 'WebPage', title: copy.title, description: copy.description, dateModified: updated, aboutTopic: lang === 'ar' ? 'التدريب في العناية بالجروح' : 'Wound-care education' });
+const prosP = ar
+  ? { proVideos: 'مكتبة فيديوهات تعليمية حسب الموضوع.', abwm: 'أهمية شهادة البورد الأمريكي للجروح، ومن يحق له التقدّم، والتسجيل في برنامج التحضير.', courses: 'الدورات المتاحة ومدتها وسعرها، أونلاين أو وجاهيًا.', community: 'مساحة مهنية لتبادل المعرفة والحالات بعد إخفاء هويتها، مع شروط الانتساب.', reportTool: 'أنشئ تقرير تقييم جرح منظّمًا وجاهزًا للطباعة خلال دقائق.' }
+  : { proVideos: 'A library of educational videos by topic.', abwm: 'Why the American Board wound certification matters, who can apply, and the preparation programme.', courses: 'Available courses with duration, price and format, online or in person.', community: 'A professional space to share knowledge and de-identified cases, with membership terms.', reportTool: 'Create a structured, print-ready wound assessment report in minutes.' };
+const prosIcons = { proVideos: 'play', abwm: 'award', courses: 'award', community: 'team', reportTool: 'doc' } as const;
+const prosLinks = (['proVideos', 'abwm', 'courses', 'community', 'reportTool'] as const).filter((k) => isPublic(k));
+const starter = articles.filter((a) => ['how-to-measure-a-wound', 'wound-infection-warning-signs', 'lab-tests-and-imaging-for-wounds'].includes(a.slug));
+const schema = pageGraph({ lang, key: 'education', type: 'WebPage', title: copy.title, description: copy.description, dateModified: updated, aboutTopic: ar ? 'كورسات العناية بالجروح للكوادر الصحية' : 'Wound-care courses for healthcare professionals' });
 ---
 <BaseLayout lang={lang} pageKey="education" title={copy.title} description={copy.description} schema={schema}>
   <div class="wrap">
@@ -102,57 +101,93 @@ const schema = pageGraph({ lang, key: 'education', type: 'WebPage', title: copy.
       <h1>{copy.h1}</h1>
       <p class="page-dates">{copy.updated}: <time datetime={updated}>{formatDate(updated, lang)}</time></p>
       <p class="lead">{copy.lead}</p>
+      <ul class="chips" role="list">{copy.forWhom.map((x) => <li>{x}</li>)}</ul>
       <div class="actions">
-        <a class="btn btn-primary" href={`${path(lang, 'contact')}?reason=education`} {...track('cta_click', { lang, page: 'education', placement: 'intro' })}>{copy.cta}</a>
-        <a class="btn btn-secondary" href={credentialsHref(lang)}>{s.credentialsCta}</a>
-        {youtube?.verified && <a class="btn btn-secondary" href={youtube.url} rel="noopener" {...track('outbound_profile', { lang, page: 'education', placement: 'youtube' })}>{copy.videos}</a>}
+        <a class="btn btn-primary" href={`${portal}?view=register`} {...track('cta_click', { lang, page: 'education', placement: 'register' })}>{copy.register}</a>
+        <a class="btn btn-secondary" href={portal} {...track('cta_click', { lang, page: 'education', placement: 'login' })}>{copy.login}</a>
       </div>
     </header>
 
-    <section aria-labelledby="pros-h">
-      <h2 id="pros-h" class="flush">{prosCopy.h}</h2>
-      <ul class="pro-links" role="list">
-        {prosLinks.map((x) => (
+    <nav class="ed-jump" aria-label={ar ? 'أقسام الكورسات' : 'Course sections'}>
+      <a href="#free"><span class="ed-tag ed-tag-free">{copy.freeBadge}</span>{copy.jumpFree} <span class="muted">({freeCourses.length})</span></a>
+      <a href="#advanced"><span class="ed-tag ed-tag-paid">{copy.advBadge}</span>{copy.jumpAdv} <span class="muted">({advancedCourses.length})</span></a>
+    </nav>
+
+    <section id="free" class="ed-section ed-free" aria-labelledby="free-h">
+      <div class="ed-head">
+        <span class="ed-tag ed-tag-free">{copy.freeBadge}</span>
+        <h2 id="free-h">{copy.freeH}</h2>
+        <p>{copy.freeP}</p>
+      </div>
+      <ol class="free-grid" role="list">
+        {freeCourses.map((c, i) => (
+          <li class="free-card">
+            <span class="free-num" aria-hidden="true">{n2(i)}</span>
+            <h3><a href={`${portal}?course=${c.id}`}>{c.title[lang]}</a></h3>
+            <p>{c.desc[lang]}</p>
+            <span class="free-go" aria-hidden="true">{copy.start}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="actions"><a class="btn btn-primary" href={`${portal}?view=register`} {...track('cta_click', { lang, page: 'education', placement: 'free' })}>{copy.register}</a></p>
+    </section>
+
+    <section id="advanced" class="ed-section ed-adv" aria-labelledby="adv-h">
+      <div class="ed-head">
+        <span class="ed-tag ed-tag-paid">{copy.advBadge}</span>
+        <h2 id="adv-h">{copy.advH}</h2>
+        <p>{copy.advP}</p>
+      </div>
+
+      <h3 class="ed-sub">{copy.waysH}</h3>
+      <ul class="ways" role="list">
+        {(Object.keys(formats) as Array<keyof typeof formats>).map((k) => (
           <li>
-            <span class="vlib-icon" aria-hidden="true"><TopicIcon name={x.icon} /></span>
-            <h3><a href={path(lang, x.key)}>{pages[x.key].nav[lang]}</a></h3>
-            <p>{x.p}</p>
+            <span class="vlib-icon" aria-hidden="true"><TopicIcon name={formatIcon[k]} /></span>
+            <strong>{formats[k].title[lang]}</strong>
+            <span>{formats[k].desc[lang]}</span>
           </li>
         ))}
       </ul>
+      <p class="soon-note">{copy.groupNote}</p>
+      <h3 class="ed-sub">{copy.audienceH}</h3>
+      <ul class="chips" role="list">{Object.values(audiences).map((a) => <li>{a[lang]}</li>)}</ul>
+
+      <div class="adv-list">
+        {advancedCourses.map((c, i) => <AdvancedCourseCard lang={lang} course={c} num={i + 1} href={`${portal}?enrol=${c.id}`} />)}
+      </div>
     </section>
 
-    <section aria-labelledby="topics-h">
-      <h2 id="topics-h">{copy.topicsH}</h2>
-      <ul class="topic-list">
-        {copy.topics.map(([h, p]) => <li><h3>{h}</h3><p>{p}</p></li>)}
-      </ul>
+    <section aria-labelledby="steps-h">
+      <h2 id="steps-h">{copy.stepsH}</h2>
+      <ol class="purpose-list" role="list">
+        {copy.steps.map(([h, p], i) => <li><span class="pl-num">{i + 1}</span><h3>{h}</h3><p>{p}</p></li>)}
+      </ol>
     </section>
 
-    <div class="grid-2">
-      <section class="prose" aria-labelledby="aud-h">
-        <h2 id="aud-h">{copy.audienceH}</h2>
-        <ul>{copy.audience.map((x) => <li>{x}</li>)}</ul>
+    <section class="callout prose" aria-labelledby="org-h" style="margin-top:2.5rem">
+      <h2 id="org-h" class="flush">{copy.orgH}</h2>
+      <p>{copy.orgP}</p>
+      <p class="actions" style="margin-bottom:0">
+        <a class="btn btn-primary" href={`${portal}?enrol=all-in-one`} {...track('cta_click', { lang, page: 'education', placement: 'org-enrol' })}>{ar ? 'اطلب تدريبًا لفريقك' : 'Request team training'}</a>
+        <a class="btn btn-secondary" href={`${path(lang, 'contact')}?reason=education`} {...track('cta_click', { lang, page: 'education', placement: 'org-contact' })}>{copy.orgCta}</a>
+      </p>
+    </section>
+
+    {prosLinks.length > 0 && (
+      <section aria-labelledby="pros-h">
+        <h2 id="pros-h">{copy.prosH}</h2>
+        <ul class="pro-links" role="list">
+          {prosLinks.map((k) => (
+            <li>
+              <span class="vlib-icon" aria-hidden="true"><TopicIcon name={prosIcons[k]} /></span>
+              <h3><a href={path(lang, k)}>{pages[k].nav[lang]}</a></h3>
+              <p>{prosP[k]}</p>
+            </li>
+          ))}
+        </ul>
       </section>
-      <section class="prose" aria-labelledby="fmt-h">
-        <h2 id="fmt-h">{copy.formatsH}</h2>
-        <ul>{copy.formats.map((x) => <li>{x}</li>)}</ul>
-        <p>{copy.formatsNote}</p>
-      </section>
-    </div>
-
-    <Illustration lang={lang} name="time" />
-
-    <section class="prose" aria-labelledby="appr-h">
-      <h2 id="appr-h">{copy.approachH}</h2>
-      <p>{copy.approach}</p>
-    </section>
-
-    <section class="callout prose" aria-labelledby="cta-h" style="margin-top:2.5rem">
-      <h2 id="cta-h" class="flush">{copy.ctaH}</h2>
-      <p>{copy.ctaP}</p>
-      <a class="btn btn-primary" href={`${path(lang, 'contact')}?reason=education`} {...track('cta_click', { lang, page: 'education', placement: 'cta' })}>{copy.cta}</a>
-    </section>
+    )}
 
     {starter.length > 0 && (
       <section aria-labelledby="read-h">
@@ -160,7 +195,6 @@ const schema = pageGraph({ lang, key: 'education', type: 'WebPage', title: copy.
         <ArticleCards lang={lang} items={starter} />
       </section>
     )}
-
 
     <Disclosure lang={lang} />
   </div>

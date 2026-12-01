@@ -64,6 +64,31 @@ The same app also serves the booking API for speranzahealth.net/…/remote-consu
 Online booking appears on the site only when SMTP and Daily are both set **and** a provider has hours.
 Local test: `MAIL_TRANSPORT=file` writes emails to `.data/mail/`; `CONSULT_ALLOW_NO_VIDEO=1` skips the video check.
 
+## Course portal for healthcare professionals (added 1 Dec 2026)
+The same app serves the accounts API for speranzahealth.net/…/course-portal/ under `/portal/api/*`
+(status, me, register, login, logout, forgot, reset, progress, enrol, delete; CORS **with credentials** only for speranzahealth.net).
+Admin: **/admin/portal** (بوابة الكورسات).
+- Accounts: name, username, email, profession, country. Sign in with email **or** username + password.
+  Passwords are stored only as scrypt hashes. Session = HttpOnly cookie `sp` on this host (`Path=/portal`, 30 days).
+  5 wrong passwords lock the account for 15 minutes; sign-ups (5/hour) and failures (30/hour) are limited per IP.
+  A password reset ends every older session.
+- Forgot password: emails a one-time link valid 60 minutes (needs SMTP). Without SMTP, use «رابط كلمة سر جديدة» in /admin/portal
+  (valid 24 hours, shown once) and send it to the person yourself.
+- Free courses: the account stores which courses were opened / finished.
+- Advanced courses: an enrolment request (course, format, for whom, participants, location, WhatsApp, timing, notes).
+  The client and the team get an email (if SMTP is set). Change the status in /admin/portal: new → coordinating → confirmed / cancelled;
+  the client is emailed on confirm / cancel. Nothing is paid on the site.
+- The course list comes from the site (`src/content/portal.ts` → `https://speranzahealth.net/portal/courses.json`, cached 5 min).
+- Users can delete their own account (and its requests) from «حسابي». Admin can delete an account too.
+- Storage: `data/portal/users/`, `emails/` (sha256 index), `usernames/`, `requests/`, `ip/`.
+
+| Key | Set by | Purpose |
+| --- | --- | --- |
+| `PORTAL_NOTIFY_EMAIL` | optional | Where the team copy of each enrolment request goes (default: `CONSULT_NOTIFY_EMAIL`, then the platform email) |
+
+Uses the same `SESSION_SECRET`, `SMTP_*` and `SITE_URL` as above. Local test: `STORE=fs SESSION_SECRET=… SITE_URL=http://localhost:4331 MAIL_TRANSPORT=file node dev-server.mjs`
+with the site running as `PUBLIC_PORTAL_API=http://localhost:4600/portal/api npm run dev -- --port 4331`.
+
 ## Plan
 The Hobby (free) plan is fine while the gallery is "under construction". Upgrade to **Pro** before publishing real
 cases, because Hobby is for non-commercial use.

@@ -13,6 +13,8 @@ import * as C from '../lib/consult.js';
 import { ensureRoom, joinUrl, videoConfigured, deleteRoom } from '../lib/video.js';
 import { mailConfigured } from '../lib/mail.js';
 import * as CV from '../lib/consult-admin.js';
+import * as P from '../lib/portal.js';
+import * as PV from '../lib/portal-admin.js';
 
 const SEC_HEADERS = {
   'Content-Security-Policy': "default-src 'self'; img-src 'self' data: blob: https://speranzahealth.net; media-src 'self' blob: https://*.blob.vercel-storage.com; connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com https://blob.vercel-storage.com; style-src 'self'; script-src 'self'; font-src 'self' https://speranzahealth.net; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
@@ -85,11 +87,14 @@ async function handle(request) {
   // The public access-request form also lives on speranzahealth.net and posts here.
   const fromMainSite = /^https:\/\/(www\.)?speranzahealth\.net$/.test(request.headers.get('origin') || '');
   const consultApiPath = seg[0] === 'consult' && seg[1] === 'api';
-  if (method === 'POST' && !consultApiPath && !A.sameOrigin(request) && !(path === '/request' && fromMainSite)) return res('Forbidden', 403);
+  const portalApiPath = seg[0] === 'portal' && seg[1] === 'api';
+  if (method === 'POST' && !consultApiPath && !portalApiPath && !A.sameOrigin(request) && !(path === '/request' && fromMainSite)) return res('Forbidden', 403);
   try { A.assertConfigured(); } catch { return html(V.simple(lang, 'Not configured', 'SESSION_SECRET missing').html, 500); }
 
   /* ---------------- remote consultation booking API (used by speranzahealth.net) ---------------- */
   if (consultApiPath) return consultApi(request, seg.slice(2), method, url);
+  /* ---------------- course portal API: accounts, progress, enrolment requests ---------------- */
+  if (portalApiPath) return portalApi(request, seg.slice(2), method);
 
   /* ---------------- viewer ---------------- */
   if (path === '/') {
@@ -283,6 +288,82 @@ async function consultApi(request, seg, method, url) {
   }
 }
 
+/**
+ * Course portal API (speranzahealth.net/…/course-portal/). The session is an HttpOnly cookie on this host;
+ * the main site sends it with credentials: 'include' (same site), so CORS allows credentials for the
+ * main site only. Requests are text/plain JSON (no preflight); every POST must come from an allowed origin.
+ */
+async function portalApi(request, seg, method) {
+  const origin = allowedOrigin(request);
+  const cors = origin ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true', Vary: 'Origin', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '600' } : {};
+  const out = (data, status = 200, cookies = []) => {
+    const h = new Headers({ ...SEC_HEADERS, 'Content-Type': 'application/json; charset=utf-8', ...cors });
+    for (const c of cookies) h.append('Set-Cookie', c);
+    return new Response(JSON.stringify(data), { status, headers: h });
+  };
+  if (method === 'OPTIONS') return res(null, 204, cors);
+  if (method === 'POST' && !origin && !A.sameOrigin(request)) return out({ error: 'forbidden' }, 403);
+  let body = {};
+  if (method === 'POST') {
+    const text = await request.text();
+    if (text.length > 8000) return out({ error: 'invalid' }, 413);
+    try { body = JSON.parse(text || '{}') || {}; } catch { return out({ error: 'invalid' }, 400); }
+  }
+  const lang = body.lang === 'en' ? 'en' : 'ar';
+  const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
+  const ipHash = A.hashCode('ip', ip).slice(0, 16);
+  const [a] = seg;
+  const code = (e) => ({ invalid: 400, wrong: 401, auth: 401, link: 400, locked: 423, busy: 429 }[e] || 400);
+  try {
+    if (a === 'status' && method === 'GET') return out({ ok: true, mail: mailConfigured() });
+
+    if (a === 'register' && method === 'POST') {
+      if (String(body.website || '')) return out({ error: 'invalid' }, 400); // honeypot
+      const r = await P.register(body, { ipHash, lang });
+      if (r.error) return out(r, code(r.error));
+      return out({ user: P.publicUser(r.user) }, 200, [P.sessionCookie(r.user)]);
+    }
+    if (a === 'login' && method === 'POST') {
+      const r = await P.login(body, { ipHash });
+      if (r.error) return out(r, code(r.error));
+      return out({ user: P.publicUser(r.user) }, 200, [P.sessionCookie(r.user)]);
+    }
+    if (a === 'logout' && method === 'POST') return out({ ok: true }, 200, [P.clearSession()]);
+    if (a === 'forgot' && method === 'POST') {
+      const r = await P.forgot(body, { lang });
+      return out(r, r.error ? code(r.error) : 200);
+    }
+    if (a === 'reset' && method === 'POST') {
+      const r = await P.reset(body);
+      if (r.error) return out(r, code(r.error));
+      return out({ user: P.publicUser(r.user) }, 200, [P.sessionCookie(r.user)]);
+    }
+
+    // Everything below needs a signed-in account.
+    const u = await P.currentUser(request);
+    // Signed out is a normal answer here (200, user: null), so the browser console stays clean.
+    if (a === 'me' && method === 'GET') return out({ user: u ? P.publicUser(u) : null, mail: mailConfigured() });
+    if (!u) return out({ error: 'auth' }, 401, [P.clearSession()]);
+    if (a === 'progress' && method === 'POST') {
+      const r = await P.progress(u, body);
+      return out(r, r.error ? code(r.error) : 200);
+    }
+    if (a === 'enrol' && method === 'POST') {
+      const r = await P.enrol(u, body, { lang });
+      return out(r.error ? r : { ...r, user: P.publicUser(u) }, r.error ? code(r.error) : 200);
+    }
+    if (a === 'delete' && method === 'POST') {
+      const r = await P.deleteAccount(u, body);
+      if (r.error) return out(r, code(r.error));
+      return out({ ok: true }, 200, [P.clearSession()]);
+    }
+    return out({ error: 'not-found' }, 404);
+  } catch (e) {
+    console.error('portal api', e);
+    return out({ error: 'server' }, 500);
+  }
+}
+
 async function pendingRequests() {
   const all = await readAll('data/requests/');
   const old = all.filter((r) => Date.parse(r.createdAt) < Date.now() - 30 * 86400000);
@@ -322,6 +403,26 @@ async function handleAdmin(request, url, seg, method) {
     }
     const list = await C.purgeOld(await C.allBookings());
     return html(CV.consultsPage({ bookings: list, ready: C.ready(), mail: mailConfigured(), video: videoConfigured() }));
+  }
+
+  if (a === 'portal') {
+    if (b === 'requests' && c2 && ID.test(c2) && d && method === 'POST') {
+      await P.setStatus(c2, d);
+      return redirect('/admin/portal');
+    }
+    if (b === 'users' && c2 && ID.test(c2) && method === 'POST') {
+      const u = await P.getUser(c2);
+      if (!u) return redirect('/admin/portal');
+      if (d === 'reset') {
+        const hours = 24;
+        const token = await P.newReset(u, hours * 60);
+        return html(PV.resetLinkPage({ user: u, link: P.resetLink(u, token), hours }));
+      }
+      if (d === 'delete') await P.deleteAccount(u, null, { admin: true });
+      return redirect('/admin/portal');
+    }
+    const [users, requests, cat] = await Promise.all([P.allUsers(), P.allRequests(), P.catalogue().catch(() => null)]);
+    return html(PV.portalPage({ users, requests, cat, mail: mailConfigured() }));
   }
 
   if (a === 'requests') {

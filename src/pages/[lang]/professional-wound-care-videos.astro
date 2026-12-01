@@ -19,7 +19,8 @@ import { proTopics, videos } from '../../content/videos';
 export function getStaticPaths() { return langs.map((lang) => ({ params: { lang } })); }
 const lang = Astro.params.lang as Lang;
 const ar = lang === 'ar';
-const courseHref = isPublic('courses') ? path(lang, 'courses') : '#book-course';
+/** 1 Dec 2026: the advanced paid courses live in the course portal (Education page, #advanced). */
+const courseHref = isPublic('courses') ? path(lang, 'courses') : `${path(lang, 'education')}#advanced`;
 const list = videos.filter((v) => v.audience === 'professionals');
 const copy = {
   ar: {

@@ -44,6 +44,9 @@ function verify(token) {
     return p;
   } catch { return null; }
 }
+/** Signed, expiring tokens (used by the course portal session as well). */
+export const signToken = sign;
+export const verifyToken = verify;
 export function parseCookies(req) {
   const out = {};
   for (const part of (req.headers.get('cookie') || '').split(';')) {
