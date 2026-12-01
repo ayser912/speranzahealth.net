@@ -293,7 +293,8 @@ export async function enrol(u, body, { lang }) {
 
   const emails = [];
   if (mailConfigured()) {
-    const team = process.env.PORTAL_NOTIFY_EMAIL || process.env.CONSULT_NOTIFY_EMAIL || cat.platform?.email;
+    // Internal team copy: the sending mailbox unless set otherwise (never published on the site).
+    const team = process.env.PORTAL_NOTIFY_EMAIL || process.env.CONSULT_NOTIFY_EMAIL || process.env.SMTP_USER || cat.platform?.email;
     const msgUser = PM.requestEmail({ lang: r.lang, r, cat });
     const msgTeam = PM.teamEmail({ r, cat });
     emails.push({ type: 'client', ok: await sendMail({ to: u.email, replyTo: cat.platform?.support, ...msgUser }).catch(() => false) });

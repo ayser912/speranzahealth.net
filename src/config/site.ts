@@ -144,9 +144,11 @@ export const nursingLicence = {
 
 /** All contact channels. Used by header, footer, contact page and tracking links. */
 export const contact = {
-  email: 'aissar@speranzahealth.net',
-  /** Platform help address for the course portal (Aissar, 1 Dec 2026: help by email, not WhatsApp, and not his
-   *  personal address). Must exist as a mailbox or alias in Google Workspace. Also the Reply-To of portal emails. */
+  /** The ONLY public email of the site (Aissar, 1 Dec 2026: «شيل من الموقع إيميل أيسر وخلي مكانه السبورت بكل مكان»).
+   *  Used by the footer icons, contact page and forms, privacy page, schema, llms.txt and the Reply-To of
+   *  consultation and portal emails. It is an alias of the Google Workspace mailbox. Never put a personal address here. */
+  email: 'support@speranzahealth.net',
+  /** Help address of the course portal: the same public address. */
   supportEmail: 'support@speranzahealth.net',
   /** E.164 without "+" for wa.me links */
   whatsappE164: '962798839394',

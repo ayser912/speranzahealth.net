@@ -23,7 +23,7 @@ npm test           # build + internal link check + schema/SEO check — must pas
 ## Single sources of truth (never duplicate these facts elsewhere)
 | What | File |
 | --- | --- |
-| Name, titles, phone/WhatsApp/email, profiles, credentials, team, media, flags | `src/config/site.ts` |
+| Name, titles, phone/WhatsApp/email, profiles, credentials, team, media, flags | `src/config/site.ts` (the only public email is **support@speranzahealth.net**, `contact.email`; Aissar's own address is never shown on the site, decided 1 Dec 2026) |
 | Remote consultation: specialty profiles, providers (doctors), their hours, booking settings | `src/config/consult.ts` |
 | Videos (patients' awareness reels + professionals' videos, grouped by topic) | `src/content/videos.ts` |
 | Launch switches for the hidden shop / policies / course store | `src/config/launch.ts` |

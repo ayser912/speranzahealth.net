@@ -549,7 +549,8 @@ fieldset.field { border: 0; padding: 0; margin-inline: 0; min-width: 0; }
 .pt-enrol h2:focus { outline: none; }
 .pt-step { min-width: 0; margin: 1.25rem 0 0; padding: 1.25rem 0 0; border: 0; border-top: 1px solid var(--line); }
 .pt-step legend { display: flex; align-items: center; gap: 0.6rem; float: left; width: 100%; margin-bottom: 0.85rem; padding: 0; font-size: 1.02rem; font-weight: 700; }
-.pt-step legend + * { clear: both; }
+/* every child clears the floated legend (the first one may be hidden, e.g. the group fields in step 4) */
+.pt-step > :not(legend) { clear: both; }
 .pt-step-n { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--mint); color: var(--teal-deep); font-size: 0.85rem; }
 .pt-options { display: grid; gap: 0.6rem; }
 .pt-options-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }

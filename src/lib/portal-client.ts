@@ -47,7 +47,16 @@ export function initPortal() {
   const track = (name: string, params: Record<string, string> = {}) => (window as any).siteTrack?.(name, params);
   /** Dates appear only in the signed-in area, which is English. */
   const date = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
-  const countryName = (c: string) => (/^[A-Z]{2}$/.test(c) ? D.names.countries[c] ?? c : c);
+  /** Country code → English name. Accounts made before the country list (free text like "jordan" or «الأردن»)
+   *  are matched to the list by name; anything else is shown as typed, with a capital first letter. */
+  const byName = new Map<string, string>();
+  Object.entries(D.names.countries).forEach(([code, n]) => byName.set(n.toLowerCase(), code));
+  qa<HTMLOptionElement>('#pr-country option').forEach((o) => { if (o.value) byName.set(o.text.trim().toLowerCase(), o.value); });
+  const countryName = (c: string) => {
+    const t = String(c || '').trim();
+    const code = /^[A-Z]{2}$/.test(t) ? t : byName.get(t.toLowerCase());
+    return code ? D.names.countries[code] ?? t : t.charAt(0).toUpperCase() + t.slice(1);
+  };
   const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
 
