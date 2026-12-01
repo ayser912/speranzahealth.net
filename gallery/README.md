@@ -72,6 +72,9 @@ Admin: **/admin/portal** (بوابة الكورسات).
   Passwords are stored only as scrypt hashes. Session = HttpOnly cookie `sp` on this host (`Path=/portal`, 30 days).
   5 wrong passwords lock the account for 15 minutes; sign-ups (5/hour) and failures (30/hour) are limited per IP.
   A password reset ends every older session.
+- Sign-up: a welcome email with the username and email (never the password), in the sign-up language (needs SMTP).
+- Sender: set `MAIL_FROM` (e.g. `"Speranza Health | سبيرانزا هيلث" <info@speranzahealth.net>`) so customers see the platform address,
+  not the login mailbox. The address must be a verified Gmail «Send mail as» alias of `SMTP_USER`, otherwise Gmail sends from `SMTP_USER`.
 - Forgot password: emails a one-time link valid 60 minutes (needs SMTP). Without SMTP, use «رابط كلمة سر جديدة» in /admin/portal
   (valid 24 hours, shown once) and send it to the person yourself.
 - Free courses: the account stores which courses were opened / finished.

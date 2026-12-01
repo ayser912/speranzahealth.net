@@ -165,6 +165,11 @@ export async function register(body, { ipHash, lang }) {
   await saveUser(u);
   bucket.reg.push(Date.now());
   await saveBucket(ipHash, bucket);
+  // Welcome email (account details, never the password). A mail failure never blocks the sign-up.
+  if (mailConfigured()) {
+    const msg = PM.welcomeEmail({ lang: u.lang, name: u.name, username: u.username, email: u.email, freeCount: cat?.free?.length || 14 });
+    await sendMail({ to: u.email, ...msg }).catch((e) => console.error('portal welcome mail', e));
+  }
   return { user: u };
 }
 

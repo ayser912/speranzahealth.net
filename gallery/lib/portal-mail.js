@@ -69,6 +69,37 @@ function details(lang, r, cat) {
   ];
 }
 
+/** Welcome email sent right after sign-up (Aissar, 1 Dec 2026). Never contains the password. */
+const W = {
+  ar: {
+    subject: 'تم إنشاء حسابك في بوابة كورسات سبيرانزا هيلث',
+    title: 'أهلًا بك في بوابة الكورسات',
+    intro: 'تم إنشاء حسابك في بوابة كورسات سبيرانزا هيلث بنجاح. هذه بيانات حسابك:',
+    user: 'اسم المستخدم', email: 'البريد الإلكتروني',
+    how: 'تستطيع الدخول بالبريد الإلكتروني أو اسم المستخدم مع كلمة السر التي اخترتها.',
+    next: (n) => `ابدأ الآن بالكورسات المجانية (${n} كورسًا)، واطلب الكورسات المتقدمة المدفوعة من البوابة متى شئت. جميع الكورسات باللغة الإنجليزية.`,
+    btn: 'افتح بوابة الكورسات',
+    notYou: 'إذا لم تنشئ هذا الحساب، تجاهل هذه الرسالة أو راسلنا بالرد عليها.',
+  },
+  en: {
+    subject: 'Your Speranza Health course portal account is ready',
+    title: 'Welcome to the course portal',
+    intro: 'Your account on the Speranza Health course portal has been created. Your account details:',
+    user: 'Username', email: 'Email',
+    how: 'Sign in with your email or username and the password you chose.',
+    next: (n) => `Start now with the free courses (${n} courses), and request the advanced paid courses from the portal whenever you like. All courses are taught in English.`,
+    btn: 'Open the course portal',
+    notYou: 'If you did not create this account, ignore this email or reply to let us know.',
+  },
+};
+export function welcomeEmail({ lang, name, username, email, freeCount }) {
+  const t = L[lang], w = W[lang];
+  const portal = `${SITE}/${lang}/course-portal/`;
+  const html = wrap(lang, w.title, `<p>${esc(t.hello(name))}</p><p>${w.intro}</p>${rows([[w.user, username], [w.email, email]])}<p>${w.how}</p><p>${w.next(freeCount)}</p>${btn(portal, w.btn)}<p style="font-size:13px;color:#3a514b">${w.notYou}</p>`);
+  const text = `${t.hello(name)}\n\n${w.intro}\n${w.user}: ${username}\n${w.email}: ${email}\n\n${w.how}\n${w.next(freeCount)}\n${portal}\n\n${w.notYou}`;
+  return { subject: w.subject, html, text };
+}
+
 export function resetEmail({ lang, name, link, minutes }) {
   const t = L[lang];
   const html = wrap(lang, t.resetSubject, `<p>${esc(t.hello(name))}</p><p>${t.resetIntro}</p>${btn(link, t.resetBtn)}<p style="font-size:13px;color:#3a514b">${t.resetNote(minutes)}</p>`);
