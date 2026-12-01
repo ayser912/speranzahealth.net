@@ -122,3 +122,16 @@ git merge redesign-2026-12
 git push                      # GitHub Actions builds, checks and publishes in ~2 minutes; gallery redeploys on Vercel
 ```
 To undo after publishing: `git revert -m 1 <merge-commit>` then `git push`.
+
+## 12. Second review (Aissar, 1 Dec 2026)
+
+| Request | Done |
+| --- | --- |
+| Remove everything about the founder from the homepage; keep him in the footer links only | Hero photo, CWS® card, "founded by" line and founder band removed; the hero now shows the logo emblem. The homepage ABWM card no longer says "led by …". The meta description no longer names him. Still present by design: «عن المؤسس» in the footer, and the site-wide structured data / `author` meta tag (invisible) |
+| Merge the professional menu into one tidy section named «التعليم والتدريب», no repeats | Side-menu group, footer column and the bar on professional pages now share one name and one list: كل الكورسات · بوابة الكورسات · فيديوهات تعليمية · التحضير لامتحان ABWM · مجتمع العناية بالجروح · أداة تقارير الجروح. «أكاديمية سبيرانزا» dropped. Homepage: link lists removed from the audience panels (they repeated later sections); duplicate privacy link removed from the footer |
+| Remove the note at the bottom of the footer | Removed (clinical pages keep their own notes) |
+| Smaller text, like professional international sites | Body 16px (was up to 18px), page titles max 40px (was 49px), hero max 48px (was 60px), section titles max 36px; large hard-coded headings scaled by 0.86; buttons 15px |
+| 10 colour proposals from the logo's colours | Shown in the conversation (logo green #064F3D and gold #C9A35F as the base); nothing applied until Aissar picks one |
+
+Checks after the changes: `npm test` 0 link / 0 schema errors, 101 routes and sitemap unchanged, layout sweep clean
+(only inline links inside consent sentences, which WCAG exempts).

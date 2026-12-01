@@ -1,29 +1,31 @@
 ---
 /**
  * Homepage — full editorial front page (redesign 1 Dec 2026, Aissar: «صفحة كاملة جديدة»; replaces the slim
- * 24/30 Nov homepage). Sections, each with its own composition so the page has rhythm, not a stack of cards:
- *  1. hero: headline, short copy, two actions, founder portrait with the CWS® credential;
- *  2. two audience entry points: patients and families / healthcare professionals;
+ * 24/30 Nov homepage). Each section has its own composition so the page has rhythm, not a stack of cards:
+ *  1. hero: headline, short copy, two actions, the Speranza Health emblem;
+ *  2. two audience entry points: patients and families / healthcare professionals (text + one action each);
  *  3. announcements kept from the previous homepage: remote consultation + ABWM preparation;
  *  4. wound-care specialties as a numbered editorial index;
- *  5. founder introduction (deep green band, credential and verification link);
- *  6. how Speranza works (the remote-consultation pathway, as it actually runs);
- *  7. the multidisciplinary team (from `team` in site.ts);
- *  8. educational articles (newest, one featured + a list);
- *  9. healing journeys (how the private gallery protects patients; no patient images here);
- * 10. the academy for healthcare professionals (counts from src/content/portal.ts);
- * 11. awareness videos (kept), 12. contact.
+ *  5. how Speranza works (the remote-consultation pathway, as it actually runs);
+ *  6. the multidisciplinary team (from `team` in site.ts);
+ *  7. educational articles (newest, one featured + a list);
+ *  8. healing journeys (how the private gallery protects patients; status from launch.galleryOpen);
+ *  9. education and training for healthcare professionals (counts from src/content/portal.ts);
+ * 10. awareness videos (kept), 11. contact.
+ * Second review (Aissar, 1 Dec 2026): nothing about the founder on the homepage (he is reached from the footer
+ * «روابط» → «عن المؤسس»), and no repeated link lists between sections.
  * Every fact comes from site.ts, consult/portal data or existing page copy: no invented figures,
  * testimonials, partnerships or outcomes.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import VideoSection from '../../components/VideoSection.astro';
 import AbwmPromo from '../../components/AbwmPromo.astro';
+import LogoArt from '../../components/LogoArt.astro';
 import Icon from '../../components/Icon.astro';
 import TopicIcon from '../../components/TopicIcon.astro';
 import ContactActions from '../../components/ContactActions.astro';
-import { flags, person, credentials, team, yearsExperience, type Lang } from '../../config/site';
-import { path, pages, langs, credentialsHref, isPublic, type PageKey } from '../../lib/routes';
+import { site, flags, team, type Lang } from '../../config/site';
+import { path, pages, langs, isPublic, menuLabel, proHubLabel, proItems, type PageKey } from '../../lib/routes';
 import { pageGraph } from '../../lib/schema';
 import { track } from '../../lib/links';
 import { formatDate } from '../../lib/i18n';
@@ -37,8 +39,6 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Lang;
 const ar = lang === 'ar';
 const updated = '2026-12-01';
-const yrs = yearsExperience();
-const cws = credentials.find((c) => c.id === 'cws')!;
 const live = flags.remoteConsultationLive;
 const remoteHref = live ? path(lang, 'consult') : `${path(lang, 'contact')}?reason=remote`;
 const t = (placement: string) => track('cta_click', { lang, page: 'home', placement });
@@ -46,16 +46,16 @@ const t = (placement: string) => track('cta_click', { lang, page: 'home', placem
 const copy = {
   ar: {
     title: 'سبيرانزا هيلث | منصة عربية للعناية بالجروح واستشارات عن بعد',
-    description: 'سبيرانزا هيلث: منصة رقمية عربية للعناية بالجروح موجّهة لكل العالم، أسسها أيسر شواقفه CWS®. استشارة عن بعد مع المختص المعني، وتثقيف موثوق، وتدريب للكوادر الصحية.',
+    description: 'سبيرانزا هيلث: منصة رقمية عربية للعناية بالجروح موجّهة لكل العالم: استشارة عن بعد مع المختص المعني، وتثقيف موثوق للمرضى والأسر، وتدريب للكوادر الصحية.',
+    eyebrow: 'منصة عربية للعناية بالجروح',
     kicker: 'سبيرانزا هيلث',
     h1: 'العناية بالجروح بالعلم والأمل',
     lead: 'منصة رقمية عربية متخصصة في العناية بالجروح لكل الناس حول العالم: استشارة عن بعد مع المختص المعني من فريق متعدد التخصصات، ومعلومة واضحة مبنية على الدليل العلمي للمرضى والأسر، وتدريب للكوادر الصحية.',
     ctaConsult: 'احجز استشارة عن بعد', ctaGuides: 'تصفّح أدلة العناية بالجروح',
-    founded: 'أسسها', verify: 'تحقق من الاعتماد',
-    portraitCap: 'مؤسس سبيرانزا هيلث',
+    emblem: ['استشارة عن بعد', 'تثقيف موثوق', 'تعليم وتدريب'],
     audH: 'من أين تبدأ؟',
     patients: { tag: 'للمرضى والأسر', h: 'معلومة موثوقة واستشارة عندما تحتاجها', p: 'أدلة مبسطة لكل نوع من الجروح، وفيديوهات تثقيفية قصيرة، واستشارة عن بعد مع المختص المعني.', cta: 'ابدأ من أدلة العناية بالجروح' },
-    pros: { tag: 'للكوادر الصحية', h: 'أكاديمية سبيرانزا للتعليم والتدريب', p: 'كورسات مجانية وكورسات متقدمة، وتحضير لامتحان البورد الأمريكي، وأدوات عملية للأطباء والممرضين والصيادلة وأخصائيي العلاج الطبيعي.', cta: 'ادخل إلى الأكاديمية' },
+    pros: { tag: 'للكوادر الصحية', h: 'التعليم والتدريب', p: 'كورسات مجانية وكورسات متقدمة، وتحضير لامتحان البورد الأمريكي، وأدوات عملية للأطباء والممرضين والصيادلة وأخصائيي العلاج الطبيعي.', cta: 'تصفّح الكورسات' },
     promosH: 'إعلانات',
     remoteTag: 'الاستشارة عن بعد', liveBadge: 'متاحة الآن', soon: 'قريبًا',
     remoteH: 'الاستشارة عن بعد مع المختص المعني',
@@ -66,10 +66,6 @@ const copy = {
     profilesCta: 'التخصصات والمختصون وأوقات التواجد',
     remoteNote: 'لا تُغني الاستشارة عن بعد عن الفحص السريري عندما تتطلبه الحالة.',
     specEyebrow: 'التخصصات', specH: 'أدلة العناية بالجروح', specP: 'دليل كامل لكل نوع من الجروح: كيف يلتئم، ولماذا يتأخر، وعلامات الخطر، ودور الأسرة في العناية.', specAll: 'كل الأدلة والمقالات',
-    founderEyebrow: 'المؤسس', founderRole: 'مؤسس سبيرانزا هيلث',
-    founderP: `أسس أيسر شواقفه سبيرانزا هيلث، وهو أخصائي جروح مزمنة معتمد من البورد الأمريكي CWS®، بخبرة تمتد لنحو ${yrs} سنوات في القطاع الصحي. يركّز على الجروح التي لا تلتئم كما يُتوقع، وعلى التثقيف الواضح المبني على الدليل العلمي للمرضى والأسر والكوادر الصحية، ضمن فريق متعدد التخصصات.`,
-    credLabel: 'الاعتماد', issuerLabel: 'الجهة المانحة', yearsLabel: 'الخبرة', yearsVal: `نحو ${yrs} سنوات في القطاع الصحي`,
-    founderCta: 'تعرّف على المؤسس', credCta: 'المؤهلات والتحقق',
     howEyebrow: 'كيف نعمل', howH: 'من الحجز إلى خطة العناية', howP: 'هكذا تسير الاستشارة عن بعد على المنصة.',
     steps: [
       ['اختر التخصص والمختص', 'لكل تخصص صفحة تعريفية بالمختصين وأوقات تواجدهم.'],
@@ -83,25 +79,23 @@ const copy = {
     jrEyebrow: 'معرض الحالات', jrH: 'رحلات التعافي', jrP: 'حالات حقيقية لمراحل التئام الجروح، تُعرض فقط بموافقة خطية من المريض وبعد إخفاء كل ما يدل على هويته، في معرض خاص لا تفتحه محركات البحث.',
     jrFacts: ['رابط دخول شخصي لكل زائر', 'رمز من 5 أرقام صالح 7 أيام', 'علامة مائية باسم الزائر على كل صورة', 'موافقة خطية قبل نشر أي حالة'],
     jrCta: 'عن معرض الحالات', jrSoon: 'قيد الإنشاء', jrSoonP: 'نعمل حاليًا على تجهيز الحالات الأولى وتوثيقها.',
-    acEyebrow: 'للكوادر الصحية', acH: 'أكاديمية سبيرانزا', acP: 'تعليم عملي في العناية بالجروح للأطباء والممرضين والصيادلة وأخصائيي العلاج الطبيعي حول العالم. الكورسات باللغة الإنجليزية.',
+    acEyebrow: 'للكوادر الصحية', acH: 'التعليم والتدريب', acP: 'تعليم عملي في العناية بالجروح للأطباء والممرضين والصيادلة وأخصائيي العلاج الطبيعي حول العالم. الكورسات باللغة الإنجليزية.',
     acFree: 'كورسًا مجانيًا', acAdv: 'كورسات متقدمة', acAdvNote: 'يُتفق على السعر والمواعيد مع الفريق بعد طلب التسجيل',
-    acLinks: { portal: 'بوابة الكورسات', abwm: 'التحضير لامتحان ABWM', proVideos: 'فيديوهات تعليمية', reportTool: 'أداة تقارير الجروح', community: 'مجتمع العناية بالجروح' },
-    acCta: 'كتالوج الكورسات', acPortal: 'تسجيل الدخول إلى البوابة',
     contactEyebrow: 'تواصل', contactH: 'تحتاج مساعدة في اختيار الخطوة المناسبة؟', contactP: 'للاستشارة عن بعد، والاستفسارات، والتدريب والتعاون مع الكوادر والمنشآت الصحية. لا تُدار الحالات الطارئة عبر الموقع أو WhatsApp.',
     contactCta: 'صفحة التواصل',
   },
   en: {
     title: 'Speranza Health | Wound-Care Platform and Remote Consultation',
-    description: 'Speranza Health is an Arabic digital wound-care platform for a global audience, founded by Aissar Shawaqfeh, CWS®: remote consultation, reliable education and training.',
+    description: 'Speranza Health is an Arabic digital wound-care platform for a global audience: remote consultation with the relevant specialist, reliable education and training.',
+    eyebrow: 'An Arabic wound-care platform',
     kicker: 'Speranza Health',
     h1: 'Wound care built on evidence and hope',
     lead: 'An Arabic digital platform dedicated to wound care, for people worldwide: remote consultation with the relevant specialist from a multidisciplinary team, clear evidence-based information for patients and families, and training for healthcare teams.',
     ctaConsult: 'Book a remote consultation', ctaGuides: 'Explore wound-care guides',
-    founded: 'Founded by', verify: 'Verify the credential',
-    portraitCap: 'Founder of Speranza Health',
+    emblem: ['Remote consultation', 'Reliable education', 'Training'],
     audH: 'Where to start',
     patients: { tag: 'Patients and families', h: 'Reliable information, and a consultation when you need one', p: 'Plain-language guides for each type of wound, short awareness videos, and remote consultation with the relevant specialist.', cta: 'Start with the wound-care guides' },
-    pros: { tag: 'Healthcare professionals', h: 'Speranza Academy: education and training', p: 'Free and advanced courses, ABWM exam preparation and practical tools for physicians, nurses, pharmacists and physiotherapists.', cta: 'Enter the academy' },
+    pros: { tag: 'Healthcare professionals', h: 'Education and training', p: 'Free and advanced courses, ABWM exam preparation and practical tools for physicians, nurses, pharmacists and physiotherapists.', cta: 'Browse the courses' },
     promosH: 'Announcements',
     remoteTag: 'Remote consultation', liveBadge: 'Available now', soon: 'Coming soon',
     remoteH: 'Remote consultation with the relevant specialist',
@@ -112,10 +106,6 @@ const copy = {
     profilesCta: 'Specialties, specialists and hours',
     remoteNote: 'A remote consultation does not replace a clinical examination when the situation needs one.',
     specEyebrow: 'Specialties', specH: 'Wound-care guides', specP: 'A complete guide for each type of wound: how it heals, why healing stalls, the warning signs, and the family’s part in care.', specAll: 'All guides and articles',
-    founderEyebrow: 'Founder', founderRole: 'Founder of Speranza Health',
-    founderP: `Aissar Shawaqfeh founded Speranza Health. He is an American Board–certified chronic wound specialist (CWS®) with about ${yrs} years in healthcare. His focus is wounds that are not healing as expected, and clear, evidence-based education for patients, families and healthcare teams, within a multidisciplinary team.`,
-    credLabel: 'Credential', issuerLabel: 'Issued by', yearsLabel: 'Experience', yearsVal: `About ${yrs} years in healthcare`,
-    founderCta: 'About the founder', credCta: 'Credentials and verification',
     howEyebrow: 'How it works', howH: 'From booking to a care plan', howP: 'This is how a remote consultation runs on the platform.',
     steps: [
       ['Choose the specialty and specialist', 'Each specialty has a profile with its specialists and their hours.'],
@@ -129,10 +119,8 @@ const copy = {
     jrEyebrow: 'Case gallery', jrH: 'Healing journeys', jrP: 'Real wound-healing journeys, shown only with the patient’s written consent and after removing anything that could identify them, in a private gallery that search engines cannot open.',
     jrFacts: ['A personal access link for each viewer', 'A 5-digit code valid for 7 days', 'A watermark with the viewer’s reference on every image', 'Written consent before any case is published'],
     jrCta: 'About the case gallery', jrSoon: 'In preparation', jrSoonP: 'We are preparing and documenting the first cases.',
-    acEyebrow: 'For healthcare professionals', acH: 'Speranza Academy', acP: 'Practical wound-care education for physicians, nurses, pharmacists and physiotherapists worldwide. Courses are taught in English.',
+    acEyebrow: 'For healthcare professionals', acH: 'Education and training', acP: 'Practical wound-care education for physicians, nurses, pharmacists and physiotherapists worldwide. Courses are taught in English.',
     acFree: 'free courses', acAdv: 'advanced courses', acAdvNote: 'Price and dates are agreed with the team after an enrolment request',
-    acLinks: { portal: 'Course portal', abwm: 'ABWM exam preparation', proVideos: 'Videos for professionals', reportTool: 'Wound report tool', community: 'Wound-care community' },
-    acCta: 'Course catalogue', acPortal: 'Sign in to the portal',
     contactEyebrow: 'Contact', contactH: 'Need help choosing the right next step?', contactP: 'For remote consultation, enquiries, training and collaboration with healthcare teams and facilities. Emergencies are not handled through the website or WhatsApp.',
     contactCta: 'Contact page',
   },
@@ -150,50 +138,35 @@ const specs: Array<{ key: PageKey; icon: string; blurb: Record<Lang, string> }> 
 const latest = [...articles].sort((a, b) => (b.published > a.published ? 1 : b.published < a.published ? -1 : a.order - b.order)).slice(0, 4);
 const [featured, ...moreArticles] = latest;
 
-const proLinks: Array<{ key: PageKey; icon: string }> = [
-  { key: 'portal', icon: 'doc' }, { key: 'abwm', icon: 'award' }, { key: 'proVideos', icon: 'play' }, { key: 'reportTool', icon: 'ruler' }, { key: 'community', icon: 'team' },
+const proIcon: Partial<Record<PageKey, string>> = { education: 'doc', portal: 'shield', proVideos: 'play', abwm: 'award', community: 'team', reportTool: 'ruler' };
+const proLinks: Array<{ key: PageKey; label: string; icon: string }> = [
+  { key: 'education', label: proHubLabel[lang], icon: 'doc' },
+  ...proItems.filter(isPublic).map((k) => ({ key: k, label: menuLabel(k, lang), icon: proIcon[k] ?? 'doc' })),
 ];
-const patientLinks: Array<{ key: PageKey; icon: string }> = [
-  { key: 'articles', icon: 'doc' }, { key: 'videos', icon: 'reel' }, { key: 'consult', icon: 'chat' }, { key: 'journeys', icon: 'image' },
-];
-const photo = person.photo;
 const arrow = '<svg class="arrow-i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
 const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title, description: copy.description, dateModified: updated });
 ---
 <BaseLayout lang={lang} pageKey="home" title={copy.title} description={copy.description} schema={schema}>
-  {photo && <Fragment slot="head"><link rel="preload" as="image" type="image/webp" imagesrcset={`${photo}-480.webp 480w, ${photo}-864.webp 864w`} imagesizes="(max-width: 56rem) 80vw, 26rem" fetchpriority="high" /></Fragment>}
 
   <!-- 1. Hero -->
   <section class="hero-ed" aria-labelledby="home-h1">
     <div class="wrap he-grid">
       <div class="he-copy">
-        <p class="eyebrow">{ar ? 'منصة عربية للعناية بالجروح' : 'An Arabic wound-care platform'}</p>
+        <p class="eyebrow">{copy.eyebrow}</p>
         <h1 id="home-h1"><span class="he-kicker">{copy.kicker}</span>{copy.h1}</h1>
         <p class="he-lead">{copy.lead}</p>
         <div class="actions">
           <a class="btn btn-primary" href={remoteHref} {...t('hero-consult')}><Icon name="video" />{copy.ctaConsult}</a>
           <a class="btn btn-secondary" href={path(lang, 'articles')} {...t('hero-guides')}>{copy.ctaGuides}</a>
         </div>
-        <p class="he-founder">{copy.founded} <a href={path(lang, 'about')}>{person.name[lang]}</a>{ar ? '، ' : ', '}{person.shortTitle[lang]}</p>
       </div>
-      {photo && (
-        <figure class="he-visual">
-          <div class="he-frame">
-            <picture>
-              <source type="image/webp" srcset={`${photo}-480.webp 480w, ${photo}-864.webp 864w`} sizes="(max-width: 56rem) 80vw, 26rem" />
-              <img src={`${photo}-864.jpg`} srcset={`${photo}-480.jpg 480w, ${photo}-864.jpg 864w`} sizes="(max-width: 56rem) 80vw, 26rem"
-                width="864" height="864" alt={ar ? `صورة ${person.name.ar}، مؤسس سبيرانزا هيلث` : `Photo of ${person.name.en}, founder of Speranza Health`}
-                loading="eager" fetchpriority="high" decoding="async" />
-            </picture>
-          </div>
-          <figcaption class="he-card">
-            <span class="he-mark" dir="ltr">CWS®</span>
-            <span class="he-card-txt"><strong>{person.name[lang]}</strong><span>{copy.portraitCap}</span></span>
-            <a href={cws.verifyUrl} rel="noopener">{copy.verify}</a>
-          </figcaption>
-        </figure>
-      )}
+      <div class="he-visual" aria-hidden="true">
+        <div class="he-emblem">
+          <LogoArt which="stacked" class="he-logo" width={site.logo.stackedSize.w} height={site.logo.stackedSize.h} label={site.siteName[lang]} />
+        </div>
+        <ul class="he-pillars">{copy.emblem.map((x) => <li>{x}</li>)}</ul>
+      </div>
     </div>
   </section>
 
@@ -206,22 +179,12 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
           <p class="aud-tag"><TopicIcon name="bandage" />{copy.patients.tag}</p>
           <h3>{copy.patients.h}</h3>
           <p>{copy.patients.p}</p>
-          <ul class="aud-links" role="list">
-            {patientLinks.filter((l) => isPublic(l.key)).map((l) => (
-              <li><a href={path(lang, l.key)}><span class="aud-ico" aria-hidden="true"><TopicIcon name={l.icon} /></span>{pages[l.key].nav[lang]}</a></li>
-            ))}
-          </ul>
           <a class="btn btn-primary" href={path(lang, 'articles')} {...t('aud-patients')}>{copy.patients.cta}<Fragment set:html={arrow} /></a>
         </article>
         <article class="aud-panel aud-pros">
           <p class="aud-tag"><TopicIcon name="award" />{copy.pros.tag}</p>
           <h3>{copy.pros.h}</h3>
           <p>{copy.pros.p}</p>
-          <ul class="aud-links" role="list">
-            {proLinks.filter((l) => isPublic(l.key)).map((l) => (
-              <li><a href={path(lang, l.key)}><span class="aud-ico" aria-hidden="true"><TopicIcon name={l.icon} /></span>{copy.acLinks[l.key as keyof typeof copy.acLinks] ?? pages[l.key].nav[lang]}</a></li>
-            ))}
-          </ul>
           <a class="btn btn-light" href={path(lang, 'education')} {...t('aud-pros')}>{copy.pros.cta}<Fragment set:html={arrow} /></a>
         </article>
       </div>
@@ -272,29 +235,7 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
     </div>
   </section>
 
-  <!-- 5. Founder -->
-  <section class="section section-deep founder-band" aria-labelledby="founder-h">
-    <div class="wrap fb-grid">
-      <div class="fb-mark" aria-hidden="true"><span dir="ltr">CWS®</span></div>
-      <div class="fb-copy">
-        <p class="eyebrow">{copy.founderEyebrow}</p>
-        <h2 id="founder-h">{person.name[lang]}</h2>
-        <p class="fb-role">{person.shortTitle[lang]} · {copy.founderRole}</p>
-        <p>{copy.founderP}</p>
-        <dl class="fb-facts">
-          <div><dt>{copy.credLabel}</dt><dd>{cws.name[lang]}</dd></div>
-          <div><dt>{copy.issuerLabel}</dt><dd><bdi dir="ltr">{cws.issuer[lang]}</bdi></dd></div>
-          <div><dt>{copy.yearsLabel}</dt><dd>{copy.yearsVal}</dd></div>
-        </dl>
-        <div class="actions">
-          <a class="btn btn-light" href={path(lang, 'about')} {...t('founder-about')}>{copy.founderCta}</a>
-          <a class="btn btn-outline-light" href={credentialsHref(lang)} {...t('founder-credentials')}>{copy.credCta}</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. How it works -->
+  <!-- 5. How it works -->
   <section class="section" aria-labelledby="how-h">
     <div class="wrap">
       <div class="sec-head">
@@ -314,7 +255,7 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
     </div>
   </section>
 
-  <!-- 7. Team -->
+  <!-- 6. Team -->
   <section class="section section-sage" aria-labelledby="team-h">
     <div class="wrap team-ed">
       <div>
@@ -329,7 +270,7 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
     </div>
   </section>
 
-  <!-- 8. Articles -->
+  <!-- 7. Articles -->
   <section class="section" aria-labelledby="art-h">
     <div class="wrap">
       <div class="sec-head">
@@ -363,7 +304,7 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
     </div>
   </section>
 
-  <!-- 9. Healing journeys -->
+  <!-- 8. Healing journeys -->
   {isPublic('journeys') && (
     <section class="section section-alt" aria-labelledby="jr-h">
       <div class="wrap jr-grid">
@@ -380,7 +321,7 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
     </section>
   )}
 
-  <!-- 10. Academy -->
+  <!-- 9. Education and training -->
   <section class="section academy-band" aria-labelledby="ac-h">
     <div class="wrap ac-grid">
       <div class="ac-copy">
@@ -391,25 +332,21 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
           <p class="ed-figure ac-fig-free"><strong>{freeCourses.length}</strong><span>{copy.acFree}</span></p>
           <p class="ed-figure ac-fig-paid"><strong>{advancedCourses.length}</strong><span>{copy.acAdv}</span><small>{copy.acAdvNote}</small></p>
         </div>
-        <div class="actions">
-          <a class="btn btn-primary" href={path(lang, 'education')} {...t('academy-catalogue')}>{copy.acCta}</a>
-          <a class="btn btn-secondary" href={path(lang, 'portal')} {...t('academy-portal')}>{copy.acPortal}</a>
-        </div>
       </div>
       <ul class="acad-list" role="list">
-        {proLinks.filter((l) => isPublic(l.key)).map((l) => (
-          <li><a href={path(lang, l.key)} {...t(`academy-${l.key}`)}><span class="aud-ico" aria-hidden="true"><TopicIcon name={l.icon} /></span>{copy.acLinks[l.key as keyof typeof copy.acLinks] ?? pages[l.key].nav[lang]}<Fragment set:html={arrow} /></a></li>
+        {proLinks.map((l) => (
+          <li><a href={path(lang, l.key)} {...t(`education-${l.key}`)}><span class="aud-ico" aria-hidden="true"><TopicIcon name={l.icon} /></span>{l.label}<Fragment set:html={arrow} /></a></li>
         ))}
       </ul>
     </div>
   </section>
 
-  <!-- 11. Awareness videos -->
+  <!-- 10. Awareness videos -->
   <section class="section section-alt home-videos">
     <div class="wrap"><VideoSection lang={lang} page="home" /></div>
   </section>
 
-  <!-- 12. Contact -->
+  <!-- 11. Contact -->
   <section class="section" aria-labelledby="contact-h">
     <div class="wrap">
       <div class="contact-band">

@@ -9,7 +9,7 @@
  * 1 Dec 2026 (redesign): new palette, sticky header that compacts on scroll (BaseLayout script), calm motion.
  */
 import { site, type Lang } from '../config/site';
-import { path, mainNav, navGroups, pages, otherLang, isPublic, type PageKey, type NavGroupKey } from '../lib/routes';
+import { path, mainNav, navGroups, pages, otherLang, isPublic, menuLabel, type PageKey, type NavGroupKey } from '../lib/routes';
 import { t } from '../lib/i18n';
 import { track } from '../lib/links';
 import SiteSearch from './SiteSearch.astro';
@@ -25,7 +25,7 @@ const isGroup = (k: string): k is NavGroupKey => k in navGroups;
 /** Side-menu entries: everything in mainNav except the consultation (its own button). Hidden pages are dropped. */
 const entries = mainNav.filter((k) => k !== 'consult' && (isGroup(k) || isPublic(k)));
 /** Small icon beside each top-level menu entry (TopicIcon names). */
-const navIcon: Record<string, string> = { care: 'bandage', videos: 'reel', dressings: 'layers', journeys: 'image', pros: 'team', shop: 'cart', contact: 'chat' };
+const navIcon: Record<string, string> = { care: 'bandage', videos: 'reel', dressings: 'layers', journeys: 'image', pros: 'award', shop: 'cart', contact: 'chat' };
 const L = lang === 'ar'
   ? { consult: 'الاستشارة عن بعد', consultShort: 'استشارة', nav: 'القائمة الرئيسية', close: 'إغلاق القائمة' }
   : { consult: 'Remote consultation', consultShort: 'Consult', nav: 'Main', close: 'Close menu' };
@@ -72,7 +72,7 @@ const L = lang === 'ar'
             <ul>
               {g.hub && <li class="sub-hub"><a href={path(lang, g.hub.key)} aria-current={pageKey === g.hub.key ? 'page' : undefined}>{g.hub.label[lang]}</a></li>}
               {items.map((c) => (
-                <li><a href={path(lang, c)} aria-current={c === pageKey ? 'page' : undefined}>{pages[c].nav[lang]}</a></li>
+                <li><a href={path(lang, c)} aria-current={c === pageKey ? 'page' : undefined}>{menuLabel(c, lang)}</a></li>
               ))}
             </ul>
           </div>

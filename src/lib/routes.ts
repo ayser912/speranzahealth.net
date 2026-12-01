@@ -21,6 +21,8 @@ interface PageDef {
   hidden?: boolean;
   /** true = linked in menus but never indexed (sign-in / account pages): noindex, not in the sitemap, search or llms.txt */
   noindex?: boolean;
+  /** shorter label for menus inside a group (side menu, footer, education bar); falls back to `nav` */
+  menu?: Record<Lang, string>;
   /** sitemap priority hint */
   priority: number;
 }
@@ -48,8 +50,8 @@ export const pages: Record<PageKey, PageDef> = {
   homeVisits: { slug: 'home-wound-care', nav: { ar: 'الزيارات المنزلية', en: 'Home visits' }, built: false && flags.homeVisitsPage, priority: 0.8 },
   // 23 Nov 2026 (Aissar, items 6, 10, 12): patient videos in the main menu; a section for healthcare professionals.
   videos: { slug: 'wound-care-videos', nav: { ar: 'فيديوهات تثقيفية', en: 'Videos' }, built: true, priority: 0.7 },
-  proVideos: { slug: 'professional-wound-care-videos', nav: { ar: 'فيديوهات تعليمية للكوادر الصحية', en: 'Videos for professionals' }, built: true, priority: 0.6 },
-  abwm: { slug: 'abwm-exam-preparation', nav: { ar: 'التحضير لامتحان البورد الأمريكي ABWM', en: 'ABWM exam preparation' }, built: true, priority: 0.7 },
+  proVideos: { slug: 'professional-wound-care-videos', nav: { ar: 'فيديوهات تعليمية للكوادر الصحية', en: 'Videos for professionals' }, menu: { ar: 'فيديوهات تعليمية', en: 'Educational videos' }, built: true, priority: 0.6 },
+  abwm: { slug: 'abwm-exam-preparation', nav: { ar: 'التحضير لامتحان البورد الأمريكي ABWM', en: 'ABWM exam preparation' }, menu: { ar: 'التحضير لامتحان ABWM', en: 'ABWM exam preparation' }, built: true, priority: 0.7 },
   community: { slug: 'wound-care-community', nav: { ar: 'مجتمع العناية بالجروح', en: 'Wound-care community' }, built: true, priority: 0.6 },
   reportTool: { slug: 'wound-report-tool', nav: { ar: 'أداة تقارير الجروح', en: 'Wound report tool' }, built: true, priority: 0.6 },
   // Built but hidden until Aissar asks (items 7, 8, 11) — switches in src/config/launch.ts.
@@ -78,13 +80,19 @@ export const careNav: PageKey[] = ['chronic', 'pressure', 'diabeticFoot', 'surgi
 export const careLabel: Record<Lang, string> = { ar: 'العناية بالجروح', en: 'Wound care' };
 /** Pages for healthcare professionals, shown as the "For professionals" menu group and footer column. */
 export const proNav: PageKey[] = ['education', 'portal', 'proVideos', 'abwm', 'courses', 'community', 'reportTool'];
-export const proLabel: Record<Lang, string> = { ar: 'للكوادر الصحية', en: 'For professionals' };
+/** 1 Dec 2026 (Aissar): one section named «التعليم والتدريب» for everything for healthcare professionals. */
+export const proLabel: Record<Lang, string> = { ar: 'التعليم والتدريب', en: 'Education and training' };
+/** The catalogue (education page) is the group's hub, so it is not repeated as an item. */
+export const proHubLabel: Record<Lang, string> = { ar: 'كل الكورسات', en: 'All courses' };
+export const proItems: PageKey[] = proNav.filter((k) => k !== 'education');
+/** Label of a page inside a menu group: the short `menu` label when there is one. */
+export const menuLabel = (k: PageKey, lang: Lang) => pages[k].menu?.[lang] ?? pages[k].nav[lang];
 
 /** Menu groups (rendered as submenus). Hidden pages drop out of every list automatically. */
 export type NavGroupKey = 'care' | 'pros';
 export const navGroups: Record<NavGroupKey, { label: Record<Lang, string>; hub?: { key: PageKey; label: Record<Lang, string> }; items: PageKey[] }> = {
   care: { label: careLabel, hub: { key: 'articles', label: { ar: 'كل الأدلة والمقالات', en: 'All guides and articles' } }, items: careNav },
-  pros: { label: proLabel, items: proNav },
+  pros: { label: proLabel, hub: { key: 'education', label: proHubLabel }, items: proItems },
 };
 
 /** Parent page in the breadcrumb trail. */

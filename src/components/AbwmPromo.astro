@@ -12,13 +12,14 @@ import TopicIcon from './TopicIcon.astro';
 /** variant 'card' (homepage, 24 Nov 2026): the announcement only (no facts, no form); it links to the details and the form on the ABWM page. */
 interface Props { lang: Lang; page: string; variant?: 'full' | 'card' }
 const { lang, page, variant = 'full' } = Astro.props;
+/** The card version (homepage) never names the founder (Aissar, 1 Dec 2026: no founder content on the homepage). */
 const card = variant === 'card';
 const ar = lang === 'ar';
 const L = ar
   ? {
       eyebrow: 'إعلان · للكوادر الصحية',
       h: 'استعد لامتحان البورد الأمريكي للجروح (ABWM)',
-      p: `برنامج تدريبي يساعدك على الاستعداد لامتحان أخصائي الجروح المعتمد CWS® وغيره من شهادات البورد الأمريكي لإدارة الجروح، يقدّمه ${person.name.ar}، الحاصل على CWS®.`,
+      p: `برنامج تدريبي يساعدك على الاستعداد لامتحان أخصائي الجروح المعتمد CWS® وغيره من شهادات البورد الأمريكي لإدارة الجروح${card ? '' : `، يقدّمه ${person.name.ar}، الحاصل على CWS®`}.`,
       facts: [
         ['award', 'شهادة CWS® معتمدة من اللجنة الوطنية الأمريكية لجهات منح الشهادات (NCCA)'],
         ['team', 'متعددة التخصصات: للأطباء والممرضين والصيادلة وأخصائيي العلاج الطبيعي والتغذية وغيرهم'],
@@ -35,7 +36,7 @@ const L = ar
   : {
       eyebrow: 'Announcement · For healthcare professionals',
       h: 'Prepare for the American Board of Wound Management (ABWM) exam',
-      p: `A training programme to help you prepare for the Certified Wound Specialist (CWS®) exam and the other ABWM certifications, led by ${person.name.en}, CWS®.`,
+      p: `A training programme to help you prepare for the Certified Wound Specialist (CWS®) exam and the other ABWM certifications${card ? '' : `, led by ${person.name.en}, CWS®`}.`,
       facts: [
         ['award', 'The CWS® is accredited by the National Commission for Certifying Agencies (NCCA)'],
         ['team', 'Interdisciplinary: physicians, nurses, pharmacists, physiotherapists, dietitians and more'],

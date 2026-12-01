@@ -1,34 +1,26 @@
 ---
 /**
- * Academy navigation (redesign 1 Dec 2026): every page for healthcare professionals (routes `proNav`) gets this
- * second bar under the site header, so the professional section has its own navigation context — catalogue,
- * course portal, videos, ABWM preparation, community, report tool — while the header stays the same.
- * Rendered by BaseLayout. Hidden pages drop out automatically.
+ * Education and training bar (1 Dec 2026): every page for healthcare professionals (routes `proNav`) gets this
+ * second bar under the site header, so the section has its own navigation context. One section, one name
+ * («التعليم والتدريب», Aissar 1 Dec 2026): the label is plain text, the catalogue is «كل الكورسات», and the other
+ * items use their short menu labels, so nothing is repeated. Rendered by BaseLayout. Hidden pages drop out.
  */
 import type { Lang } from '../config/site';
-import { path, pages, proNav, isPublic, type PageKey } from '../lib/routes';
+import { path, proLabel, proHubLabel, proItems, isPublic, menuLabel, type PageKey } from '../lib/routes';
 import TopicIcon from './TopicIcon.astro';
 interface Props { lang: Lang; pageKey: PageKey }
 const { lang, pageKey } = Astro.props;
-const ar = lang === 'ar';
-const label = ar ? 'أكاديمية سبيرانزا' : 'Speranza Academy';
-const short: Partial<Record<PageKey, Record<Lang, string>>> = {
-  education: { ar: 'الكورسات', en: 'Courses' },
-  portal: { ar: 'بوابة الكورسات', en: 'Course portal' },
-  proVideos: { ar: 'فيديوهات تعليمية', en: 'Videos' },
-  abwm: { ar: 'التحضير لامتحان ABWM', en: 'ABWM preparation' },
-  courses: { ar: 'الدورات', en: 'Courses store' },
-  community: { ar: 'المجتمع', en: 'Community' },
-  reportTool: { ar: 'أداة التقارير', en: 'Report tool' },
-};
-const items = proNav.filter(isPublic);
+const items: Array<{ key: PageKey; label: string }> = [
+  { key: 'education', label: proHubLabel[lang] },
+  ...proItems.filter(isPublic).map((k) => ({ key: k, label: menuLabel(k, lang) })),
+];
 ---
-<nav class="academy-nav" aria-label={label}>
+<nav class="academy-nav" aria-label={proLabel[lang]}>
   <div class="wrap an-row">
-    <a class="an-brand" href={path(lang, 'education')}><TopicIcon name="award" /><span>{label}</span></a>
+    <span class="an-brand"><TopicIcon name="award" /><span>{proLabel[lang]}</span></span>
     <ul role="list">
-      {items.map((k) => (
-        <li><a href={path(lang, k)} aria-current={k === pageKey ? 'page' : undefined}>{short[k]?.[lang] ?? pages[k].nav[lang]}</a></li>
+      {items.map((it) => (
+        <li><a href={path(lang, it.key)} aria-current={it.key === pageKey ? 'page' : undefined}>{it.label}</a></li>
       ))}
     </ul>
   </div>
