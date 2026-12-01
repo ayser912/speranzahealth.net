@@ -4,8 +4,11 @@ import Faq from './Faq.astro';
  * Shared body for every clinical page and article: title block, author/dates, educational note,
  * table of contents, sections, optional video, CTA, related pages/articles, references, disclosure.
  * Guarantees the trust elements required on every medical page.
+ * Redesign 1 Dec 2026: editorial header (eyebrow, title, lead, byline), two columns with a sticky table of contents
+ * on wide screens, a reading-progress bar, and references shown again, collapsible (Aissar, 1 Dec 2026).
  */
 import AuthorBox from './AuthorBox.astro';
+import References from './References.astro';
 import Disclosure from './Disclosure.astro';
 import VideoEmbed from './VideoEmbed.astro';
 import ArticleCards from './ArticleCards.astro';
@@ -32,23 +35,28 @@ const { lang, data, refId, relatedArticles = [], hub } = Astro.props;
 const s = t(lang);
 const c = data[lang];
 const L = lang === 'ar'
-  ? { toc: 'محتويات الصفحة', related: 'صفحات ذات صلة', relArticles: 'مقالات ذات صلة', ctaH: 'التواصل', ctaP: 'للاستشارة عن بعد، والاستفسارات، والتدريب والتعاون مع الكوادر والمنشآت الصحية حول العالم.', patientsP: 'للمرضى والأسر: ناقش أي تغيير في خطة العناية مع الطبيب المعالج أو الفريق الصحي المسؤول عنك.', assessP: 'لتنسيق تقييم أو إحالة مناسبة:', hubLabel: 'العودة إلى' }
-  : { toc: 'On this page', related: 'Related pages', relArticles: 'Related articles', ctaH: 'Get in touch', ctaP: 'For remote consultation, enquiries, training and collaboration with healthcare teams and facilities worldwide.', patientsP: 'For patients and families: discuss any change to your care plan with your treating doctor or care team.', assessP: 'To coordinate an appropriate assessment or referral:', hubLabel: 'Back to' };
+  ? { toc: 'محتويات الصفحة', related: 'صفحات ذات صلة', relArticles: 'مقالات ذات صلة', ctaH: 'التواصل', ctaP: 'للاستشارة عن بعد، والاستفسارات، والتدريب والتعاون مع الكوادر والمنشآت الصحية حول العالم.', patientsP: 'للمرضى والأسر: ناقش أي تغيير في خطة العناية مع الطبيب المعالج أو الفريق الصحي المسؤول عنك.', assessP: 'لتنسيق تقييم أو إحالة مناسبة:', hubLabel: 'العودة إلى', guide: 'دليل تثقيفي', article: 'مقال' }
+  : { toc: 'On this page', related: 'Related pages', relArticles: 'Related articles', ctaH: 'Get in touch', ctaP: 'For remote consultation, enquiries, training and collaboration with healthcare teams and facilities worldwide.', patientsP: 'For patients and families: discuss any change to your care plan with your treating doctor or care team.', assessP: 'To coordinate an appropriate assessment or referral:', hubLabel: 'Back to', guide: 'Educational guide', article: 'Article' };
 ---
-<article>
-  <header class="page-head prose">
+<div class="read-progress" data-progress aria-hidden="true"><span></span></div>
+<article class="clinical" data-progress-body>
+  <header class="page-head clinical-head">
+    <p class="eyebrow">{hub ? `${L.article} · ${pages[hub].nav[lang]}` : L.guide}</p>
     <h1>{c.h1}</h1>
     <p class="lead">{c.lead}</p>
+    <AuthorBox lang={lang} published={data.published} reviewed={data.reviewed} medicalReviewer={data.medicalReviewer ?? null} />
   </header>
-  <AuthorBox lang={lang} published={data.published} reviewed={data.reviewed} medicalReviewer={data.medicalReviewer ?? null} />
-  <div class="callout prose" role="note"><p>{s.educationalNote}</p></div>
-
+  <div class={c.sections.length > 2 ? 'clinical-layout has-toc' : 'clinical-layout'}>
   {c.sections.length > 2 && (
-    <nav class="prose toc" aria-labelledby={`toc-h`}>
-      <h2 id="toc-h" class="toc-title">{L.toc}</h2>
-      <ul>{c.sections.map((sec) => <li><a href={`#${sec.id}`}>{sec.h}</a></li>)}</ul>
-    </nav>
+    <aside class="clinical-aside">
+      <nav class="toc" aria-labelledby="toc-h">
+        <h2 id="toc-h" class="toc-title">{L.toc}</h2>
+        <ol>{c.sections.map((sec) => <li><a href={`#${sec.id}`}>{sec.h}</a></li>)}</ol>
+      </nav>
+    </aside>
   )}
+  <div class="clinical-main">
+  <div class="callout prose" role="note"><p>{s.educationalNote}</p></div>
 
   {c.sections.map((sec, si) => (
     <Fragment>
@@ -125,5 +133,25 @@ const L = lang === 'ar'
     </ul>
   </section>
 
+  <References lang={lang} items={data.refs} />
   <Disclosure lang={lang} />
+  </div>
+  </div>
 </article>
+<script>
+  /* Table of contents: mark the section being read (aria-current), so the sticky list shows where you are. */
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.clinical-aside .toc a[href^="#"]')];
+  const map = new Map(links.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+  const targets = [...map.keys()].map((id) => document.getElementById(id)).filter((x): x is HTMLElement => !!x);
+  if (targets.length && 'IntersectionObserver' in window) {
+    const seen = new Set<string>();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id)));
+      const current = targets.find((t) => seen.has(t.id));
+      if (!current) return;
+      links.forEach((a) => a.removeAttribute('aria-current'));
+      map.get(current.id)?.setAttribute('aria-current', 'true');
+    }, { rootMargin: '-20% 0px -65% 0px' });
+    targets.forEach((t) => io.observe(t));
+  }
+</script>

@@ -1,6 +1,10 @@
 ---
 /**
  * Wound report tool for healthcare professionals (Aissar, item 12, 23 Nov 2026).
+ * Redesign 1 Dec 2026: numbered sections with a section navigator (sticky on wide screens, shows which sections
+ * have content), inline range validation on number fields, a privacy statement checked against this script's
+ * behaviour (no network request, no storage, the photo is an in-memory object URL), autocomplete off, print styles.
+ * Calculations (area = length × width, % change vs previous area, tissue total) are unchanged.
  * Everything happens inside the page: the form builds a structured assessment report that can be printed,
  * saved as PDF from the print dialog, or copied as text. Nothing is sent anywhere and nothing is kept after
  * the page is closed. Per Aissar: no wording about where data is stored, and no data-protection law.
@@ -98,6 +102,15 @@ const copy = ar
       noteH: 'ملاحظة مهنية', note: 'الأداة مساعدة للتوثيق المنظّم، ولا تغني عن الحكم السريري ولا عن بروتوكولات منشأتك. كل قرار علاجي يبقى ضمن نطاق ممارسة مهنتك وبالتنسيق مع الفريق المعالج.',
       communityH: 'انضم إلى مجتمع العناية بالجروح', communityP: 'ناقش الحالات بعد إخفاء هويتها وتبادل الخبرة مع كوادر صحية من تخصصات مختلفة.', community: 'شروط الانتساب',
       noscript: 'تحتاج الأداة إلى تفعيل JavaScript في المتصفح.',
+      privacyH: 'الخصوصية: كل شيء يبقى على جهازك',
+      privacy: [
+        'تُعالَج البيانات داخل متصفحك فقط: لا يُرسَل أي حقل أو صورة عبر الإنترنت، ولا يُحفظ شيء بعد إغلاق الصفحة أو تحديثها.',
+        'الصورة تُعرض من جهازك مباشرة داخل التقرير ولا تُرفع إلى أي مكان.',
+        'إذا وافقتَ على ملفات التحليلات يُحسب فقط أنه تم إنشاء تقرير، دون أي محتوى منه.',
+        'استخدم رمزًا بدل اسم المريض، ولا تُدرج صورًا تكشف الهوية.',
+      ],
+      navLabel: 'أقسام النموذج',
+      errRange: 'أدخل رقمًا بين {min} و{max}.', errMin: 'أدخل رقمًا لا يقل عن {min}.', errNum: 'أدخل رقمًا صحيحًا.', invalid: 'صحّح الحقول المحددة باللون الأحمر ثم أعد المحاولة.',
     }
   : {
       title: 'Wound Report Tool for Healthcare Professionals | Speranza',
@@ -113,10 +126,19 @@ const copy = ar
       noteH: 'Professional note', note: 'This tool supports structured documentation. It does not replace clinical judgement or your facility’s protocols; every treatment decision stays within your scope of practice and is coordinated with the treating team.',
       communityH: 'Join the wound-care community', communityP: 'Discuss de-identified cases and share experience with healthcare professionals from different specialties.', community: 'Membership terms',
       noscript: 'This tool needs JavaScript to be enabled in your browser.',
+      privacyH: 'Privacy: everything stays on your device',
+      privacy: [
+        'Data is processed in your browser only: no field or photo is sent over the internet, and nothing is kept after you close or refresh the page.',
+        'The photo is shown from your device inside the report and is never uploaded.',
+        'If you accept analytics cookies, only the fact that a report was created is counted, never its content.',
+        'Use a code instead of the patient’s name, and do not add identifying photos.',
+      ],
+      navLabel: 'Form sections',
+      errRange: 'Enter a number between {min} and {max}.', errMin: 'Enter a number of at least {min}.', errNum: 'Enter a valid number.', invalid: 'Correct the fields marked in red, then try again.',
     };
 const clientCfg = {
   lang, sections: sections.map((s) => ({ id: s.id, title: s.title[lang], calc: s.calc ?? null, fields: s.fields.map((f) => ({ id: f.id, type: f.type, label: f.label[lang], unit: f.unit?.[lang] ?? '' })) })),
-  t: { cm2: ar ? 'سم²' : 'cm²', area: copy.area, change: copy.change, down: copy.down, up: copy.up, same: copy.same, tissueSum: copy.tissueSum, tissueWarn: copy.tissueWarn, empty: copy.empty, copied: copy.copied, confirmClear: copy.confirmClear, reportH: copy.reportH, signature: copy.signature, stamp: copy.stamp, foot: copy.foot },
+  t: { cm2: ar ? 'سم²' : 'cm²', area: copy.area, change: copy.change, down: copy.down, up: copy.up, same: copy.same, tissueSum: copy.tissueSum, tissueWarn: copy.tissueWarn, empty: copy.empty, copied: copy.copied, confirmClear: copy.confirmClear, reportH: copy.reportH, signature: copy.signature, stamp: copy.stamp, foot: copy.foot, errRange: copy.errRange, errMin: copy.errMin, errNum: copy.errNum, invalid: copy.invalid },
   logo: site.logo.horizontal,
 };
 const schema = pageGraph({ lang, key: 'reportTool', type: 'WebPage', title: copy.title, description: copy.description, dateModified: '2026-11-23', aboutTopic: ar ? 'توثيق تقييم الجروح' : 'Wound assessment documentation' });
@@ -138,11 +160,27 @@ const fid = (id: string) => `wr-${id}`;
 
     <noscript><p class="callout">{copy.noscript}</p></noscript>
 
+    <aside class="wr-privacy" aria-labelledby="wr-priv-h">
+      <span class="wr-priv-ico" aria-hidden="true"><TopicIcon name="shield" /></span>
+      <div>
+        <h2 id="wr-priv-h">{copy.privacyH}</h2>
+        <ul>{copy.privacy.map((p) => <li>{p}</li>)}</ul>
+      </div>
+    </aside>
+
     <div class="wr section-gap js-only" data-cfg={JSON.stringify(clientCfg)}>
-      <form class="wr-form" id="wr-form" novalidate>
-        {sections.map((s) => (
-          <fieldset id={`wr-sec-${s.id}`}>
-            <legend>{s.title[lang]}</legend>
+      <nav class="wr-nav" aria-label={copy.navLabel}>
+        <p class="wr-nav-h" aria-hidden="true">{copy.navLabel}</p>
+        <ol>
+          {sections.map((s, i) => (
+            <li><a href={`#wr-sec-${s.id}`} data-nav={s.id}><span class="wr-nav-n">{i + 1}</span><span class="wr-nav-t">{s.title[lang]}</span><span class="wr-nav-ok" aria-hidden="true"></span></a></li>
+          ))}
+        </ol>
+      </nav>
+      <form class="wr-form" id="wr-form" novalidate autocomplete="off">
+        {sections.map((s, si) => (
+          <fieldset id={`wr-sec-${s.id}`} data-sec={s.id}>
+            <legend><span class="wr-leg-n" aria-hidden="true">{si + 1}</span>{s.title[lang]}</legend>
             <div class="wr-grid">
               {s.fields.map((f) => (
                 f.type === 'checks' ? (
@@ -165,8 +203,11 @@ const fid = (id: string) => `wr-${id}`;
                     ) : f.type === 'file' ? (
                       <input type="file" id={fid(f.id)} name={f.id} accept="image/*" aria-describedby={f.hint ? `${fid(f.id)}-h` : undefined} />
                     ) : (
-                      <input type={f.type} id={fid(f.id)} name={f.id} inputmode={f.type === 'number' ? 'decimal' : undefined} min={f.min} max={f.max} step={f.step} aria-describedby={f.hint ? `${fid(f.id)}-h` : undefined} />
+                      <input type={f.type} id={fid(f.id)} name={f.id} inputmode={f.type === 'number' ? 'decimal' : undefined} min={f.min} max={f.max} step={f.step ?? (f.type === 'number' ? 'any' : undefined)}
+                        data-min={f.min} data-max={f.max}
+                        aria-describedby={[f.hint ? `${fid(f.id)}-h` : '', f.type === 'number' ? `${fid(f.id)}-e` : ''].filter(Boolean).join(' ') || undefined} />
                     )}
+                    {f.type === 'number' && <span class="error" id={`${fid(f.id)}-e`}></span>}
                   </div>
                 )
               ))}
@@ -179,8 +220,8 @@ const fid = (id: string) => `wr-${id}`;
           <button type="submit" class="btn btn-primary">{copy.generate}</button>
           <button type="button" class="btn btn-secondary" data-act="print" disabled>{copy.print}</button>
           <button type="button" class="btn btn-secondary" data-act="copy" disabled>{copy.copy}</button>
-          <button type="button" class="btn btn-secondary" data-act="clear">{copy.clear}</button>
-          <p class="form-status" role="status" aria-live="polite" style="margin:0;align-self:center"></p>
+          <button type="button" class="btn wr-clear" data-act="clear">{copy.clear}</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
         </div>
       </form>
       <section class="wr-report" id="wr-report" aria-live="polite" hidden tabindex="-1"></section>
@@ -255,6 +296,48 @@ const fid = (id: string) => `wr-${id}`;
       });
     };
     form.addEventListener('input', updateCalcs);
+
+    /* Inline validation of number fields (range from min/max), shown under the field and announced. */
+    const numberInputs = [...form.querySelectorAll<HTMLInputElement>('input[type="number"]')];
+    const errOf = (inp: HTMLInputElement) => document.getElementById(`${inp.id}-e`);
+    const checkNumber = (inp: HTMLInputElement) => {
+      const err = errOf(inp);
+      const v = inp.value.trim();
+      const min = inp.dataset.min, max = inp.dataset.max;
+      let msg = '';
+      if (inp.validity.badInput || (v !== '' && !Number.isFinite(Number(v)))) msg = cfg.t.errNum;
+      else if (v !== '' && ((min != null && Number(v) < Number(min)) || (max != null && Number(v) > Number(max)))) {
+        msg = max != null ? cfg.t.errRange.replace('{min}', min ?? '0').replace('{max}', max) : cfg.t.errMin.replace('{min}', min ?? '0');
+      }
+      if (msg) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid');
+      if (err) err.textContent = msg;
+      return !msg;
+    };
+    numberInputs.forEach((inp) => {
+      inp.addEventListener('blur', () => checkNumber(inp));
+      inp.addEventListener('input', () => { if (inp.hasAttribute('aria-invalid')) checkNumber(inp); });
+    });
+
+    /* Section navigator: ticks the sections that have content; marks the section in view. */
+    const navLinks = [...root.querySelectorAll<HTMLAnchorElement>('.wr-nav a[data-nav]')];
+    const fieldsets = [...form.querySelectorAll<HTMLFieldSetElement>('fieldset[data-sec]')];
+    const hasContent = (fs: HTMLFieldSetElement) => [...fs.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea')]
+      .some((x) => (x instanceof HTMLInputElement && (x.type === 'checkbox' ? x.checked : x.type === 'file' ? !!x.files?.length : x.id !== 'wr-date' && x.value.trim() !== '')) || (!(x instanceof HTMLInputElement) && x.value.trim() !== ''));
+    const updateNav = () => fieldsets.forEach((fs) => {
+      const a = navLinks.find((l) => l.dataset.nav === fs.dataset.sec);
+      if (a) a.dataset.filled = String(hasContent(fs));
+    });
+    form.addEventListener('input', updateNav);
+    form.addEventListener('change', updateNav);
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          navLinks.forEach((l) => l.toggleAttribute('aria-current', l.dataset.nav === (e.target as HTMLElement).dataset.sec));
+        });
+      }, { rootMargin: '-35% 0px -60% 0px' });
+      fieldsets.forEach((fs) => io.observe(fs));
+    }
     fileInput?.addEventListener('change', () => {
       if (photoUrl) URL.revokeObjectURL(photoUrl);
       const file = fileInput.files?.[0];
@@ -304,6 +387,8 @@ const fid = (id: string) => `wr-${id}`;
     };
     form.addEventListener('submit', (e) => {
       e.preventDefault();
+      const bad = numberInputs.filter((inp) => !checkNumber(inp));
+      if (bad.length) { status.textContent = cfg.t.invalid; bad[0].focus(); return; }
       const { frag, filled, text } = build();
       if (filled <= 1) { status.textContent = cfg.t.empty; return; }
       status.textContent = '';
@@ -336,7 +421,9 @@ const fid = (id: string) => `wr-${id}`;
       if (preview) { preview.hidden = true; preview.removeAttribute('src'); }
       report.replaceChildren(); report.hidden = true;
       btnPrint.disabled = true; btnCopy.disabled = true; status.textContent = '';
+      numberInputs.forEach((inp) => { inp.removeAttribute('aria-invalid'); const err = errOf(inp); if (err) err.textContent = ''; });
       updateCalcs();
+      updateNav();
     });
     window.addEventListener('pagehide', () => { if (photoUrl) URL.revokeObjectURL(photoUrl); });
   }

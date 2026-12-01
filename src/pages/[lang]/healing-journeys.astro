@@ -5,6 +5,7 @@
  * GALLERY_OPEN switches the status from "being prepared" to open (and shows the gallery link).
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { launch } from '../../config/launch';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Icon from '../../components/Icon.astro';
 import { type Lang } from '../../config/site';
@@ -16,7 +17,7 @@ import { whatsappUrl, track } from '../../lib/links';
 export function getStaticPaths() {
   return langs.map((lang) => ({ params: { lang } }));
 }
-const GALLERY_OPEN = false;
+const GALLERY_OPEN = launch.galleryOpen;
 const GALLERY_URL = 'https://cases.speranzahealth.net';
 /** Requests are handled by the gallery app (cases.speranzahealth.net) and appear in its admin under «الطلبات». */
 const REQUEST_URL = `${GALLERY_URL}/request?lang=${Astro.params.lang}`;

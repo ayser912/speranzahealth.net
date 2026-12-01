@@ -18,4 +18,7 @@ export const launch = {
   policies: false,
   /** متجر الدورات والكورسات — /ar/wound-care-courses/ */
   courses: false,
+  /** معرض الحالات الخاص (cases.speranzahealth.net): `false` shows «قيد الإنشاء» on the healing-journeys page and
+   *  the homepage. Not a hidden page: only its status. (Moved here from healing-journeys.astro, 1 Dec 2026.) */
+  galleryOpen: false,
 };

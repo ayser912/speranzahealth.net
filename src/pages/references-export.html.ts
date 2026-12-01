@@ -43,13 +43,13 @@ export const GET: APIRoute = ({ site }) => {
 <meta name="robots" content="noindex">
 <title>مراجع موقع سبيرانزا هيلث</title>
 <style>
-body{margin:0;background:#f8f8f4;color:#10302a;font-family:'Segoe UI',Tahoma,sans-serif;line-height:1.7}
+body{margin:0;background:#f8f7f2;color:#10372d;font-family:'Segoe UI',Tahoma,sans-serif;line-height:1.7}
 .wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
-h1{color:#064f3d;margin:0}h2{color:#064f3d;margin:36px 0 8px;border-bottom:2px solid #c9a35f;padding-bottom:4px}
-h3{margin:0;font-size:1.1rem;color:#0a5c47}.n{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;border-radius:50%;background:#064f3d;color:#fff;font-size:.8rem;margin-inline-end:8px}
+h1{color:#10372d;margin:0}h2{color:#10372d;margin:36px 0 8px;border-bottom:2px solid #c4a15a;padding-bottom:4px}
+h3{margin:0;font-size:1.1rem;color:#174b3a}.n{display:inline-block;min-width:28px;height:28px;line-height:28px;text-align:center;border-radius:50%;background:#10372d;color:#fff;font-size:.8rem;margin-inline-end:8px}
 section{background:#fff;border:1px solid #dfe5e1;border-radius:14px;padding:14px 18px;margin:12px 0}
 .meta{margin:2px 0;color:#3a514b;font-size:.88rem}ol{margin:8px 0 0;padding-left:1.4em;text-align:left;font-size:.92rem}li{margin-bottom:6px;overflow-wrap:anywhere}
-a{color:#0a5c47}.note{background:#fff;border:1px solid #dfe5e1;border-inline-start:4px solid #c9a35f;border-radius:10px;padding:10px 14px}
+a{color:#174b3a}.note{background:#fff;border:1px solid #dfe5e1;border-inline-start:4px solid #c4a15a;border-radius:10px;padding:10px 14px}
 </style></head><body><div class="wrap">
 <h1>مراجع موقع سبيرانزا هيلث</h1>
 <p class="note">هذا الملف يُنشأ تلقائيًا من محتوى الموقع عند كل بناء للموقع (npm test أو npm run build) على هذا الجهاز، فيبقى محدّثًا عند نشر أي مقال جديد. روابط المراجع غير منشورة على الموقع نفسه.<br>

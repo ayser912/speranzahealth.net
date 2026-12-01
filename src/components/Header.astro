@@ -6,6 +6,7 @@
  * 30 Nov 2026 (Aissar items 5–6): the language switch is just small letters («EN» / «ع») in a little circle,
  * and the site search moved into the side menu (smaller box at the top of the menu).
  * Without JavaScript the menu is a plain list under the header.
+ * 1 Dec 2026 (redesign): new palette, sticky header that compacts on scroll (BaseLayout script), calm motion.
  */
 import { site, type Lang } from '../config/site';
 import { path, mainNav, navGroups, pages, otherLang, isPublic, type PageKey, type NavGroupKey } from '../lib/routes';
@@ -87,19 +88,9 @@ const L = lang === 'ar'
   if (btn && nav && scrim) {
     const root = document.documentElement;
     const isOpen = () => btn.getAttribute('aria-expanded') === 'true';
-    /* «تموّج دائري» (motion 3, 24 Nov 2026): the menu and the dimmed backdrop grow as circles out of the Menu button */
-    const aim = () => {
-      const b = btn.getBoundingClientRect(), n = nav.getBoundingClientRect();
-      const x = b.left + b.width / 2, y = b.top + b.height / 2;
-      nav.style.setProperty('--cx', `${Math.round(x - n.left)}px`);
-      nav.style.setProperty('--cy', `${Math.round(y - n.top)}px`);
-      scrim.style.setProperty('--cx', `${Math.round(x)}px`);
-      scrim.style.setProperty('--cy', `${Math.round(y)}px`);
-      void nav.offsetWidth; /* commit the start point before the class change */
-    };
+    /* calm motion (1 Dec 2026): the menu slides in from the side and the backdrop fades (motion.css) */
     const setOpen = (open: boolean) => {
       if (open === isOpen()) return;
-      if (open) aim();
       btn.setAttribute('aria-expanded', String(open));
       nav.classList.toggle('open', open);
       scrim.classList.toggle('open', open);

@@ -1,79 +1,56 @@
 /* ==========================================================================
-   Motion layer — calm, short, purposeful.
-   - Everything here is switched off for visitors who ask for reduced motion.
-   - Content is never hidden without JavaScript: scroll reveals only apply to
-     elements the script marks (and only those that start below the fold), so
-     nothing above the fold waits for an animation and there is no layout shift.
+   Motion layer — calm, short, purposeful (redesign 1 Dec 2026, Aissar: «حركة هادئة»).
+   Replaces the circular-ripple style of 24 Nov 2026:
+   - no floating logo, no drifting background, no moving strip, no click ripples, no colour flow;
+   - fade with a slight upward reveal, smooth hovers, a subtle cross-fade between pages,
+     a sliding side menu, a sticky header that compacts on scroll;
+   - standard interactions 180–350 ms; everything off for visitors who ask for reduced motion;
+   - content is never hidden without JavaScript (reveals only apply to elements the script marks,
+     and only those that start below the fold), so there is no layout shift.
    ========================================================================== */
 
 :root {
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);   /* smooth "settle" curve */
   --ease-std: cubic-bezier(0.4, 0, 0.2, 1);
-  --dur-1: 160ms;   /* hovers, presses */
+  --dur-1: 180ms;   /* hovers, presses */
   --dur-2: 260ms;   /* menus, small panels */
-  --dur-3: 620ms;   /* reveals, entrances */
-  --ease-ripple: cubic-bezier(0.65, 0, 0.35, 1);   /* motion style 3: circles that grow and shrink */
+  --dur-3: 350ms;   /* reveals, entrances */
 }
 
 @media (prefers-reduced-motion: no-preference) {
 
   html { scroll-behavior: smooth; }
 
-  /* ---------- Logo: motion 5 (Aissar, 11 Nov 2026) — the mark floats gently and the wings breathe ---------- */
-  /* Distances are in the logo's own units: about 1.5px in the header, about 9px on the homepage. */
-  .logo-art .lm { animation: logo-float 6s ease-in-out infinite; }
-  .logo-art .lw { transform-origin: var(--ox) var(--oy); animation: logo-wing 3.2s ease-in-out infinite alternate; }
-  .logo-horizontal { --lf: -11px; --la: -3deg; }
-  .logo-stacked { --lf: -22px; --la: -4deg; }
-  @keyframes logo-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(var(--lf)); } }
-  @keyframes logo-wing { from { transform: rotate(0deg); } to { transform: rotate(calc(var(--s) * var(--la))); } }
-
-  /* ---------- Colours D: the mint and gold mist drifts very slowly ---------- */
-  .brand-hero::before, main#main::before { animation: mist-drift 26s ease-in-out infinite alternate; }
-  @keyframes mist-drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(3%, -4%) scale(1.06); } }
-
-  /* ---------- Page-to-page transition (browsers that support it) ---------- */
+  /* ---------- Page-to-page: a short cross-fade (browsers with cross-document view transitions) ---------- */
   @view-transition { navigation: auto; }
   .site-header { view-transition-name: site-header; }
-  /* Motion style 3: a green circle grows from the point you clicked until it fills the screen, then shrinks
-     away to reveal the new page. BaseLayout's head script shows .vt-ripple (with --vt-x/--vt-y) only while
-     a page transition runs; browsers without cross-page transitions simply change page. */
-  .vt-go .vt-ripple { display: block; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; view-transition-name: vt-ripple;
-    background: radial-gradient(circle at var(--vt-x, 50%) var(--vt-y, 50%), #13805f 0%, #0a5c47 40%, #064f3d 100%); }
-  ::view-transition-new(vt-ripple) { animation: vt-ripple 780ms both; }
-  ::view-transition-old(root) { animation: none; }
-  ::view-transition-new(root) { animation: vt-hold 350ms steps(1, end) both; }
-  @keyframes vt-ripple {
-    0% { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%)); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
-    45% { clip-path: circle(var(--vt-r, 75vmax) at var(--vt-x, 50%) var(--vt-y, 50%)); animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
-    100% { clip-path: circle(0 at 50% 50%); }
-  }
-  @keyframes vt-hold { from { opacity: 0; } to { opacity: 1; } }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; animation-timing-function: var(--ease-std); }
 
-  /* ---------- Hero entrance (home page) ---------- */
-  .hero h1 .h1-name  { animation: rise var(--dur-3) var(--ease-out) both; }
-  .hero h1 .h1-title { animation: rise var(--dur-3) var(--ease-out) 90ms both; }
-  .hero .lead        { animation: rise var(--dur-3) var(--ease-out) 170ms both; }
-  .hero .actions     { animation: rise var(--dur-3) var(--ease-out) 250ms both; }
-  .hero .record, .hero .portrait { animation: rise-soft 800ms var(--ease-out) 200ms both; }
-  .hero .record::before { animation: grow-bar 700ms var(--ease-out) 520ms both; transform-origin: top; }
-  .page-head h1 { animation: rise 520ms var(--ease-out) both; }
-  .page-head .lead, .page-head .byline, .page-head .page-dates { animation: rise 520ms var(--ease-out) 80ms both; }
+  /* ---------- Sticky header: compacts after the first scroll; on phones it steps aside while reading ---------- */
+  .site-header, .site-header .wrap, .brand-logo { transition: min-height var(--dur-2) var(--ease-out), height var(--dur-2) var(--ease-out), max-height var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-std), transform var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-std); }
 
-  @keyframes rise { from { opacity: 0.001; transform: translateY(14px); } }
-  @keyframes rise-soft { from { opacity: 0.001; transform: translateY(18px) scale(0.985); } }
-  @keyframes grow-bar { from { transform: scaleY(0); } }
+  /* ---------- Entrances (hero and page titles) ---------- */
+  .hero-ed .he-copy > * { animation: rise var(--dur-3) var(--ease-out) both; }
+  .hero-ed .he-copy > *:nth-child(2) { animation-delay: 50ms; }
+  .hero-ed .he-copy > *:nth-child(3) { animation-delay: 100ms; }
+  .hero-ed .he-copy > *:nth-child(n+4) { animation-delay: 150ms; }
+  .hero-ed .he-visual { animation: fade-in 500ms var(--ease-out) 120ms both; }
+  .page-head h1 { animation: rise var(--dur-3) var(--ease-out) both; }
+  .page-head .lead, .page-head .byline, .page-head .page-dates { animation: rise var(--dur-3) var(--ease-out) 60ms both; }
 
-  /* ---------- Scroll reveal ---------- */
-  .reveal { opacity: 0; transform: translateY(18px); }
+  @keyframes rise { from { opacity: 0.001; transform: translateY(10px); } }
+  @keyframes fade-in { from { opacity: 0.001; } }
+
+  /* ---------- Scroll reveal: fade + slight rise ---------- */
+  .reveal { opacity: 0; transform: translateY(12px); }
   .reveal.in {
     opacity: 1; transform: none;
-    transition: opacity var(--dur-3) var(--ease-out), transform var(--dur-3) var(--ease-out);
-    transition-delay: calc(var(--i, 0) * 70ms);
+    transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 50ms);
   }
 
   /* ---------- Hover and press feedback ---------- */
-  a, .btn, .nav-list a, .sub-toggle, .lang-switch, .nav-toggle, .fmenu-toggle, .card, .video-cta, .video-cta .play {
+  a, .btn, .nav-list a, .sub-toggle, .lang-switch, .nav-toggle, .card, .video-cta, .video-cta .play, .header-consult, .ed-link, .aud-panel, .spec-item, .art-feature, .art-item {
     transition:
       color var(--dur-1) var(--ease-std),
       background-color var(--dur-1) var(--ease-std),
@@ -82,112 +59,41 @@
       transform var(--dur-2) var(--ease-out),
       text-decoration-color var(--dur-1) var(--ease-std);
   }
-  .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(6, 79, 61, 0.18); }
-  .btn:active { transform: translateY(0) scale(0.98); box-shadow: none; transition-duration: 80ms; }
-
-  .card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(18, 48, 46, 0.10); }
-  .video-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(18, 48, 46, 0.22); }
-  .video-cta:hover .play { transform: scale(1.08); }
+  .btn:active, .header-consult:active { transform: scale(0.98); transition-duration: 80ms; }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+  .video-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(16, 55, 45, 0.22); }
+  .video-cta:hover .play { transform: scale(1.06); }
+  .arrow-i { transition: transform var(--dur-2) var(--ease-out); }
+  a:hover .arrow-i, .btn:hover .arrow-i { transform: translateX(3px); }
+  html[dir='rtl'] a:hover .arrow-i, html[dir='rtl'] .btn:hover .arrow-i { transform: scaleX(-1) translateX(3px); }
 
   /* Topic list: a soft accent line grows under the heading link */
   .topic-list h3 a { text-decoration: none; background: linear-gradient(currentColor, currentColor) no-repeat; background-size: 0% 2px; background-position: 0 100%; transition: background-size var(--dur-2) var(--ease-out), color var(--dur-1); padding-bottom: 2px; }
   html[dir='rtl'] .topic-list h3 a { background-position: 100% 100%; }
   .topic-list h3 a:hover, .topic-list h3 a:focus-visible { background-size: 100% 2px; }
-  .topic-list li { transition: background-color var(--dur-2) var(--ease-std); }
 
-  /* ==========================================================================
-     Motion style 3 «تموّج دائري» — circular ripple (chosen by Aissar, 24 Nov 2026):
-     the side menu, the footer menus and the page-to-page change all open as circles,
-     buttons ripple from the point you press, and the consultation button's colours flow
-     slowly between green and deep gold.
-     ========================================================================== */
+  /* ---------- Side menu: slides in from the side, the backdrop fades ---------- */
+  .js .site-nav { transform: translateX(100%); transition: transform 300ms var(--ease-out), visibility 0s linear 300ms; }
+  html[dir='rtl'].js .site-nav { transform: translateX(-100%); }
+  .js .site-nav.open, html[dir='rtl'].js .site-nav.open { transform: none; transition: transform 320ms var(--ease-out), visibility 0s; }
+  .js .nav-scrim { transition: opacity var(--dur-2) var(--ease-std), visibility 0s linear var(--dur-2); }
+  .js .nav-scrim.open { transition: opacity var(--dur-2) var(--ease-std), visibility 0s; }
+  .js .site-nav .sub { transition: grid-template-rows var(--dur-2) var(--ease-out), visibility 0s linear var(--dur-2); }
+  .js .site-nav .sub.open { transition: grid-template-rows var(--dur-2) var(--ease-out), visibility 0s; }
+  .sub-toggle svg { transition: transform var(--dur-2) var(--ease-out); }
+  .nav-ico { transition: background-color var(--dur-1) var(--ease-std), color var(--dur-1) var(--ease-std); }
 
-  /* ---------- Side menu: a circle grows out of the Menu button (Header.astro sets --cx/--cy) ---------- */
-  .js .site-nav { clip-path: circle(0 at var(--cx, 100%) var(--cy, 0)); transition: clip-path 420ms var(--ease-ripple), visibility 0s linear 420ms; }
-  .js .site-nav.open { clip-path: circle(160% at var(--cx, 100%) var(--cy, 0)); transition: clip-path 640ms var(--ease-ripple), visibility 0s; }
-  .js .nav-scrim { clip-path: circle(0 at var(--cx, 100%) var(--cy, 0)); transition: clip-path 420ms var(--ease-ripple), opacity 420ms var(--ease-std), visibility 0s linear 420ms; }
-  .js .nav-scrim.open { clip-path: circle(150vmax at var(--cx, 100%) var(--cy, 0)); transition: clip-path 760ms var(--ease-ripple), opacity 300ms var(--ease-std), visibility 0s; }
-  .js .site-nav.open .nav-list > li { animation: menu-item 520ms var(--ease-out) both; animation-delay: calc(140ms + var(--i, 0) * 50ms); }
-  @keyframes menu-item { from { opacity: 0; transform: scale(0.94) translateY(6px); } }
-  .js .site-nav.open .nav-search { animation: menu-item 520ms var(--ease-out) 100ms both; }
-  .js .site-nav .sub { transition: grid-template-rows 340ms var(--ease-out), visibility 0s linear 340ms; }
-  .js .site-nav .sub.open { transition: grid-template-rows 340ms var(--ease-out), visibility 0s; }
-  .sub-toggle svg, .fmenu-toggle svg { transition: transform var(--dur-2) var(--ease-out); }
-  .nav-ico { transition: background-color var(--dur-2) var(--ease-std), color var(--dur-2) var(--ease-std), transform var(--dur-2) var(--ease-out); }
-  .nav-list > li > a:hover .nav-ico, .sub-toggle:hover .nav-ico { transform: scale(1.08) rotate(-4deg); }
-  .nav-close { transition: transform var(--dur-2) var(--ease-out), background-color var(--dur-1); }
-  .nav-close:hover { transform: rotate(90deg); }
-
-  /* Menu button: the three lines shift on hover */
-  .burger span { transition: transform var(--dur-2) var(--ease-out), inset var(--dur-2) var(--ease-out); }
-  .nav-toggle:hover .burger span:nth-child(2) { inset-inline-end: 0; }
-  .nav-toggle:hover .burger span:nth-child(1) { transform: translateY(-1px); }
-  .nav-toggle:hover .burger span:nth-child(3) { transform: translateY(1px); }
-
-  /* Consultation button: a soft "live" pulse, and its colours flow slowly green → deep gold → green.
-     The gold stop is the dark gold-ink, so the white label keeps its contrast all the way through. */
-  .hc-live { animation: live-pulse 2.4s ease-out infinite; }
-  @keyframes live-pulse { 0% { box-shadow: 0 0 0 2px var(--teal), 0 0 0 2px rgba(233, 207, 152, 0.7); } 70%, 100% { box-shadow: 0 0 0 2px var(--teal), 0 0 0 9px rgba(233, 207, 152, 0); } }
-  .header-consult, .header-consult:hover, .header-consult:focus-visible {
-    background-image: linear-gradient(100deg, #0a5c47 0%, #13775b 22%, #7d5c1e 50%, #13775b 78%, #0a5c47 100%);
-    background-size: 200% 100%;
-    animation: colour-flow 8s linear infinite;
-    transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-std), filter var(--dur-1);
-  }
-  .header-consult:hover { transform: translateY(-1px); filter: brightness(0.93); box-shadow: 0 10px 22px rgba(6, 79, 61, 0.28); }
-  @keyframes colour-flow { to { background-position: 200% 0; } }
-  /* click ripple (BaseLayout script adds .rp > i at the press point) */
-  .rp i { animation: ripple 700ms var(--ease-out) forwards; }
-  @keyframes ripple { from { transform: scale(0); opacity: 0.3; } to { transform: scale(1); opacity: 0; } }
-  /* the same flow runs along the top edge of the consultation announcement */
-  .consult-promo::before { background: linear-gradient(90deg, var(--teal-deep), var(--teal), var(--gold), var(--teal), var(--teal-deep)); background-size: 200% 100%; animation: colour-flow 8s linear infinite; }
-  .cp-dot { animation: live-dot 2.4s ease-out infinite; }
-  @keyframes live-dot { 0% { box-shadow: 0 0 0 0 rgba(31, 157, 107, 0.45); } 70%, 100% { box-shadow: 0 0 0 9px rgba(31, 157, 107, 0); } }
-
-  /* ---------- Footer menus and 3D contact icons ---------- */
-  /* footer menus open as a circle growing up from the bar */
-  .js .fmenu-list { clip-path: circle(0 at 50% 100%); transition: clip-path 340ms var(--ease-ripple), opacity 200ms var(--ease-std), transform 340ms var(--ease-out), visibility 0s linear 340ms; }
-  .js .fmenu.open .fmenu-list { clip-path: circle(150% at 50% 100%); transition: clip-path 520ms var(--ease-ripple), opacity 160ms var(--ease-std), transform 340ms var(--ease-out), visibility 0s; }
-  .js .fmenu.open .fmenu-list li { animation: rise 360ms var(--ease-out) both; }
-  .js .fmenu.open .fmenu-list li:nth-child(2) { animation-delay: 30ms; }
-  .js .fmenu.open .fmenu-list li:nth-child(3) { animation-delay: 60ms; }
-  .js .fmenu.open .fmenu-list li:nth-child(4) { animation-delay: 90ms; }
-  .js .fmenu.open .fmenu-list li:nth-child(5) { animation-delay: 120ms; }
-  .js .fmenu.open .fmenu-list li:nth-child(n+6) { animation-delay: 150ms; }
-  .c3d { transition: transform 380ms var(--ease-out), box-shadow 380ms var(--ease-out); }
-  .c3d-tip { transition: opacity 200ms var(--ease-std), transform 260ms var(--ease-out), visibility 0s linear 260ms; }
-  .c3d:hover .c3d-tip, .c3d:focus-visible .c3d-tip { transition: opacity 200ms var(--ease-std), transform 260ms var(--ease-out), visibility 0s; }
-  .c3d-list li { animation: c3d-in 700ms var(--ease-out) both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
-  @keyframes c3d-in { from { opacity: 0; transform: translateY(14px) scale(0.85); } }
-
-  /* ---------- Homepage moving strip (30 Nov 2026, item 8) ----------
-     Two copies of the text side by side; moving by one copy (50%) loops without a jump.
-     Arabic reads from the right, so the text travels to the right there. */
-  .tk-track { animation: ticker var(--tk-dur, 40s) linear infinite; will-change: transform; }
-  html[dir='rtl'] .tk-track { animation-name: ticker-rtl; }
-  @keyframes ticker { to { transform: translateX(-50%); } }
-  @keyframes ticker-rtl { to { transform: translateX(50%); } }
+  /* ---------- Reading progress and back-to-top ---------- */
+  .read-progress span { transition: transform 80ms linear; }
+  .to-top { transition: opacity var(--dur-2) var(--ease-std), transform var(--dur-2) var(--ease-out), visibility 0s linear var(--dur-2), background-color var(--dur-1); }
+  .to-top.show { transition: opacity var(--dur-2) var(--ease-std), transform var(--dur-2) var(--ease-out), visibility 0s, background-color var(--dur-1); }
 
   /* ---------- Small panels ---------- */
-  .consent:not([hidden]) { animation: rise 420ms var(--ease-out) both; }
-  .form-status:not(:empty) { animation: rise 320ms var(--ease-out) both; }
-  .error:not(:empty) { animation: nudge 260ms var(--ease-std); }
-  @keyframes nudge { 30% { transform: translateX(-3px); } 70% { transform: translateX(3px); } }
-
-  /* ---------- Illustrations: parts settle in one after another ---------- */
-  .ill.in svg > g { animation: ill-in 560ms var(--ease-out) both; }
-  .ill.in svg > g:nth-of-type(2) { animation-delay: 90ms; }
-  .ill.in svg > g:nth-of-type(3) { animation-delay: 180ms; }
-  .ill.in svg > g:nth-of-type(4) { animation-delay: 270ms; }
-  .ill.in svg > g:nth-of-type(5) { animation-delay: 360ms; }
-  .ill.in svg > g:nth-of-type(6) { animation-delay: 450ms; }
-  .ill.in svg > g:nth-of-type(n+7) { animation-delay: 540ms; }
-  .ill.in .ill-link { stroke-dasharray: 260; animation: draw 900ms var(--ease-out) 150ms both; }
-  .ill.in .ill-tube { stroke-dasharray: 260; animation: draw 1100ms var(--ease-out) 200ms both; }
-  .ill.in .ill-hot { transform-box: fill-box; transform-origin: center; animation: pop 520ms var(--ease-out) 450ms both; }
-  @keyframes ill-in { from { opacity: 0; transform: translateY(6px); } }
-  @keyframes draw { from { stroke-dashoffset: 260; } }
-  @keyframes pop { from { transform: scale(0); } 70% { transform: scale(1.15); } }
+  .consent:not([hidden]) { animation: rise var(--dur-3) var(--ease-out) both; }
+  .form-status:not(:empty) { animation: rise 280ms var(--ease-out) both; }
+  .c3d { transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out); }
+  .c3d-tip { transition: opacity var(--dur-1) var(--ease-std), transform var(--dur-2) var(--ease-out), visibility 0s linear var(--dur-2); }
+  .c3d:hover .c3d-tip, .c3d:focus-visible .c3d-tip { transition: opacity var(--dur-1) var(--ease-std), transform var(--dur-2) var(--ease-out), visibility 0s; }
 }
 
 @media print {

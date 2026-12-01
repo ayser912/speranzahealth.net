@@ -1,7 +1,7 @@
 ---
 /**
  * Advanced wound dressings / ضمادات الجروح الحديثة (added 15 Oct 2026 from Aissar's charts).
- * Data: src/content/dressings.ts. A small "by wound situation" finder highlights matching cards;
+ * Data: src/content/dressings.ts. A guided "by wound situation" finder (3 steps, 1 Dec 2026) lists and highlights matching cards;
  * without JavaScript every card is simply shown.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -26,6 +26,16 @@ const total = groups.reduce((n, g) => n + g.items.length, 0);
 /** Keep Latin terms in brackets as one left-to-right unit inside Arabic text (stops brackets jumping when lines wrap). */
 const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const bidi = (x: string) => (lang === 'ar' ? esc(x).replace(/\(([^()]*[A-Za-z][^()]*)\)/g, '<bdi dir="ltr">($1)</bdi>') : esc(x));
+/** Guided finder (1 Dec 2026): the existing tags, shown in three groups so the choice happens in clear steps.
+ *  The matching rule is unchanged: one situation at a time, a dressing matches when the situation is in its tags. */
+const cats = [
+  { id: 'exudate', label: { ar: 'كمية الإفرازات', en: 'Exudate level' }, tags: ['dry', 'lowModerate', 'moderateHeavy', 'veryHigh'] },
+  { id: 'features', label: { ar: 'خصائص الجرح', en: 'Wound features' }, tags: ['infected', 'cavity', 'superficial', 'fragile', 'odour'] },
+  { id: 'special', label: { ar: 'حالات خاصة', en: 'Special situations' }, tags: ['venous', 'stoma'] },
+] as const satisfies ReadonlyArray<{ id: string; label: Record<Lang, string>; tags: ReadonlyArray<(typeof tagOrder)[number]> }>;
+const fin = lang === 'ar'
+  ? { step1: 'ما الذي تريد وصفه؟', step2: 'اختر حالة الجرح', step3: 'الضمادات التي تُستخدم لها عادةً', pick: 'اختر حالة في الخطوة 2 لتظهر هنا الضمادات المرتبطة بها، وتُبرَز في الدليل أدناه.', note: 'أداة تثقيفية تساعد على فهم الخيارات، ولا تغني عن تقييم الجرح من مختص. الاختيار النهائي يحدده الفريق المعالج.' }
+  : { step1: 'What do you want to describe?', step2: 'Choose the wound situation', step3: 'Dressings typically used for it', pick: 'Choose a situation in step 2 to list the related dressings here and highlight them in the guide below.', note: 'An educational aid to understand the options; it does not replace a wound assessment by a professional. The final choice is made by the treating team.' };
 
 const copy = {
   ar: {
@@ -144,15 +154,36 @@ const counts = Object.fromEntries(tagOrder.map((tg) => [tg, groups.flatMap((g) =
     <div class="callout prose" role="note"><p>{s.educationalNote}</p><p class="muted">{copy.artNote}</p></div>
 
     <section class="finder js-only" aria-labelledby="finder-h" data-finder>
-      <h2 id="finder-h" class="flush">{copy.finderH}</h2>
-      <p>{copy.finderP}</p>
-      <div class="finder-chips" role="group" aria-labelledby="finder-h">
-        <button type="button" class="fchip" aria-pressed="true" data-tag="">{copy.all}</button>
-        {tagOrder.map((tg) => (
-          <button type="button" class="fchip" aria-pressed="false" data-tag={tg}>{tagLabels[tg][lang]} <span class="fchip-n" aria-hidden="true">{counts[tg]}</span></button>
-        ))}
+      <div class="finder-head">
+        <h2 id="finder-h" class="flush">{copy.finderH}</h2>
+        <p>{copy.finderP}</p>
       </div>
-      <p class="finder-status" role="status" aria-live="polite" data-status data-template={copy.showing(999)}></p>
+      <ol class="finder-steps" role="list">
+        <li class="fs-step">
+          <p class="fs-h" id="fs1-h"><span class="fs-n" aria-hidden="true">1</span>{fin.step1}</p>
+          <div class="fs-cats" role="group" aria-labelledby="fs1-h">
+            {cats.map((c, i) => <button type="button" class="fcat" aria-pressed={i === 0 ? 'true' : 'false'} data-cat={c.id}>{c.label[lang]}</button>)}
+          </div>
+        </li>
+        <li class="fs-step">
+          <p class="fs-h" id="fs2-h"><span class="fs-n" aria-hidden="true">2</span>{fin.step2}</p>
+          <div class="finder-chips" role="group" aria-labelledby="fs2-h">
+            {cats.map((c, i) => c.tags.map((tg) => (
+              <button type="button" class="fchip" aria-pressed="false" data-tag={tg} data-cat={c.id} hidden={i !== 0}>{tagLabels[tg][lang]} <span class="fchip-n" aria-hidden="true">{counts[tg]}</span></button>
+            )))}
+          </div>
+        </li>
+        <li class="fs-step fs-result">
+          <p class="fs-h" id="fs3-h"><span class="fs-n" aria-hidden="true">3</span>{fin.step3}</p>
+          <p class="finder-status" role="status" aria-live="polite" data-status data-template={copy.showing(999)}></p>
+          <p class="fs-empty" data-empty>{fin.pick}</p>
+          <ul class="fs-results" data-results role="list" aria-labelledby="fs3-h"></ul>
+          <div class="fs-foot">
+            <p class="fs-note">{fin.note}</p>
+            <button type="button" class="btn btn-outline-light fs-reset" data-reset hidden>{copy.all}</button>
+          </div>
+        </li>
+      </ol>
     </section>
 
     {groups.map((g, gi) => (
@@ -227,38 +258,66 @@ const counts = Object.fromEntries(tagOrder.map((tg) => [tg, groups.flatMap((g) =
 </BaseLayout>
 
 <script is:inline>
+  /* Guided finder (1 Dec 2026). Step 1 picks a group of situations, step 2 one situation (tag), step 3 lists the
+     dressings whose tags include it and highlights their cards below. The matching rule is the original one. */
   (function () {
     var root = document.querySelector('[data-finder]');
     if (!root) return;
+    var cats = root.querySelectorAll('.fcat');
     var chips = root.querySelectorAll('.fchip');
     var cards = document.querySelectorAll('.dress-card');
     var groupsEls = document.querySelectorAll('.dress-group');
     var status = root.querySelector('[data-status]');
+    var list = root.querySelector('[data-results]');
+    var empty = root.querySelector('[data-empty]');
+    var reset = root.querySelector('[data-reset]');
     var tpl = status.getAttribute('data-template');
     function apply(tag) {
       var n = 0;
+      list.replaceChildren();
       cards.forEach(function (c) {
         var on = !tag || (' ' + c.getAttribute('data-tags') + ' ').indexOf(' ' + tag + ' ') > -1;
         c.classList.toggle('is-dim', !on);
         c.classList.toggle('is-match', !!tag && on);
         if (on) n++;
+        if (tag && on) {
+          var li = document.createElement('li');
+          var a = document.createElement('a');
+          a.href = '#' + c.id;
+          var name = c.querySelector('h3'), term = c.querySelector('.dc-term');
+          var strong = document.createElement('strong');
+          strong.textContent = name ? name.textContent : c.id;
+          a.appendChild(strong);
+          if (term) { var sp = document.createElement('span'); sp.lang = 'en'; sp.dir = 'ltr'; sp.textContent = term.textContent; a.appendChild(sp); }
+          li.appendChild(a);
+          list.appendChild(li);
+        }
       });
       groupsEls.forEach(function (g) {
         g.classList.toggle('is-empty', !!tag && !g.querySelector('.dress-card:not(.is-dim)'));
       });
       status.textContent = tag ? tpl.replace('999', String(n)) : '';
-      if (tag) {
-        var first = document.querySelector('.dress-card.is-match');
-        if (first && first.getBoundingClientRect().top > window.innerHeight) {
-          first.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
-        }
-      }
+      empty.hidden = !!tag;
+      reset.hidden = !tag;
     }
+    function showCat(id) {
+      cats.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-cat') === id)); });
+      chips.forEach(function (b) { b.hidden = b.getAttribute('data-cat') !== id; });
+    }
+    cats.forEach(function (b) {
+      b.addEventListener('click', function () { showCat(b.getAttribute('data-cat')); });
+    });
     chips.forEach(function (b) {
       b.addEventListener('click', function () {
-        chips.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        apply(b.getAttribute('data-tag'));
+        var on = b.getAttribute('aria-pressed') !== 'true';
+        chips.forEach(function (x) { x.setAttribute('aria-pressed', String(on && x === b)); });
+        apply(on ? b.getAttribute('data-tag') : '');
       });
+    });
+    reset.addEventListener('click', function () {
+      chips.forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+      apply('');
+      root.querySelector('.fcat[aria-pressed="true"]').focus();
     });
   })();
 </script>
