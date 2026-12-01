@@ -141,11 +141,24 @@ const proLinks: Array<{ key: PageKey; label: string; icon: string }> = [
   { key: 'education', label: proHubLabel[lang], icon: 'doc' },
   ...proItems.filter(isPublic).map((k) => ({ key: k, label: menuLabel(k, lang), icon: proIcon[k] ?? 'doc' })),
 ];
+/** Illustrative images generated with AI for the redesign (1 Dec 2026): no patients, no real people, no brands. */
+const img = (name: string, w: [number, number]) => ({ src: `/images/site/${name}-${w[1]}.webp`, srcset: `/images/site/${name}-${w[0]}.webp ${w[0]}w, /images/site/${name}-${w[1]}.webp ${w[1]}w` });
+const IMG = {
+  hero: img('hero-dressing', [720, 1280]),
+  materials: img('dressing-materials', [480, 896]),
+  consult: img('remote-consultation', [640, 1248]),
+  training: img('professional-training', [640, 1248]),
+  tissue: img('tissue-regeneration', [720, 1280]),
+};
+const alt = ar
+  ? { hero: 'يدان بقفازات طبية تضعان ضمادًا حديثًا (صورة توضيحية)', materials: 'أنواع من ضمادات الجروح الحديثة مرتبة على سطح فاتح (صورة توضيحية)', consult: 'استشارة طبية عن بعد على حاسوب محمول في المنزل (صورة توضيحية)', training: 'تدريب للكوادر الصحية على طبقات الجلد باستخدام جهاز لوحي (صورة توضيحية)' }
+  : { hero: 'Gloved hands applying a modern dressing (illustrative image)', materials: 'Modern wound dressings arranged on a light surface (illustrative image)', consult: 'A remote medical consultation on a laptop at home (illustrative image)', training: 'Healthcare professionals studying skin layers on a tablet (illustrative image)' };
 const arrow = '<svg class="arrow-i" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
 const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title, description: copy.description, dateModified: updated });
 ---
 <BaseLayout lang={lang} pageKey="home" title={copy.title} description={copy.description} schema={schema}>
+  <Fragment slot="head"><link rel="preload" as="image" type="image/webp" imagesrcset={IMG.hero.srcset} imagesizes="(max-width: 56rem) 92vw, 40rem" fetchpriority="high" /></Fragment>
 
   <!-- 1. Hero (emerald noir): headline, two actions, and the two audience paths -->
   <section class="hero-noir" aria-labelledby="home-h1">
@@ -163,6 +176,9 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
       <circle class="hn-dot hn-dot-gold" cx="640" cy="196" r="5" />
     </svg>
     <div class="wrap hn-grid">
+      <figure class="hn-media">
+        <img src={IMG.hero.src} srcset={IMG.hero.srcset} sizes="(max-width: 56rem) 92vw, 40rem" width="1280" height="720" alt={alt.hero} fetchpriority="high" decoding="async" />
+      </figure>
       <div class="hn-copy">
         <p class="hn-eyebrow">{copy.eyebrow}</p>
         <h1 id="home-h1"><span class="hn-kicker">{copy.kicker}</span>{copy.h1a} <span class="hn-glow">{copy.h1b}</span></h1>
@@ -218,6 +234,8 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
         </div>
         <a class="ed-link" href={path(lang, 'articles')} {...t('spec-all')}>{copy.specAll}<Fragment set:html={arrow} /></a>
       </div>
+      <div class="spec-layout">
+      <figure class="spec-media img-reveal"><img src={IMG.materials.src} srcset={IMG.materials.srcset} sizes="(max-width: 52rem) 92vw, 26rem" width="896" height="1120" alt={alt.materials} loading="lazy" decoding="async" /></figure>
       <ol class="spec-index" role="list">
         {specs.filter((s) => isPublic(s.key)).map((s, i) => (
           <li class="spec-item">
@@ -230,6 +248,7 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
           </li>
         ))}
       </ol>
+      </div>
     </div>
   </section>
 
@@ -244,6 +263,7 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
         </div>
         <a class="ed-link" href={path(lang, 'consult')} {...t('how-consult')}>{pages.consult.nav[lang]}<Fragment set:html={arrow} /></a>
       </div>
+      <figure class="how-media img-reveal"><img src={IMG.consult.src} srcset={IMG.consult.srcset} sizes="(max-width: 74rem) 92vw, 70rem" width="1248" height="832" alt={alt.consult} loading="lazy" decoding="async" /></figure>
       <ol class="how-steps" role="list">
         {copy.steps.map(([h, p], i) => (
           <li class="how-step"><span class="how-n" aria-hidden="true">{i + 1}</span><h3>{h}</h3><p>{p}</p></li>
@@ -298,13 +318,14 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
 
   <!-- 6. Healing journeys -->
   {isPublic('journeys') && (
-    <section class="section" aria-labelledby="jr-h">
+    <section class="section section-deep jr-noir" aria-labelledby="jr-h">
+      <img class="jr-bg" src={IMG.tissue.src} srcset={IMG.tissue.srcset} sizes="100vw" width="1280" height="720" alt="" loading="lazy" decoding="async" />
       <div class="wrap jr-grid">
         <div>
           <p class="eyebrow">{copy.jrEyebrow}{!launch.galleryOpen && ` · ${copy.jrSoon}`}</p>
           <h2 id="jr-h">{copy.jrH}</h2>
           <p class="jr-lead">{copy.jrP}{!launch.galleryOpen && ` ${copy.jrSoonP}`}</p>
-          <a class="btn btn-secondary" href={path(lang, 'journeys')} {...t('journeys')}>{copy.jrCta}</a>
+          <a class="btn btn-outline-light" href={path(lang, 'journeys')} {...t('journeys')}>{copy.jrCta}</a>
         </div>
         <ul class="jr-facts" role="list">
           {copy.jrFacts.map((f) => <li><span class="jr-ico" aria-hidden="true"><TopicIcon name="shield" /></span>{f}</li>)}
@@ -321,10 +342,11 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
         <h2 id="ac-h">{copy.acH}</h2>
         <p>{copy.acP}</p>
         <div class="ac-figures">
-          <p class="ed-figure ac-fig-free"><strong>{freeCourses.length}</strong><span>{copy.acFree}</span></p>
-          <p class="ed-figure ac-fig-paid"><strong>{advancedCourses.length}</strong><span>{copy.acAdv}</span><small>{copy.acAdvNote}</small></p>
+          <p class="ed-figure ac-fig-free"><strong data-count={freeCourses.length}>{freeCourses.length}</strong><span>{copy.acFree}</span></p>
+          <p class="ed-figure ac-fig-paid"><strong data-count={advancedCourses.length}>{advancedCourses.length}</strong><span>{copy.acAdv}</span><small>{copy.acAdvNote}</small></p>
         </div>
       </div>
+      <figure class="ac-media img-reveal"><img src={IMG.training.src} srcset={IMG.training.srcset} sizes="(max-width: 52rem) 92vw, 34rem" width="1248" height="832" alt={alt.training} loading="lazy" decoding="async" /></figure>
       <ul class="acad-list" role="list">
         {proLinks.map((l) => (
           <li><a href={path(lang, l.key)} {...t(`education-${l.key}`)}><span class="aud-ico" aria-hidden="true"><TopicIcon name={l.icon} /></span>{l.label}<Fragment set:html={arrow} /></a></li>
@@ -355,3 +377,24 @@ const schema = pageGraph({ lang, key: 'home', type: 'WebPage', title: copy.title
     </div>
   </section>
 </BaseLayout>
+<script>
+  /* Course figures count up once when they come into view (skipped for reduced motion; the real number is in the HTML). */
+  const nums = [...document.querySelectorAll<HTMLElement>('[data-count]')];
+  if (nums.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        const el = e.target as HTMLElement, end = Number(el.dataset.count), t0 = performance.now(), dur = 900;
+        const step = (now: number) => {
+          const k = Math.min(1, (now - t0) / dur);
+          el.textContent = String(Math.round(end * (1 - Math.pow(1 - k, 3))));
+          if (k < 1) requestAnimationFrame(step);
+        };
+        el.textContent = '0';
+        requestAnimationFrame(step);
+      });
+    }, { threshold: 0.6 });
+    nums.forEach((n) => io.observe(n));
+  }
+</script>
