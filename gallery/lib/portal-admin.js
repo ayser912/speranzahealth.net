@@ -1,6 +1,7 @@
 /** Admin page: course portal accounts and enrolment requests (speranzahealth.net/…/course-portal/). */
 import { esc } from './views.js';
 import { adminLayout } from './admin-views.js';
+import { countryName } from './portal-mail.js';
 
 const fmt = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Amman', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
 const pick = (o) => (typeof o === 'string' ? o : (o && (o.ar || o.en)) || '');
@@ -15,7 +16,7 @@ function requestRow(r, cat) {
     <td><strong>${esc(pick(r.courseTitle))}</strong><br><span class="muted" dir="ltr">${esc(r.ref)}</span><br><span class="muted">${fmt(r.createdAt)}</span></td>
     <td>${esc(pick(cat?.formats?.[r.format]) || r.format)}<br><span class="muted">${esc(pick(cat?.audiences?.[r.audience]) || r.audience)}${r.audience !== 'individual' ? ` · ${esc(r.participants)} مشارك` : ''}</span>
       ${r.org ? `<br>${esc(r.org)}` : ''}${r.location ? `<br><span class="muted">${esc(r.location)}</span>` : ''}${r.timing ? `<br><span class="muted">${esc(r.timing)}</span>` : ''}</td>
-    <td>${esc(r.who?.name)}<br><span class="muted" dir="ltr">${esc(r.who?.email)}</span>${r.phone ? `<br><a dir="ltr" href="https://wa.me/${esc(r.phone)}" rel="noopener">+${esc(r.phone)}</a>` : ''}<br><span class="muted">${esc(pick(cat?.professions?.[r.who?.profession]))} · ${esc(r.who?.country)}</span></td>
+    <td>${esc(r.who?.name)}<br><span class="muted" dir="ltr">${esc(r.who?.email)}</span>${r.phone ? `<br><a dir="ltr" href="https://wa.me/${esc(r.phone)}" rel="noopener">+${esc(r.phone)}</a>` : ''}<br><span class="muted">${esc(pick(cat?.professions?.[r.who?.profession]))} · ${esc(countryName(r.who?.country))}</span></td>
     <td>${r.notes ? esc(r.notes) : '<span class="muted">—</span>'}</td>
     <td><span class="st st-${stClass[r.status] || 'expired'}">${stAr[r.status] || esc(r.status)}</span>${mailFailed ? '<br><span class="error">إيميل لم يُرسل</span>' : ''}</td>
     <td>${next.map((s) => `<form method="post" action="/admin/portal/requests/${esc(r.id)}/${s}"${s === 'cancelled' ? ' data-confirm="إلغاء هذا الطلب؟ سيصل إيميل للعميل."' : ''}><button class="linkbtn${s === 'cancelled' ? ' danger' : ''}" type="submit">${label[s]}</button></form>`).join('')}</td></tr>`;
@@ -26,7 +27,7 @@ function userRow(u, cat, freeCount) {
   const started = Object.keys(u.progress || {}).length;
   return `<tr><td><strong>${esc(u.name)}</strong><br><span class="muted" dir="ltr">@${esc(u.username)}</span></td>
     <td dir="ltr">${esc(u.email)}</td>
-    <td>${esc(pick(cat?.professions?.[u.profession]) || u.profession)}<br><span class="muted">${esc(u.country)}</span></td>
+    <td>${esc(pick(cat?.professions?.[u.profession]) || u.profession)}<br><span class="muted">${esc(countryName(u.country))}</span></td>
     <td>${fmt(u.createdAt)}<br><span class="muted">آخر دخول: ${fmt(u.lastLoginAt)}</span></td>
     <td>${done} مكتمل · ${started} بدأها${freeCount ? ` <span class="muted">من ${freeCount}</span>` : ''}<br><span class="muted">${(u.requests || []).length} طلب متقدم</span></td>
     <td><form method="post" action="/admin/portal/users/${esc(u.id)}/reset"><button class="linkbtn" type="submit">رابط كلمة سر جديدة</button></form>

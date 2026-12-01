@@ -145,6 +145,9 @@ export const nursingLicence = {
 /** All contact channels. Used by header, footer, contact page and tracking links. */
 export const contact = {
   email: 'aissar@speranzahealth.net',
+  /** Platform help address for the course portal (Aissar, 1 Dec 2026: help by email, not WhatsApp, and not his
+   *  personal address). Must exist as a mailbox or alias in Google Workspace. Also the Reply-To of portal emails. */
+  supportEmail: 'support@speranzahealth.net',
   /** E.164 without "+" for wa.me links */
   whatsappE164: '962798839394',
   phoneE164: '+962798839394',

@@ -35,6 +35,8 @@ export type Reading = { page: PageKey } | { article: string };
 
 export interface FreeCourse {
   id: string;
+  /** line icon on the course card (a name from src/components/TopicIcon.astro) */
+  icon: string;
   title: string;
   desc: string;
   /** what the learner will be able to do (3 points) */
@@ -47,6 +49,7 @@ export interface FreeCourse {
 export const freeCourses: FreeCourse[] = [
   {
     id: 'wound-assessment',
+    icon: 'ruler',
     title: 'Wound assessment',
     desc: 'Assessing a wound step by step: health history, measurement, and describing the wound bed, exudate, edges and surrounding skin.',
     learn: ['Measure length, width, depth and tunnelling consistently.', 'Describe wound-bed tissue and the amount and type of exudate.', 'Document the assessment so that progress is visible over time.'],
@@ -55,6 +58,7 @@ export const freeCourses: FreeCourse[] = [
   },
   {
     id: 'types-of-wounds',
+    icon: 'layers',
     title: 'Types of wounds',
     desc: 'Acute versus chronic wounds, the main types of chronic wound and their causes, and why the cause drives the care plan.',
     learn: ['Tell an acute wound from a chronic one.', 'Recognise pressure injuries, diabetic foot ulcers, venous and arterial ulcers and surgical wounds.', 'Link the wound type to its cause and to the right referral.'],
@@ -63,6 +67,7 @@ export const freeCourses: FreeCourse[] = [
   },
   {
     id: 'dressing-change-technique',
+    icon: 'bandage',
     title: 'Dressing change technique',
     desc: 'Changing a dressing safely: preparation, infection prevention, cleansing the wound, and securing the new dressing while protecting the skin.',
     learn: ['Prepare the equipment, the workspace and hand hygiene.', 'Remove the old dressing and cleanse the wound without harming tissue.', 'Secure the new dressing and protect the surrounding skin.'],
@@ -71,6 +76,7 @@ export const freeCourses: FreeCourse[] = [
   },
   {
     id: 'choosing-your-dressing',
+    icon: 'layers',
     title: 'How to choose your dressing',
     desc: 'Choosing a dressing by tissue type, exudate level and surrounding skin, without bias towards any brand.',
     learn: ['Understand the families of advanced dressings and what each one does.', 'Match the dressing to the tissue and the exudate level.', 'Know when a dressing does not suit the wound and must be changed.'],
@@ -79,6 +85,7 @@ export const freeCourses: FreeCourse[] = [
   },
   {
     id: 'best-time-for-dressing',
+    icon: 'clock',
     title: 'Best time to do wound dressing',
     desc: 'When to change a dressing and when to leave it: how timing depends on the dressing, the exudate and warning signs.',
     learn: ['Set the change interval by dressing type and exudate level.', 'Avoid the harm of changing dressings more often than needed.', 'Recognise the signs that call for an earlier change or review.'],
@@ -87,6 +94,7 @@ export const freeCourses: FreeCourse[] = [
   },
   {
     id: 'types-of-debridement',
+    icon: 'scalpel',
     title: 'Types of debridement',
     desc: 'Why non-viable tissue is removed, the different methods of debridement, and when each one is or is not appropriate.',
     learn: ['Understand the role of debridement in wound-bed preparation.', 'Compare autolytic, enzymatic, mechanical, sharp and biological methods.', 'Know the contraindications and each profession’s scope of practice.'],
@@ -95,6 +103,7 @@ export const freeCourses: FreeCourse[] = [
   },
   {
     id: 'wound-care-specialist-traits',
+    icon: 'team',
     title: 'Characteristics of a wound care specialist',
     desc: 'The knowledge, skills and professional behaviour of a wound care specialist, and their role in the multidisciplinary team.',
     learn: ['The clinical knowledge a wound specialist needs.', 'Communication, documentation and teamwork skills.', 'When the specialist refers, and to whom.'],
@@ -103,6 +112,7 @@ export const freeCourses: FreeCourse[] = [
   },
   {
     id: 'npwt-principles',
+    icon: 'pump',
     title: 'NPWT principles',
     desc: 'How negative pressure wound therapy works, its indications and contraindications, and the basics of applying and monitoring it.',
     learn: ['Understand how negative pressure therapy works.', 'Know the indications and contraindications.', 'Basics of applying and sealing the dressing and handling alarms.'],
@@ -111,6 +121,7 @@ export const freeCourses: FreeCourse[] = [
   },
   {
     id: 'why-stoma',
+    icon: 'stoma',
     title: 'Why stoma?',
     desc: 'Why a stoma is created and its types, care of the skin around it, and the healthcare team’s role in preparing the patient.',
     learn: ['The reasons for a stoma and its types.', 'Peristomal skin care and preventing its problems.', 'Supporting the patient and family in living with a stoma.'],
@@ -119,6 +130,7 @@ export const freeCourses: FreeCourse[] = [
   },
   {
     id: 'skin-dermatitis-fundamentals',
+    icon: 'skin',
     title: 'Fundamentals of skin dermatitis',
     desc: 'The basics of dermatitis in wound care, such as incontinence-associated dermatitis and irritation around wounds and stomas, and how to prevent it.',
     learn: ['Tell apart the common types of dermatitis seen in wound care.', 'Distinguish dermatitis from pressure injury.', 'A daily skin protection and care plan.'],
@@ -127,6 +139,7 @@ export const freeCourses: FreeCourse[] = [
   },
   {
     id: 'lab-tests-in-wound-assessment',
+    icon: 'doc',
     title: 'Most important lab tests in wound assessment',
     desc: 'Which laboratory tests help in assessing a wound, and what their results mean for the care plan.',
     learn: ['The core tests related to healing and infection.', 'What nutrition, diabetes and kidney markers mean for healing.', 'When to request tests and when to repeat them.'],
@@ -135,6 +148,7 @@ export const freeCourses: FreeCourse[] = [
   },
   {
     id: 'how-to-educate-family',
+    icon: 'chat',
     title: 'How to educate the family',
     desc: 'Explaining the home-care plan to the patient and family clearly and safely, and checking that it has been understood.',
     learn: ['Simplify the care plan without losing accuracy.', 'Check understanding with the teach-back method.', 'The warning signs every family should know.'],
@@ -143,6 +157,7 @@ export const freeCourses: FreeCourse[] = [
   },
   {
     id: 'who-is-cws',
+    icon: 'award',
     title: 'Who is a CWS®?',
     desc: 'What the Certified Wound Specialist (CWS®) credential is, and what it means for patients and the healthcare team.',
     learn: ['What the CWS® credential means and who awards it.', 'The knowledge and skills it covers.', 'The credential holder’s role in the multidisciplinary team.'],
@@ -151,6 +166,7 @@ export const freeCourses: FreeCourse[] = [
   },
   {
     id: 'why-get-certified',
+    icon: 'shield',
     title: 'Why should you be certified in wound management?',
     desc: 'The value of a recognised wound-management certification for the professional, patients and the facility, and the path to it.',
     learn: ['What certification adds to your practice.', 'Its effect on the quality of patient care.', 'The steps to prepare and apply.'],

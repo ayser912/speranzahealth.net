@@ -3,23 +3,28 @@
  * (src/content/portal.ts → portalApi). The session is an HttpOnly cookie on the server host, sent with
  * credentials: 'include'. Requests are text/plain JSON so no CORS preflight is needed.
  * Two message sets: `U` = sign-in screens (page language), `E` = signed-in area and courses (always English).
+ *
+ * Views (signed in): tabs home | free | advanced | requests | account, plus sub-views
+ * course (a free course page, under "free") and enrol / enrolled (under "advanced").
  */
 type Progress = Record<string, { s: string; d?: string }>;
 type Req = { id: string; ref: string; course: string; format: string; audience: string; participants: number; status: string; createdAt: string };
 type User = { name: string; username: string; email: string; profession: string; country: string; lang: string; createdAt: string; progress: Progress; requests: Req[] };
-type Item = { id: string; title: string };
-type Ui = Record<string, any> & { err: Record<string, Record<string, string>>; status: Record<string, string> };
+type Item = { id: string; title: string; desc?: string };
+type Ui = Record<string, any> & { err: Record<string, Record<string, string>> };
 type Data = {
   api: string; lang: 'ar' | 'en'; here: string; ui: Ui; ue: Ui; free: Item[]; advanced: Item[];
-  names: { formats: Record<string, string>; audiences: Record<string, string>; professions: Record<string, string> };
-  labels: { show: string; hide: string };
+  names: { formats: Record<string, string>; audiences: Record<string, string>; professions: Record<string, string>; countries: Record<string, string> };
+  labels: { showPw: string; hidePw: string };
 };
 type AuthMode = 'login' | 'register' | 'forgot' | 'reset';
-type Tab = 'free' | 'advanced' | 'requests' | 'account';
-const TABS: Tab[] = ['free', 'advanced', 'requests', 'account'];
+type Tab = 'home' | 'free' | 'advanced' | 'requests' | 'account';
+type Panel = Tab | 'course' | 'enrol' | 'enrolled';
+const TABS: Tab[] = ['home', 'free', 'advanced', 'requests', 'account'];
 const USERNAME = /^[a-z0-9](?:[a-z0-9._-]{1,22})[a-z0-9]$/;
 const EMAIL = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,180}\.[a-z]{2,24}$/i;
 const NAME = /^[\p{L}][\p{L}\p{M}' .-]{1,79}$/u;
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function initPortal() {
   const root = document.querySelector<HTMLElement>('[data-portal]');
@@ -32,17 +37,23 @@ export function initPortal() {
   const qa = <T extends Element = HTMLElement>(sel: string, scope: ParentNode = root) => [...scope.querySelectorAll(sel)] as T[];
   const statusEl = q('[data-pt-status]');
   const auth = q('[data-pt-auth]');
-  const dash = q('[data-pt-dash]');
+  const app = q('[data-pt-dash]');
   const authMsg = q('[data-pt-authmsg]');
   const form = (name: string) => q<HTMLFormElement>(`[data-pt-form="${name}"]`);
   const courses = qa('[data-pt-course]');
+  const panels = qa('[data-pt-panel]');
   const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
   const titleOf = (list: Item[], id: string | null) => list.find((c) => c.id === id)?.title ?? '';
   const track = (name: string, params: Record<string, string> = {}) => (window as any).siteTrack?.(name, params);
   /** Dates appear only in the signed-in area, which is English. */
   const date = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
+  const countryName = (c: string) => (/^[A-Z]{2}$/.test(c) ? D.names.countries[c] ?? c : c);
+  const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const firstName = (name: string) => name.trim().split(/\s+/)[0] || name;
 
   let user: User | null = null;
+  let freshAccount = false;
+  let filter = 'all';
 
   /* ------------------------------------------------------------ helpers */
   async function api(path: string, body?: Record<string, unknown>) {
@@ -54,7 +65,7 @@ export function initPortal() {
     try { data = await r.json(); } catch { /* empty */ }
     return { status: r.status, data };
   }
-  /** Status line under the page title. `en` = the message belongs to the English signed-in area. */
+  /** Status line at the top. `en` = the message belongs to the English signed-in area. */
   function say(msg = '', kind: 'info' | 'ok' | 'error' = 'info', en = false) {
     statusEl.textContent = msg;
     statusEl.dataset.kind = kind;
@@ -62,8 +73,6 @@ export function initPortal() {
     statusEl.lang = en ? 'en' : D.lang;
     if (en) statusEl.dir = 'ltr'; else statusEl.removeAttribute('dir');
   }
-  /** Messages for a form: English inside the signed-in area, page language on the sign-in screens. */
-  const dictFor = (f: Element) => (dash.contains(f) ? E : U);
   function note(msg = '', kind: 'info' | 'ok' | 'error' = 'info') {
     authMsg.textContent = msg;
     authMsg.dataset.kind = kind;
@@ -74,14 +83,17 @@ export function initPortal() {
     const url = `${location.pathname}${s ? `?${s}` : ''}`;
     if (push) history.pushState(null, '', url); else history.replaceState(null, '', url);
   }
-  /** Moves focus to the view's heading; scrolls to the top of the portal (or to `target`, e.g. the enrolment form). */
-  function focusHeading(scope: HTMLElement, target: HTMLElement = root) {
-    const h = scope.querySelector<HTMLElement>('h2, h3, h4');
-    if (!h) return;
-    h.tabIndex = -1;
-    h.focus({ preventScroll: true });
-    target.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  function scrollToTop(target: HTMLElement) {
+    const top = target.getBoundingClientRect().top + scrollY - 16;
+    if (top < scrollY || top > scrollY + innerHeight * 0.4) scrollTo({ top, behavior: reduced() ? 'auto' : 'smooth' });
   }
+  function focusHeading(scope: HTMLElement, scroll: HTMLElement = scope) {
+    const h = scope.querySelector<HTMLElement>('h2, h3');
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    scrollToTop(scroll);
+  }
+  /** Messages for a form: English inside the signed-in area, page language on the sign-in screens. */
+  const dictFor = (f: Element) => (app.contains(f) ? E : U);
   function clearErrors(f: HTMLFormElement) {
     qa('[data-err]', f).forEach((e) => { e.textContent = ''; });
     qa('[aria-invalid]', f).forEach((e) => e.removeAttribute('aria-invalid'));
@@ -103,22 +115,23 @@ export function initPortal() {
   }
   async function busy<T>(f: HTMLFormElement, fn: () => Promise<T>) {
     const btn = f.querySelector<HTMLButtonElement>('button[type="submit"]');
-    if (btn) btn.disabled = true;
+    if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
     try { return await fn(); }
     catch { showErrors(f, {}, dictFor(f).offline); return null; }
-    finally { if (btn) btn.disabled = false; }
+    finally { if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy'); } }
   }
   const val = (f: HTMLFormElement, name: string) => String(new FormData(f).get(name) ?? '').trim();
 
   /* ------------------------------------------------------------ tabs (keyboard as in the ARIA pattern) */
-  function tabKeys(list: HTMLElement) {
+  function tabKeys(list: HTMLElement, vertical = false) {
     list.addEventListener('keydown', (e) => {
       const tabs = qa<HTMLButtonElement>('[role="tab"]', list).filter((t) => !t.hidden);
       const i = tabs.indexOf(document.activeElement as HTMLButtonElement);
       if (i < 0) return;
       const rtl = getComputedStyle(list).direction === 'rtl';
-      const step = e.key === 'ArrowRight' ? (rtl ? -1 : 1) : e.key === 'ArrowLeft' ? (rtl ? 1 : -1) : 0;
-      let j = step ? (i + step + tabs.length) % tabs.length : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
+      const fwd = vertical ? ['ArrowDown', 'ArrowRight'] : [rtl ? 'ArrowLeft' : 'ArrowRight'];
+      const back = vertical ? ['ArrowUp', 'ArrowLeft'] : [rtl ? 'ArrowRight' : 'ArrowLeft'];
+      const j = fwd.includes(e.key) ? (i + 1) % tabs.length : back.includes(e.key) ? (i - 1 + tabs.length) % tabs.length : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
       if (j < 0) return;
       e.preventDefault();
       tabs[j].focus();
@@ -136,8 +149,7 @@ export function initPortal() {
   /* ------------------------------------------------------------ views */
   function hideAll() {
     auth.hidden = true;
-    dash.hidden = true;
-    courses.forEach((c) => { c.hidden = true; });
+    app.hidden = true;
   }
   function showAuth(mode: AuthMode, msg = '', kind: 'info' | 'ok' | 'error' = 'info') {
     hideAll();
@@ -148,100 +160,158 @@ export function initPortal() {
     (['login', 'register', 'forgot', 'reset'] as AuthMode[]).forEach((m) => { form(m).hidden = m !== mode; clearErrors(form(m)); });
     note(msg, kind);
   }
-  function showDash(tab: Tab = 'free') {
+  /** Shows one panel of the signed-in area; the matching menu entry stays highlighted. */
+  function showPanel(panel: Panel, courseId = '') {
     if (!user) return showAuth('login');
     hideAll();
-    dash.hidden = false;
+    app.hidden = false;
+    const tab: Tab = panel === 'course' ? 'free' : panel === 'enrol' || panel === 'enrolled' ? 'advanced' : panel;
     selectTab(q('[data-pt-maintabs]'), 'data-pt-tab', tab);
-    qa('[data-pt-panel]').forEach((p) => { p.hidden = p.dataset.ptPanel !== tab; });
-    if (tab !== 'advanced') closeEnrol();
+    panels.forEach((p) => { p.hidden = p.dataset.ptPanel !== panel; });
+    courses.forEach((c) => { c.hidden = panel !== 'course' || c.dataset.ptCourse !== courseId; });
     render();
+  }
+  function openTab(tab: Tab, push = false) {
+    setUrl(tab === 'home' ? {} : { tab }, push);
+    showPanel(tab);
+    say('');
+    focusHeading(q(`[data-pt-panel="${tab}"]`), app);
   }
   function openCourse(id: string, push = false) {
     const art = courses.find((c) => c.dataset.ptCourse === id);
-    if (!art) return showDash('free');
-    if (!user) {
-      setUrl({ course: id }, push);
-      return showAuth('login', fill(U.signedOutCourse, { c: titleOf(D.free, id) }));
-    }
-    hideAll();
-    art.hidden = false;
+    if (!art) return openTab('free');
     setUrl({ course: id }, push);
-    renderDone(id);
-    focusHeading(art);
+    if (!user) return showAuth('login', fill(U.signedOutCourse, { c: titleOf(D.free, id) }));
+    showPanel('course', id);
+    focusHeading(art, app);
     if (!user.progress[id]) {
       user.progress[id] = { s: new Date().toISOString() };
-      api('progress', { course: id }).then((r) => { if (r.status === 200 && user) user.progress = r.data.progress; }).catch(() => {});
+      render();
+      api('progress', { course: id }).then((r) => { if (r.status === 200 && user) { user.progress = r.data.progress; render(); } }).catch(() => {});
     }
   }
 
   /* ------------------------------------------------------------ rendering */
+  const stateOf = (id: string) => (user?.progress[id]?.d ? 'done' : user?.progress[id] ? 'started' : 'none');
+  const stateLabel = (st: string) => (st === 'done' ? E.done : st === 'started' ? E.started : E.notStarted);
   function render() {
     if (!user) return;
-    q('[data-pt-name]').textContent = user.name;
+    const u = user;
+    // identity
+    qa('[data-pt-avatar]').forEach((a) => { a.textContent = initials(u.name); });
+    q('[data-pt-name]').textContent = u.name;
+    q('[data-pt-name2]').textContent = u.name;
+    q('[data-pt-user2]').textContent = `@${u.username}`;
+    q('[data-pt-sub]').textContent = [D.names.professions[u.profession] ?? u.profession, countryName(u.country)].filter(Boolean).join(' · ');
+    q('[data-pt-hello]').textContent = fill(freshAccount ? E.helloNew : E.helloBack, { name: firstName(u.name) });
     // free courses
-    const done = D.free.filter((c) => user!.progress[c.id]?.d).length;
-    q('[data-pt-progress]').textContent = fill(E.progress, { d: done, t: D.free.length });
-    q('[data-pt-bar]').style.width = `${Math.round((done / D.free.length) * 100)}%`;
+    const counts: Record<string, number> = { none: 0, started: 0, done: 0 };
+    D.free.forEach((c) => { counts[stateOf(c.id)]++; });
     qa('[data-pt-free]').forEach((li) => {
-      const p = user!.progress[li.dataset.ptFree!];
-      const st = p?.d ? 'done' : p ? 'started' : 'none';
-      const chip = q('[data-pt-state]', li);
-      chip.textContent = st === 'done' ? E.done : st === 'started' ? E.started : E.notStarted;
+      const st = stateOf(li.dataset.ptFree!);
       li.dataset.state = st;
+      q('[data-pt-state]', li).textContent = stateLabel(st);
     });
-    // requests
-    const list = q('[data-pt-reqlist]');
-    list.replaceChildren();
-    const reqs = user.requests || [];
+    qa('[data-pt-cstate]').forEach((s) => { const st = stateOf(s.dataset.ptCstate!); s.textContent = stateLabel(st); s.dataset.state = st; });
+    qa<HTMLButtonElement>('[data-pt-done]').forEach((b) => {
+      const isDone = stateOf(b.dataset.ptDone!) === 'done';
+      b.textContent = isDone ? E.markUndo : E.markDone;
+      b.classList.toggle('btn-primary', !isDone);
+      b.classList.toggle('btn-secondary', isDone);
+      b.setAttribute('aria-pressed', String(isDone));
+    });
+    (['none', 'started', 'done'] as const).forEach((k) => { q(`[data-count="${k}"]`).textContent = String(counts[k]); });
+    applyFilter();
+    // overview
+    const total = D.free.length;
+    const ring = q('[data-pt-ring]');
+    ring.style.setProperty('--p', String(Math.round((counts.done / total) * 100)));
+    ring.setAttribute('aria-label', `${counts.done} of ${total} free courses completed`);
+    q('[data-pt-ring-n]').textContent = String(counts.done);
+    const reqs = u.requests || [];
     const open = reqs.filter((r) => r.status === 'new' || r.status === 'coordinating').length;
+    q('[data-pt-stat="done"]').textContent = String(counts.done);
+    q('[data-pt-stat="started"]').textContent = String(counts.started);
+    q('[data-pt-stat="todo"]').textContent = String(counts.none);
+    q('[data-pt-stat="open"]').textContent = String(open);
+    renderContinue();
+    // requests
     const count = q('[data-pt-reqcount]');
     count.textContent = String(reqs.length);
     count.hidden = !reqs.length;
-    if (!reqs.length) {
-      const li = document.createElement('li');
-      li.className = 'muted';
-      li.textContent = E.noRequests;
-      list.append(li);
-    }
+    const list = q('[data-pt-reqlist]');
+    list.replaceChildren();
+    q('[data-pt-reqempty]').hidden = reqs.length > 0;
     for (const r of reqs) {
       const li = document.createElement('li');
       li.className = 'pt-req';
+      const main = document.createElement('div');
       const h = document.createElement('strong');
+      h.className = 'pt-req-title';
       h.textContent = titleOf(D.advanced, r.course) || r.course;
       const meta = document.createElement('span');
-      meta.className = 'muted';
-      meta.textContent = [D.names.formats[r.format], D.names.audiences[r.audience], r.audience !== 'individual' ? `${E.participants}: ${r.participants}` : '', `${E.reqRef}: ${r.ref}`, `${E.reqDate}: ${date(r.createdAt)}`].filter(Boolean).join(' · ');
+      meta.className = 'pt-req-meta';
+      meta.textContent = [D.names.formats[r.format], D.names.audiences[r.audience], r.audience !== 'individual' ? `${E.participants}: ${r.participants}` : ''].filter(Boolean).join(' · ');
+      const ref = document.createElement('span');
+      ref.className = 'pt-req-ref';
+      ref.textContent = `${E.reqRef} ${r.ref} · ${E.reqDate} ${date(r.createdAt)}`;
+      main.append(h, meta, ref);
       const st = document.createElement('span');
       st.className = `pt-st pt-st-${r.status}`;
       st.textContent = E.status[r.status] ?? r.status;
-      li.append(h, st, meta);
+      li.append(main, st);
       list.append(li);
     }
-    q('[data-pt-tab="requests"]').dataset.open = String(open);
     // account
     const acc = q('[data-pt-acc]');
     acc.replaceChildren();
-    const rows: Array<[string, string, boolean?]> = [
-      [E.accName, user.name], [E.accUser, user.username, true], [E.accEmail, user.email, true],
-      [E.accProf, D.names.professions[user.profession] ?? user.profession], [E.accCountry, user.country], [E.accSince, date(user.createdAt)],
+    const rows: Array<[string, string]> = [
+      [E.accName, u.name], [E.accUser, u.username], [E.accEmail, u.email],
+      [E.accProf, D.names.professions[u.profession] ?? u.profession], [E.accCountry, countryName(u.country)], [E.accSince, date(u.createdAt)],
     ];
-    for (const [k, v, ltr] of rows) {
+    for (const [k, v] of rows) {
       const div = document.createElement('div');
       const dt = document.createElement('dt'); dt.textContent = k;
-      const dd = document.createElement('dd'); dd.textContent = v; if (ltr) dd.dir = 'ltr';
+      const dd = document.createElement('dd'); dd.textContent = v;
       div.append(dt, dd);
       acc.append(div);
     }
   }
-  function renderDone(id: string) {
-    const btn = q<HTMLButtonElement>(`[data-pt-done="${id}"]`);
-    if (!btn || !user) return;
-    const isDone = !!user.progress[id]?.d;
-    btn.textContent = isDone ? E.markUndo : E.markDone;
-    btn.classList.toggle('btn-primary', !isDone);
-    btn.classList.toggle('btn-secondary', isDone);
-    btn.setAttribute('aria-pressed', String(isDone));
+  function renderContinue() {
+    const card = q<HTMLAnchorElement>('[data-pt-continue]');
+    const started = D.free.find((c) => stateOf(c.id) === 'started');
+    const next = started ?? D.free.find((c) => stateOf(c.id) === 'none');
+    if (!next) {
+      card.href = `${D.here}?tab=advanced`;
+      card.dataset.ptTablink = 'advanced';
+      delete card.dataset.ptOpen;
+      q('[data-pt-cont-icon]').innerHTML = q('[data-pt-tab="advanced"] svg').outerHTML;
+      q('[data-pt-cont-kicker]').textContent = '';
+      q('[data-pt-cont-title]').textContent = E.allDoneH;
+      q('[data-pt-cont-desc]').textContent = E.allDoneP;
+      q('[data-pt-cont-go]').textContent = q('[data-pt-tab="advanced"] span').textContent ?? '';
+      return;
+    }
+    const i = D.free.findIndex((c) => c.id === next.id);
+    card.href = `${D.here}?course=${next.id}`;
+    card.dataset.ptOpen = next.id;
+    delete card.dataset.ptTablink;
+    q('[data-pt-cont-icon]').innerHTML = q(`[data-pt-icon="${next.id}"]`).innerHTML;
+    q('[data-pt-cont-kicker]').textContent = `Free course · ${i + 1} of ${D.free.length}`;
+    q('[data-pt-cont-title]').textContent = next.title;
+    q('[data-pt-cont-desc]').textContent = next.desc ?? '';
+    q('[data-pt-cont-go]').textContent = started ? E.resume : E.start;
+  }
+  function applyFilter() {
+    const term = (q<HTMLInputElement>('[data-pt-search]').value || '').trim().toLowerCase();
+    let shown = 0;
+    qa('[data-pt-free]').forEach((li) => {
+      const ok = (filter === 'all' || li.dataset.state === filter) && (!term || (li.dataset.title || '').includes(term));
+      li.hidden = !ok;
+      if (ok) shown++;
+    });
+    q('[data-pt-noresults]').hidden = shown > 0;
+    qa<HTMLButtonElement>('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
   }
 
   /* ------------------------------------------------------------ routing */
@@ -255,9 +325,9 @@ export function initPortal() {
       return showAuth(p.get('view') === 'register' ? 'register' : 'login', msg);
     }
     if (course && D.free.some((c) => c.id === course)) return openCourse(course);
-    if (enrol) { showDash('advanced'); return openEnrol(enrol); }
+    if (enrol !== null) return openEnrol(enrol);
     const tab = p.get('tab') as Tab;
-    showDash(TABS.includes(tab) ? tab : 'free');
+    showPanel(TABS.includes(tab) ? tab : 'home');
   }
   function afterSignIn(msg: string) {
     const p = new URLSearchParams(location.search);
@@ -265,6 +335,7 @@ export function initPortal() {
     setUrl(Object.fromEntries(p));
     route();
     say(msg, 'ok', true);
+    scrollToTop(root);
   }
 
   /* ------------------------------------------------------------ auth forms */
@@ -285,8 +356,12 @@ export function initPortal() {
     if (!input) return;
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
-    b.textContent = show ? D.labels.hide : D.labels.show;
+    const labels = b.hasAttribute('data-en') ? { showPw: E.showPw, hidePw: E.hidePw } : D.labels;
+    const label = show ? labels.hidePw : labels.showPw;
+    b.setAttribute('aria-label', label);
+    b.title = label;
     b.setAttribute('aria-pressed', String(show));
+    input.focus();
   }));
 
   form('login').addEventListener('submit', (e) => {
@@ -299,7 +374,7 @@ export function initPortal() {
     if (Object.keys(fields).length) return showErrors(f, fields);
     busy(f, async () => {
       const r = await api('login', { id, password });
-      if (r.status === 200) { user = r.data.user; f.reset(); clearErrors(f); return afterSignIn(''); }
+      if (r.status === 200) { user = r.data.user; freshAccount = false; f.reset(); clearErrors(f); return afterSignIn(''); }
       const d = r.data || {};
       const msg = d.error === 'locked' ? fill(U.locked, { m: Math.max(1, Math.ceil(((d.until || 0) - Date.now()) / 60000)) })
         : d.error === 'busy' ? U.busy
@@ -319,14 +394,14 @@ export function initPortal() {
     if (!EMAIL.test(v.email)) fields.email = 'email';
     if (v.password.length < 8) fields.password = 'password';
     if (!v.profession) fields.profession = 'profession';
-    if (v.country.length < 2) fields.country = 'country';
+    if (!v.country) fields.country = 'country';
     if (!v.accept) fields.accept = 'accept';
     if (Object.keys(fields).length) return showErrors(f, fields);
     busy(f, async () => {
       const r = await api('register', v);
-      if (r.status === 200) { user = r.data.user; f.reset(); track('sign_up', { method: 'portal' }); return afterSignIn(E.welcome); }
+      if (r.status === 200) { user = r.data.user; freshAccount = true; f.reset(); track('sign_up', { method: 'portal' }); return afterSignIn(E.welcome); }
       if (r.data?.fields) return showErrors(f, r.data.fields);
-      showErrors(f, {}, r.data?.error === 'busy' ? dictFor(f).busy : dictFor(f).server);
+      showErrors(f, {}, r.data?.error === 'busy' ? U.busy : U.server);
     });
   });
 
@@ -352,44 +427,47 @@ export function initPortal() {
     const p = new URLSearchParams(location.search);
     busy(f, async () => {
       const r = await api('reset', { u: p.get('u'), t: p.get('reset'), password });
-      if (r.status === 200) { user = r.data.user; f.reset(); setUrl({}); return afterSignIn(E.resetDone); }
+      if (r.status === 200) { user = r.data.user; freshAccount = false; f.reset(); setUrl({}); return afterSignIn(E.resetDone); }
       if (r.data?.error === 'link') { setUrl({}); showAuth('forgot', U.resetBad, 'error'); return; }
       showErrors(f, r.data?.fields || {}, r.data?.fields ? '' : U.server);
     });
   });
 
-  /* ------------------------------------------------------------ dashboard */
+  /* ------------------------------------------------------------ signed-in area */
   q('[data-pt-logout]').addEventListener('click', async () => {
     try { await api('logout', {}); } catch { /* the cookie expires anyway */ }
     user = null;
     setUrl({});
     showAuth('login', U.loggedOut, 'ok');
     say('');
+    scrollToTop(root);
   });
-  qa('[data-pt-tab]').forEach((b) => b.addEventListener('click', () => {
-    const tab = b.dataset.ptTab as Tab;
-    setUrl(tab === 'free' ? {} : { tab });
-    showDash(tab);
-    say('');
-  }));
-  tabKeys(q('[data-pt-maintabs]'));
+  qa('[data-pt-tab]').forEach((b) => b.addEventListener('click', () => openTab(b.dataset.ptTab as Tab)));
+  tabKeys(q('[data-pt-maintabs]'), true);
   root.addEventListener('click', (e) => {
-    const a = (e.target as Element).closest<HTMLAnchorElement>('[data-pt-open], [data-pt-backlist], [data-pt-enrol]');
+    const a = (e.target as Element).closest<HTMLAnchorElement>('[data-pt-open], [data-pt-tablink], [data-pt-enrol]');
     if (!a || !root.contains(a) || (e as MouseEvent).ctrlKey || (e as MouseEvent).metaKey) return;
     e.preventDefault();
     say('');
     if (a.dataset.ptOpen) return openCourse(a.dataset.ptOpen, true);
-    if (a.hasAttribute('data-pt-backlist')) { setUrl({}, true); showDash('free'); return focusHeading(q('[data-pt-panel="free"]')); }
+    if (a.dataset.ptTablink) return openTab(a.dataset.ptTablink as Tab, true);
     if (a.dataset.ptEnrol) { setUrl({ enrol: a.dataset.ptEnrol }, true); return openEnrol(a.dataset.ptEnrol); }
   });
+  q('[data-pt-filters]').addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('[data-filter]');
+    if (!b) return;
+    filter = b.dataset.filter!;
+    applyFilter();
+  });
+  q('[data-pt-search]').addEventListener('input', applyFilter);
   qa<HTMLButtonElement>('[data-pt-done]').forEach((b) => b.addEventListener('click', async () => {
     const id = b.dataset.ptDone!;
     if (!user) return;
-    const done = !user.progress[id]?.d;
+    const done = stateOf(id) !== 'done';
     b.disabled = true;
     try {
       const r = await api('progress', { course: id, done });
-      if (r.status === 200) { user.progress = r.data.progress; renderDone(id); }
+      if (r.status === 200) { user.progress = r.data.progress; render(); }
       else if (r.status === 401) { user = null; route(); }
     } catch { say(E.offline, 'error', true); }
     finally { b.disabled = false; }
@@ -397,30 +475,29 @@ export function initPortal() {
 
   /* ------------------------------------------------------------ enrolment */
   const enrolForm = form('enrol');
-  const enrolDone = q('[data-pt-enroldone]');
   function syncEnrol() {
     const fmt = val(enrolForm, 'format'), aud = val(enrolForm, 'audience');
     const group = !!aud && aud !== 'individual';
     q('[data-pt-groupfields]', enrolForm).hidden = !group;
     q('[data-pt-locfield]', enrolForm).hidden = fmt !== 'onsite';
     q('[data-pt-groupnote]', enrolForm).hidden = !(group || fmt === 'live' || fmt === 'onsite');
+    q('[data-pt-sum="course"]').textContent = titleOf(D.advanced, val(enrolForm, 'course')) || '—';
+    q('[data-pt-sum="format"]').textContent = D.names.formats[fmt] ?? '—';
+    q('[data-pt-sum="audience"]').textContent = D.names.audiences[aud] ?? '—';
+    q('[data-pt-sum-row="participants"]').hidden = !group;
+    q('[data-pt-sum="participants"]').textContent = val(enrolForm, 'participants') || '—';
   }
   function openEnrol(id: string) {
     if (!user) return showAuth('login', fill(U.signedOutEnrol, { c: titleOf(D.advanced, id) }));
-    if (dash.hidden || q('[data-pt-panel="advanced"]').hidden) showDash('advanced');
-    enrolDone.hidden = true;
-    enrolForm.hidden = false;
+    showPanel('enrol');
     clearErrors(enrolForm);
     const sel = q<HTMLSelectElement>('[name="course"]', enrolForm);
     if (D.advanced.some((c) => c.id === id)) sel.value = id;
     syncEnrol();
-    focusHeading(enrolForm, enrolForm);
-  }
-  function closeEnrol() {
-    enrolForm.hidden = true;
+    focusHeading(q('[data-pt-panel="enrol"]'), app);
   }
   enrolForm.addEventListener('change', syncEnrol);
-  q('[data-pt-enrolcancel]').addEventListener('click', () => { closeEnrol(); setUrl({ tab: 'advanced' }); focusHeading(q('[data-pt-panel="advanced"]')); });
+  enrolForm.addEventListener('input', syncEnrol);
   enrolForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const f = enrolForm;
@@ -440,20 +517,17 @@ export function initPortal() {
         user = r.data.user;
         f.reset();
         syncEnrol();
-        f.hidden = true;
-        q('[data-pt-enroldone-h]').textContent = E.enrolDoneH;
-        q('[data-pt-enroldone-p]').textContent = `${fill(E.enrolDone, { ref: r.data.request.ref })}${r.data.mail ? ` ${E.enrolMail}` : ''}`;
-        enrolDone.hidden = false;
-        enrolDone.focus({ preventScroll: true });
-        enrolDone.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        q('[data-pt-success-p]').textContent = `${fill(E.enrolRef, { ref: r.data.request.ref })}${r.data.mail ? ` ${E.enrolMail}` : ''}`;
         setUrl({ tab: 'advanced' });
-        render();
+        showPanel('enrolled');
+        q('[data-pt-success]').focus({ preventScroll: true });
+        scrollToTop(app);
         track('generate_lead', { form: 'course_enrol', course: v.course });
         return;
       }
       if (r.status === 401) { user = null; return route(); }
       if (r.data?.fields) return showErrors(f, r.data.fields);
-      showErrors(f, {}, r.data?.error === 'busy' ? dictFor(f).busy : dictFor(f).server);
+      showErrors(f, {}, r.data?.error === 'busy' ? E.busy : E.server);
     });
   });
 
@@ -466,7 +540,7 @@ export function initPortal() {
     if (!confirm(E.confirmDelete)) return;
     busy(f, async () => {
       const r = await api('delete', { password });
-      if (r.status === 200) { user = null; f.reset(); setUrl({}); showAuth('login', U.deleted, 'ok'); return; }
+      if (r.status === 200) { user = null; f.reset(); setUrl({}); showAuth('login', U.deleted, 'ok'); scrollToTop(root); return; }
       showErrors(f, r.data?.error === 'wrong' ? { password: 'wrong' } : {}, r.data?.error === 'wrong' ? '' : E.server);
     });
   });

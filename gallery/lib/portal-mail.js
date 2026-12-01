@@ -2,6 +2,13 @@
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SITE = (process.env.SITE_URL || 'https://speranzahealth.net').replace(/\/$/, '');
 /** Course titles are plain English strings; option names (formats, audiences…) are { ar, en }. */
+/** Country code → name ("JO" → «الأردن»); older free-text values are returned as they are. */
+const COUNTRY_OVERRIDES = { PS: { ar: 'فلسطين', en: 'Palestine' } };
+export function countryName(c, lang = 'ar') {
+  const t = String(c ?? '');
+  if (!/^[A-Z]{2}$/.test(t)) return t;
+  try { return COUNTRY_OVERRIDES[t]?.[lang] || new Intl.DisplayNames([lang], { type: 'region' }).of(t) || t; } catch { return t; }
+}
 const pick = (o, lang) => (typeof o === 'string' ? o : (o && (o[lang] || o.ar || o.en)) || '');
 
 const L = {
@@ -119,7 +126,7 @@ export function requestEmail({ lang, r, cat }) {
 export function teamEmail({ r, cat }) {
   const t = L.ar;
   const wa = r.phone ? `https://wa.me/${r.phone}` : '';
-  const who = [['الاسم', r.who.name], ['البريد', r.who.email], ['اسم المستخدم', r.who.username], ['المهنة', pick(cat?.professions?.[r.who.profession], 'ar') || r.who.profession], ['البلد', r.who.country], ['واتساب', r.phone ? `+${r.phone}` : '']];
+  const who = [['الاسم', r.who.name], ['البريد', r.who.email], ['اسم المستخدم', r.who.username], ['المهنة', pick(cat?.professions?.[r.who.profession], 'ar') || r.who.profession], ['البلد', countryName(r.who.country, 'ar')], ['واتساب', r.phone ? `+${r.phone}` : '']];
   const html = wrap('ar', `طلب تسجيل جديد: ${pick(r.courseTitle, 'ar')}`, `${rows(details('ar', r, cat))}${r.notes ? `<p><strong>ملاحظات:</strong> ${esc(r.notes)}</p>` : ''}<h2 style="font-size:16px;margin:18px 0 6px">مقدّم الطلب</h2>${rows(who)}${wa ? btn(wa, 'مراسلة على واتساب') : ''}<p style="font-size:13px;color:#3a514b">غيّر حالة الطلب من لوحة الإدارة ← بوابة الكورسات.</p>`);
   return { subject: `طلب تسجيل جديد ${r.ref}: ${pick(r.courseTitle, 'ar')}`, html, text: `${t.reqTitle}\n${r.ref} · ${pick(r.courseTitle, 'ar')}\n${r.who.name} · ${r.who.email}${r.phone ? ` · +${r.phone}` : ''}` };
 }

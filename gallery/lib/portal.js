@@ -73,6 +73,8 @@ const EMAIL = /^[^\s@<>"']{1,64}@[^\s@<>"']{1,180}\.[a-z]{2,24}$/i;
 const USERNAME = /^[a-z0-9](?:[a-z0-9._-]{1,22})[a-z0-9]$/;
 const NAME = /^[\p{L}][\p{L}\p{M}' .-]{1,79}$/u;
 const emailKey = (e) => crypto.createHash('sha256').update(normEmail(e)).digest('base64url');
+/** Country: an ISO code from the sign-up list (stored upper-case, e.g. "JO"); free text is kept for older accounts. */
+const normCountry = (c) => { const t = String(c ?? '').trim(); return /^[A-Za-z]{2}$/.test(t) ? t.toUpperCase() : t.slice(0, 60); };
 const clip = (s, n) => String(s ?? '').trim().replace(/[\u0000-\u001f\u007f]/g, ' ').slice(0, n);
 function normPhone(raw) {
   let d = String(raw || '').replace(/[\s()-]/g, '').replace(/^\+/, '').replace(/^00/, '');
@@ -132,7 +134,7 @@ const saveBucket = (ipHash, b) => writeJson(`data/portal/ip/${ipHash}.json`, b).
 export async function register(body, { ipHash, lang }) {
   const v = {
     name: clip(body.name, 80), username: normUser(body.username), email: normEmail(body.email),
-    password: String(body.password || ''), profession: String(body.profession || ''), country: clip(body.country, 60),
+    password: String(body.password || ''), profession: String(body.profession || ''), country: normCountry(body.country),
   };
   const errors = {};
   if (!NAME.test(v.name)) errors.name = 'name';
@@ -168,7 +170,7 @@ export async function register(body, { ipHash, lang }) {
   // Welcome email (account details, never the password). A mail failure never blocks the sign-up.
   if (mailConfigured()) {
     const msg = PM.welcomeEmail({ lang: u.lang, name: u.name, username: u.username, email: u.email, freeCount: cat?.free?.length || 14 });
-    await sendMail({ to: u.email, ...msg }).catch((e) => console.error('portal welcome mail', e));
+    await sendMail({ to: u.email, replyTo: cat?.platform?.support, ...msg }).catch((e) => console.error('portal welcome mail', e));
   }
   return { user: u };
 }
@@ -218,7 +220,8 @@ export async function forgot(body, { lang }) {
     const token = await newReset(u);
     const l = lang === 'en' ? 'en' : 'ar';
     const msg = PM.resetEmail({ lang: l, name: u.name, link: resetLink(u, token, l), minutes: RESET_MIN });
-    await sendMail({ to: u.email, ...msg }).catch((e) => console.error('portal reset mail', e));
+    const cat = await catalogue().catch(() => null);
+    await sendMail({ to: u.email, replyTo: cat?.platform?.support, ...msg }).catch((e) => console.error('portal reset mail', e));
   }
   return { ok: true, mail: true };
 }
@@ -293,7 +296,7 @@ export async function enrol(u, body, { lang }) {
     const team = process.env.PORTAL_NOTIFY_EMAIL || process.env.CONSULT_NOTIFY_EMAIL || cat.platform?.email;
     const msgUser = PM.requestEmail({ lang: r.lang, r, cat });
     const msgTeam = PM.teamEmail({ r, cat });
-    emails.push({ type: 'client', ok: await sendMail({ to: u.email, ...msgUser }).catch(() => false) });
+    emails.push({ type: 'client', ok: await sendMail({ to: u.email, replyTo: cat.platform?.support, ...msgUser }).catch(() => false) });
     if (team) emails.push({ type: 'team', ok: await sendMail({ to: team, replyTo: u.email, ...msgTeam }).catch(() => false) });
   }
   if (emails.length) { r.emails = emails; await writeJson(`data/portal/requests/${r.id}.json`, r); }
@@ -313,7 +316,7 @@ export async function setStatus(reqId, status) {
     if (s) { s.status = status; await saveUser(u); }
     if ((status === 'confirmed' || status === 'cancelled') && mailConfigured()) {
       const cat = await catalogue().catch(() => null);
-      await sendMail({ to: u.email, ...PM.statusEmail({ lang: r.lang, r, cat }) }).catch(() => false);
+      await sendMail({ to: u.email, replyTo: cat?.platform?.support, ...PM.statusEmail({ lang: r.lang, r, cat }) }).catch(() => false);
     }
   }
   return r;
