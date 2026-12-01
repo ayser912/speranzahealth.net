@@ -4,6 +4,9 @@
  * src/lib/portal-client.ts and the portal server (gallery app → /portal/api, see src/content/portal.ts):
  *   signed out: sign in (email OR username + password) · create account · forgot / reset password
  *   signed in:  free courses (viewer + progress) · advanced paid courses (enrolment request) · my requests · account
+ * Language rule (Aissar, 1 Dec 2026): the courses are ENGLISH ONLY; Arabic is an addition on the sign-in /
+ * sign-up screens. So on /ar/ the sign-in, sign-up and password screens are Arabic, while the signed-in area
+ * (dashboard, course pages, enrolment form, requests, account) is an English, left-to-right block (.en-zone).
  * URL parameters: ?view=register · ?course=<free id> · ?enrol=<advanced id> · ?tab=free|advanced|requests|account
  *                 ?u=<id>&reset=<token> (password reset link from the email).
  * Not indexed (pages.portal.noindex), not in the sitemap or the site search.
@@ -14,7 +17,6 @@ import AdvancedCourseCard from '../../components/AdvancedCourseCard.astro';
 import VideoEmbed from '../../components/VideoEmbed.astro';
 import TopicIcon from '../../components/TopicIcon.astro';
 import type { Lang } from '../../config/site';
-
 import { path, langs, pages } from '../../lib/routes';
 import { pageGraph } from '../../lib/schema';
 import { whatsappUrl, track } from '../../lib/links';
@@ -28,81 +30,76 @@ const here = path(lang, 'portal');
 const legal = path(lang, 'legal');
 const n2 = (i: number) => String(i + 1).padStart(2, '0');
 
+/* ---------- page header + sign-in / sign-up / password screens: page language ---------- */
 const L = ar
   ? {
       title: 'بوابة الكورسات: تسجيل الدخول | سبيرانزا هيلث',
       description: 'بوابة كورسات سبيرانزا هيلث لمقدمي الرعاية الصحية: تسجيل الدخول، والكورسات المجانية، وطلب الكورسات المتقدمة.',
       h1: 'بوابة الكورسات',
       lead: 'لمقدمي الرعاية الصحية: كورسات مجانية تبدأ بها الآن، وكورسات متقدمة مدفوعة تطلبها من هنا.',
+      langNote: 'جميع الكورسات باللغة الإنجليزية.',
       loading: 'جارٍ التحميل…',
       noscript: 'تحتاج البوابة إلى تفعيل JavaScript في المتصفح.',
       tabLogin: 'تسجيل الدخول', tabRegister: 'حساب جديد',
-      loginH: 'تسجيل الدخول', id: 'البريد الإلكتروني أو اسم المستخدم', password: 'كلمة السر', show: 'إظهار', hide: 'إخفاء',
+      id: 'البريد الإلكتروني أو اسم المستخدم', password: 'كلمة السر', show: 'إظهار', hide: 'إخفاء',
       forgotLink: 'نسيت كلمة السر؟', loginBtn: 'دخول', noAccount: 'ليس لديك حساب؟', makeOne: 'أنشئ حسابًا مجانيًا',
-      registerH: 'إنشاء حساب مجاني', name: 'الاسم الكامل', username: 'اسم المستخدم', usernameHint: 'بالأحرف الإنجليزية الصغيرة والأرقام، 3 إلى 24 حرفًا، مثل sara.nurse. تستطيع الدخول به أو بالبريد.',
+      name: 'الاسم الكامل', username: 'اسم المستخدم', usernameHint: 'بالأحرف الإنجليزية الصغيرة والأرقام، 3 إلى 24 حرفًا، مثل sara.nurse. تستطيع الدخول به أو بالبريد.',
       email: 'البريد الإلكتروني', newPassword: 'كلمة السر', passwordHint: '8 أحرف على الأقل.', profession: 'المهنة', choose: 'اختر…', country: 'البلد',
       accept: 'أوافق على', acceptLink: 'سياسة الخصوصية وشروط الاستخدام', acceptTail: '، وأفهم أن الكورسات تثقيفية للكوادر الصحية ولا تغني عن الأنظمة المحلية لممارسة المهنة.',
       registerBtn: 'إنشاء الحساب', haveAccount: 'لديك حساب؟',
       forgotH: 'استعادة كلمة السر', forgotP: 'اكتب بريدك الإلكتروني المسجّل، وسنرسل إليك رابطًا لاختيار كلمة سر جديدة.', forgotBtn: 'أرسل الرابط', back: 'رجوع لتسجيل الدخول',
       resetH: 'اختيار كلمة سر جديدة', confirm: 'تأكيد كلمة السر', resetBtn: 'حفظ كلمة السر',
       whyH: 'لماذا تنشئ حسابًا؟',
-      why: [`${freeCourses.length} كورسًا مجانيًا في العناية بالجروح، تفتحها في أي وقت.`, 'تتابع ما بدأته وما أكملته من الكورسات.', 'تطلب الكورسات المتقدمة المدفوعة وتتابع حالة طلبك.', 'حساب واحد بالبريد الإلكتروني أو اسم المستخدم وكلمة السر.'],
+      why: [`${freeCourses.length} كورسًا مجانيًا في العناية بالجروح، تفتحها في أي وقت.`, 'تتابع ما بدأته وما أكملته من الكورسات.', 'تطلب الكورسات المتقدمة المدفوعة وتتابع حالة طلبك.', 'حساب واحد بالبريد الإلكتروني أو اسم المستخدم وكلمة السر.', 'جميع الكورسات باللغة الإنجليزية.'],
       whyNote: 'البوابة للأطباء والممرضين والصيادلة وأخصائيي العلاج الطبيعي وطلبة المهن الصحية. نطلب الاسم والبريد والمهنة والبلد فقط.',
-      hello: 'مرحبًا', logout: 'تسجيل الخروج',
-      tFree: 'الكورسات المجانية', tAdv: 'الكورسات المتقدمة', tReq: 'طلباتي', tAcc: 'حسابي',
-      freeH: 'الكورسات المجانية', freeBadge: 'مجاني', freeP: 'افتح أي كورس، وعلّمه كمكتمل عند انتهائك منه.',
-      open: 'افتح', advH: 'الكورسات المتقدمة المدفوعة', advBadge: 'مدفوع',
-      advP: 'اختر الكورس وطريقة الحضور ولمن هو التدريب، ثم أرسل الطلب. يتواصل معك الفريق لتأكيد السعر والموعد. لا يتم أي دفع على الموقع.',
-      reqH: 'طلباتي', accH: 'حسابي',
-      enrolH: 'طلب التسجيل في كورس متقدم', course: 'الكورس', format: 'طريقة الحضور', audience: 'لمن التدريب؟',
-      org: 'اسم الجهة أو المجموعة', participants: 'عدد المشاركين', location: 'مكان التدريب (البلد والمدينة)',
-      phone: 'رقم واتساب للتنسيق', optional: '(اختياري)', timing: 'الموعد المفضل', timingHint: 'مثال: مساءً، أو في شهر فبراير.', notes: 'ملاحظات', enrolBtn: 'أرسل طلب التسجيل', cancel: 'إلغاء',
-      groupNote: 'هذا الطلب يحتاج تنسيقًا مسبقًا مع فريق سبيرانزا قبل تأكيد الموعد والسعر.',
-      priceNote: 'السعر يُحدَّد حسب الكورس وطريقة الحضور وعدد المشاركين، ويرسله لك الفريق بعد الطلب.',
-      backToList: 'كل الكورسات المجانية', free: 'كورس مجاني', of: 'من', learnH: 'ما ستتعلمه', readH: 'اقرأ على سبيرانزا',
-      videoSoon: 'المحاضرة المرئية لهذا الكورس قيد الإعداد، وستظهر هنا فور نشرها. ابدأ الآن بالقراءة أدناه.',
-      markDone: 'تحديد الكورس كمكتمل', markUndo: 'إلغاء تحديده كمكتمل', next: 'الكورس التالي',
-      deleteH: 'حذف الحساب', deleteP: 'يحذف حسابك وتقدّمك وطلباتك نهائيًا. اكتب كلمة السر للتأكيد.', deleteBtn: 'احذف حسابي نهائيًا',
       helpP: 'تحتاج مساعدة في حسابك؟', helpLink: 'راسلنا على واتساب',
+      helpText: 'مرحبًا، أحتاج مساعدة في حسابي على بوابة كورسات سبيرانزا.',
     }
   : {
       title: 'Course Portal: Sign In | Speranza Health',
       description: 'The Speranza Health course portal for healthcare professionals: sign in, free courses and advanced course requests.',
       h1: 'Course portal',
       lead: 'For healthcare professionals: free courses to start right now, and advanced paid courses you can request here.',
+      langNote: 'All courses are taught in English.',
       loading: 'Loading…',
       noscript: 'The portal needs JavaScript to be enabled in your browser.',
       tabLogin: 'Sign in', tabRegister: 'New account',
-      loginH: 'Sign in', id: 'Email or username', password: 'Password', show: 'Show', hide: 'Hide',
+      id: 'Email or username', password: 'Password', show: 'Show', hide: 'Hide',
       forgotLink: 'Forgot your password?', loginBtn: 'Sign in', noAccount: 'No account yet?', makeOne: 'Create a free account',
-      registerH: 'Create a free account', name: 'Full name', username: 'Username', usernameHint: 'Lower-case English letters and numbers, 3 to 24 characters, e.g. sara.nurse. You can sign in with it or with your email.',
+      name: 'Full name', username: 'Username', usernameHint: 'Lower-case English letters and numbers, 3 to 24 characters, e.g. sara.nurse. You can sign in with it or with your email.',
       email: 'Email', newPassword: 'Password', passwordHint: 'At least 8 characters.', profession: 'Profession', choose: 'Choose…', country: 'Country',
       accept: 'I agree to the', acceptLink: 'privacy policy and terms of use', acceptTail: ', and understand that the courses are education for healthcare professionals and do not replace local rules of practice.',
       registerBtn: 'Create account', haveAccount: 'Already registered?',
       forgotH: 'Reset your password', forgotP: 'Enter the email you registered with and we will send you a link to choose a new password.', forgotBtn: 'Send the link', back: 'Back to sign in',
       resetH: 'Choose a new password', confirm: 'Confirm password', resetBtn: 'Save password',
       whyH: 'Why create an account?',
-      why: [`${freeCourses.length} free wound-care courses you can open at any time.`, 'Keep track of what you started and finished.', 'Request the advanced paid courses and follow your request.', 'One account: email or username and a password.'],
+      why: [`${freeCourses.length} free wound-care courses you can open at any time.`, 'Keep track of what you started and finished.', 'Request the advanced paid courses and follow your request.', 'One account: email or username and a password.', 'All courses are taught in English.'],
       whyNote: 'The portal is for physicians, nurses, pharmacists, physiotherapists and health-professions students. We only ask for your name, email, profession and country.',
-      hello: 'Hello', logout: 'Sign out',
-      tFree: 'Free courses', tAdv: 'Advanced courses', tReq: 'My requests', tAcc: 'My account',
-      freeH: 'Free courses', freeBadge: 'Free', freeP: 'Open any course, and mark it as finished when you are done.',
-      open: 'Open', advH: 'Advanced paid courses', advBadge: 'Paid',
-      advP: 'Choose the course, the format and who the training is for, then send the request. The team contacts you to confirm the price and dates. Nothing is paid on the website.',
-      reqH: 'My requests', accH: 'My account',
-      enrolH: 'Request enrolment in an advanced course', course: 'Course', format: 'Format', audience: 'Who is the training for?',
-      org: 'Organisation or group name', participants: 'Number of participants', location: 'Training location (country and city)',
-      phone: 'WhatsApp number for coordination', optional: '(optional)', timing: 'Preferred timing', timingHint: 'For example: evenings, or in February.', notes: 'Notes', enrolBtn: 'Send enrolment request', cancel: 'Cancel',
-      groupNote: 'This request is arranged in advance with the Speranza team before the dates and price are confirmed.',
-      priceNote: 'The price depends on the course, the format and the number of participants; the team sends it to you after your request.',
-      backToList: 'All free courses', free: 'Free course', of: 'of', learnH: 'What you will learn', readH: 'Read on Speranza',
-      videoSoon: 'The video lecture for this course is being prepared and will appear here once published. Start now with the reading below.',
-      markDone: 'Mark as finished', markUndo: 'Undo “finished”', next: 'Next course',
-      deleteH: 'Delete account', deleteP: 'Permanently deletes your account, progress and requests. Type your password to confirm.', deleteBtn: 'Delete my account permanently',
       helpP: 'Need help with your account?', helpLink: 'Message us on WhatsApp',
+      helpText: 'Hello, I need help with my Speranza course portal account.',
     };
 
-/** Messages used by the browser code (errors keyed by field and server code). */
+/* ---------- signed-in area and course pages: English on every page ---------- */
+const E = {
+  hello: 'Hello', logout: 'Sign out',
+  tFree: 'Free courses', tAdv: 'Advanced courses', tReq: 'My requests', tAcc: 'My account', freeBadge: 'Free', advBadge: 'Paid',
+  freeH: 'Free courses', freeP: 'Open any course, and mark it as finished when you are done.', open: 'Open',
+  advH: 'Advanced paid courses', advP: 'Choose the course, the format and who the training is for, then send the request. The team contacts you to confirm the price and dates. Nothing is paid on the website.',
+  reqH: 'My requests', accH: 'My account',
+  enrolH: 'Request enrolment in an advanced course', course: 'Course', choose: 'Choose…', format: 'Format', audience: 'Who is the training for?',
+  org: 'Organisation or group name', participants: 'Number of participants', location: 'Training location (country and city)',
+  phone: 'WhatsApp number for coordination', optional: '(optional)', timing: 'Preferred timing', timingHint: 'For example: evenings, or in February.', notes: 'Notes',
+  enrolBtn: 'Send enrolment request', cancel: 'Cancel',
+  groupNote: 'This request is arranged in advance with the Speranza team before the dates and price are confirmed.',
+  priceNote: 'The price depends on the course, the format and the number of participants; the team sends it to you after your request.',
+  backToList: 'All free courses', free: 'Free course', of: 'of', learnH: 'What you will learn', readH: 'Read on Speranza',
+  videoSoon: 'The video lecture for this course is being prepared and will appear here once published. Start now with the reading below.',
+  markDone: 'Mark as finished', markUndo: 'Undo “finished”', next: 'Next course',
+  password: 'Password', deleteH: 'Delete account', deleteP: 'Permanently deletes your account, progress and requests. Type your password to confirm.', deleteBtn: 'Delete my account permanently',
+  helpP: 'Need help with your account?', helpLink: 'Message us on WhatsApp',
+};
+
+/** Messages for the sign-in screens (page language). */
 const ui = ar
   ? {
       loading: L.loading, offline: 'تعذّر الاتصال بالبوابة. تحقق من الإنترنت وحاول مرة أخرى.', retry: 'إعادة المحاولة', server: 'حدث خطأ. حاول مرة أخرى بعد قليل.',
@@ -111,23 +108,15 @@ const ui = ar
       signedOutCourse: 'سجّل الدخول أو أنشئ حسابًا مجانيًا لتبدأ كورس «{c}».', signedOutEnrol: 'سجّل الدخول أو أنشئ حسابًا لتطلب التسجيل في «{c}».',
       forgotSent: 'إذا كان البريد مسجّلًا لدينا، فستصلك رسالة خلال دقائق فيها رابط لاختيار كلمة سر جديدة. تحقق أيضًا من مجلد الرسائل غير المرغوب فيها.',
       forgotNoMail: 'استعادة كلمة السر بالبريد غير متاحة حاليًا. راسلنا على واتساب وسنرسل لك رابطًا لاختيار كلمة سر جديدة.',
-      resetBad: 'رابط إعادة التعيين غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.', resetDone: 'تم حفظ كلمة السر الجديدة، وأنت الآن داخل حسابك.',
-      welcome: 'أهلًا بك! تم إنشاء حسابك.', loggedOut: 'تم تسجيل الخروج.', deleted: 'تم حذف حسابك وبياناته نهائيًا.',
-      progress: 'أكملت {d} من {t} كورسًا', notStarted: 'لم تبدأ', started: 'بدأته', done: 'مكتمل',
-      enrolDoneH: 'وصل طلبك', enrolDone: 'رقم طلبك {ref}. سيتواصل معك فريق سبيرانزا لتأكيد السعر والموعد وطريقة الدفع.', enrolMail: 'أرسلنا لك نسخة من الطلب على بريدك.',
-      noRequests: 'لم ترسل أي طلب بعد. اختر كورسًا من «الكورسات المتقدمة».', status: { new: 'جديد', coordinating: 'قيد التنسيق', confirmed: 'مؤكد', cancelled: 'ملغى' },
-      reqRef: 'رقم الطلب', reqDate: 'تاريخ الطلب', participants: 'عدد المشاركين', confirmDelete: 'هل تريد حذف حسابك نهائيًا؟ لا يمكن التراجع.',
-      accName: 'الاسم', accUser: 'اسم المستخدم', accEmail: 'البريد الإلكتروني', accProf: 'المهنة', accCountry: 'البلد', accSince: 'عضو منذ',
+      resetBad: 'رابط إعادة التعيين غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.',
+      loggedOut: 'تم تسجيل الخروج.', deleted: 'تم حذف حسابك وبياناته نهائيًا.',
       err: {
         id: { required: 'اكتب بريدك الإلكتروني أو اسم المستخدم.' },
-        password: { required: 'اكتب كلمة السر.', password: 'كلمة السر 8 أحرف على الأقل.', match: 'كلمتا السر غير متطابقتين.', wrong: 'كلمة السر غير صحيحة.' },
+        password: { required: 'اكتب كلمة السر.', password: 'كلمة السر 8 أحرف على الأقل.', match: 'كلمتا السر غير متطابقتين.' },
         name: { name: 'اكتب اسمك الكامل بالأحرف (حرفان على الأقل).' },
         username: { username: 'اسم المستخدم من 3 إلى 24 حرفًا: أحرف إنجليزية صغيرة وأرقام و . _ - ويبدأ وينتهي بحرف أو رقم.', 'username-taken': 'اسم المستخدم مستخدم من قبل. اختر اسمًا آخر.' },
         email: { email: 'اكتب بريدًا إلكترونيًا صحيحًا.', 'email-taken': 'هذا البريد مسجّل من قبل. سجّل الدخول، أو استعد كلمة السر.' },
         profession: { profession: 'اختر مهنتك.' }, country: { country: 'اكتب البلد.' }, accept: { accept: 'الموافقة مطلوبة لإنشاء الحساب.' },
-        course: { course: 'اختر الكورس.' }, format: { format: 'اختر طريقة الحضور.' }, audience: { audience: 'اختر لمن التدريب.' },
-        org: { org: 'اكتب اسم الجهة.' }, participants: { participants: 'اكتب عدد المشاركين (2 أو أكثر).' }, location: { location: 'اكتب البلد والمدينة للتدريب الوجاهي.' },
-        phone: { phone: 'اكتب رقم واتساب صحيحًا مع رمز الدولة، أو اتركه فارغًا.' },
       },
     }
   : {
@@ -137,37 +126,54 @@ const ui = ar
       signedOutCourse: 'Sign in or create a free account to start “{c}”.', signedOutEnrol: 'Sign in or create an account to request enrolment in “{c}”.',
       forgotSent: 'If that email is registered, you will receive a message with a link to choose a new password within a few minutes. Please also check your spam folder.',
       forgotNoMail: 'Password reset by email is not available right now. Message us on WhatsApp and we will send you a link to choose a new password.',
-      resetBad: 'This reset link is not valid or has expired. Please ask for a new one.', resetDone: 'Your new password is saved and you are now signed in.',
-      welcome: 'Welcome! Your account is ready.', loggedOut: 'You are signed out.', deleted: 'Your account and its data have been deleted permanently.',
-      progress: 'You finished {d} of {t} courses', notStarted: 'Not started', started: 'Started', done: 'Finished',
-      enrolDoneH: 'Your request has arrived', enrolDone: 'Your request reference is {ref}. The Speranza team will contact you to confirm the price, dates and payment.', enrolMail: 'A copy of the request has been sent to your email.',
-      noRequests: 'You have not sent a request yet. Choose a course under “Advanced courses”.', status: { new: 'New', coordinating: 'Being arranged', confirmed: 'Confirmed', cancelled: 'Cancelled' },
-      reqRef: 'Reference', reqDate: 'Requested', participants: 'Participants', confirmDelete: 'Delete your account permanently? This cannot be undone.',
-      accName: 'Name', accUser: 'Username', accEmail: 'Email', accProf: 'Profession', accCountry: 'Country', accSince: 'Member since',
+      resetBad: 'This reset link is not valid or has expired. Please ask for a new one.',
+      loggedOut: 'You are signed out.', deleted: 'Your account and its data have been deleted permanently.',
       err: {
         id: { required: 'Enter your email or username.' },
-        password: { required: 'Enter your password.', password: 'The password needs at least 8 characters.', match: 'The passwords do not match.', wrong: 'The password is not correct.' },
+        password: { required: 'Enter your password.', password: 'The password needs at least 8 characters.', match: 'The passwords do not match.' },
         name: { name: 'Enter your full name in letters (at least 2).' },
         username: { username: 'Use 3 to 24 lower-case English letters, numbers or . _ - , starting and ending with a letter or number.', 'username-taken': 'This username is taken. Please choose another.' },
         email: { email: 'Enter a valid email address.', 'email-taken': 'This email is already registered. Sign in, or reset your password.' },
         profession: { profession: 'Choose your profession.' }, country: { country: 'Enter your country.' }, accept: { accept: 'Your agreement is needed to create the account.' },
-        course: { course: 'Choose the course.' }, format: { format: 'Choose a format.' }, audience: { audience: 'Choose who the training is for.' },
-        org: { org: 'Enter the organisation name.' }, participants: { participants: 'Enter the number of participants (2 or more).' }, location: { location: 'Enter the country and city for in-person training.' },
-        phone: { phone: 'Enter a valid WhatsApp number with the country code, or leave it empty.' },
       },
     };
+/** Messages for the signed-in area (always English). */
+const ue = {
+  offline: 'Could not reach the portal. Check your connection and try again.', server: 'Something went wrong. Please try again shortly.', busy: 'Too many requests. Please wait a little and try again.',
+  welcome: 'Welcome! Your account is ready.', resetDone: 'Your new password is saved and you are now signed in.',
+  progress: 'You finished {d} of {t} courses', notStarted: 'Not started', started: 'Started', done: 'Finished',
+  enrolDoneH: 'Your request has arrived', enrolDone: 'Your request reference is {ref}. The Speranza team will contact you to confirm the price, dates and payment.', enrolMail: 'A copy of the request has been sent to your email.',
+  noRequests: 'You have not sent a request yet. Choose a course under “Advanced courses”.', status: { new: 'New', coordinating: 'Being arranged', confirmed: 'Confirmed', cancelled: 'Cancelled' },
+  reqRef: 'Reference', reqDate: 'Requested', participants: 'Participants', confirmDelete: 'Delete your account permanently? This cannot be undone.',
+  accName: 'Name', accUser: 'Username', accEmail: 'Email', accProf: 'Profession', accCountry: 'Country', accSince: 'Member since',
+  markDone: E.markDone, markUndo: E.markUndo,
+  err: {
+    password: { required: 'Enter your password.', wrong: 'The password is not correct.' },
+    course: { course: 'Choose the course.' }, format: { format: 'Choose a format.' }, audience: { audience: 'Choose who the training is for.' },
+    org: { org: 'Enter the organisation name.' }, participants: { participants: 'Enter the number of participants (2 or more).' }, location: { location: 'Enter the country and city for in-person training.' },
+    phone: { phone: 'Enter a valid WhatsApp number with the country code, or leave it empty.' },
+  },
+};
 
+/** Course reading always points to the English version of the page or article. */
 function reading(r: Reading) {
-  if ('page' in r) return { href: path(lang, r.page), label: pages[r.page].nav[lang] };
+  if ('page' in r) return { href: path('en', r.page), label: pages[r.page].nav.en };
   const a = articleBySlug(r.article);
-  return a ? { href: articlePath(lang, a.slug), label: a[lang].card ?? a[lang].h1 } : null;
+  return a ? { href: articlePath('en', a.slug), label: a.en.card ?? a.en.h1 } : null;
 }
-const freeData = freeCourses.map((c) => ({ id: c.id, title: c.title[lang] }));
-const advData = advancedCourses.map((c) => ({ id: c.id, title: c.title[lang] }));
-const names = { formats: Object.fromEntries(Object.entries(formats).map(([k, v]) => [k, v.title[lang]])), audiences: Object.fromEntries(Object.entries(audiences).map(([k, v]) => [k, v[lang]])), professions: Object.fromEntries(Object.entries(professions).map(([k, v]) => [k, v[lang]])) };
-const data = { api: portalApi, lang, here, ui, free: freeData, advanced: advData, names };
+const names = {
+  formats: Object.fromEntries(Object.entries(formats).map(([k, v]) => [k, v.title.en])),
+  audiences: Object.fromEntries(Object.entries(audiences).map(([k, v]) => [k, v.en])),
+  professions: Object.fromEntries(Object.entries(professions).map(([k, v]) => [k, v.en])),
+};
+const data = {
+  api: portalApi, lang, here, ui, ue, names,
+  free: freeCourses.map((c) => ({ id: c.id, title: c.title })),
+  advanced: advancedCourses.map((c) => ({ id: c.id, title: c.title })),
+  labels: { show: L.show, hide: L.hide },
+};
 const helpRef = { lang, page: 'portal', placement: 'help' } as const;
-const help = { href: whatsappUrl(helpRef, ar ? 'مرحبًا، أحتاج مساعدة في حسابي على بوابة كورسات سبيرانزا.' : 'Hello, I need help with my Speranza course portal account.'), attrs: { rel: 'noopener', ...track('whatsapp_click', helpRef) } };
+const help = { href: whatsappUrl(helpRef, L.helpText), attrs: { rel: 'noopener', ...track('whatsapp_click', helpRef) } };
 const schema = pageGraph({ lang, key: 'portal', type: 'WebPage', title: L.title, description: L.description, dateModified: '2026-12-01' });
 ---
 <BaseLayout lang={lang} pageKey="portal" title={L.title} description={L.description} schema={schema}>
@@ -176,14 +182,15 @@ const schema = pageGraph({ lang, key: 'portal', type: 'WebPage', title: L.title,
     <header class="page-head prose">
       <h1>{L.h1}</h1>
       <p class="lead">{L.lead}</p>
+      <p class="pt-langnote">{L.langNote}</p>
       <p class="pt-status" data-pt-status role="status" aria-live="polite">{L.loading}</p>
       <noscript><p class="soon-note">{L.noscript}</p></noscript>
     </header>
 
-    <!-- ===================== signed out ===================== -->
+    <!-- ===================== signed out (page language) ===================== -->
     <section class="pt-auth" data-pt-auth hidden aria-labelledby="pt-auth-h">
       <div class="pt-card">
-        <h2 id="pt-auth-h" class="visually-hidden">{L.loginH}</h2>
+        <h2 id="pt-auth-h" class="visually-hidden">{L.tabLogin}</h2>
         <div class="pt-tabs" role="tablist" data-pt-authtabs>
           <button type="button" role="tab" id="pt-t-login" aria-controls="pt-login" aria-selected="true" data-pt-authtab="login">{L.tabLogin}</button>
           <button type="button" role="tab" id="pt-t-register" aria-controls="pt-register" aria-selected="false" data-pt-authtab="register" tabindex="-1">{L.tabRegister}</button>
@@ -251,31 +258,31 @@ const schema = pageGraph({ lang, key: 'portal', type: 'WebPage', title: L.title,
       </aside>
     </section>
 
-    <!-- ===================== signed in ===================== -->
-    <section class="pt-dash" data-pt-dash hidden aria-labelledby="pt-dash-h">
+    <!-- ===================== signed in (English) ===================== -->
+    <section class="pt-dash en-zone" lang="en" dir="ltr" data-pt-dash hidden aria-labelledby="pt-dash-h">
       <div class="pt-hello">
-        <h2 id="pt-dash-h" class="pt-hello-h">{L.hello} <span data-pt-name></span></h2>
-        <button type="button" class="btn btn-secondary" data-pt-logout>{L.logout}</button>
+        <h2 id="pt-dash-h" class="pt-hello-h">{E.hello} <span data-pt-name></span></h2>
+        <button type="button" class="btn btn-secondary" data-pt-logout>{E.logout}</button>
       </div>
       <div class="pt-tabs pt-tabs-main" role="tablist" data-pt-maintabs>
-        <button type="button" role="tab" id="pt-tab-free" aria-controls="pt-p-free" aria-selected="true" data-pt-tab="free"><span class="ed-tag ed-tag-free">{L.freeBadge}</span>{L.tFree}</button>
-        <button type="button" role="tab" id="pt-tab-advanced" aria-controls="pt-p-advanced" aria-selected="false" tabindex="-1" data-pt-tab="advanced"><span class="ed-tag ed-tag-paid">{L.advBadge}</span>{L.tAdv}</button>
-        <button type="button" role="tab" id="pt-tab-requests" aria-controls="pt-p-requests" aria-selected="false" tabindex="-1" data-pt-tab="requests">{L.tReq} <span class="pt-count" data-pt-reqcount hidden></span></button>
-        <button type="button" role="tab" id="pt-tab-account" aria-controls="pt-p-account" aria-selected="false" tabindex="-1" data-pt-tab="account">{L.tAcc}</button>
+        <button type="button" role="tab" id="pt-tab-free" aria-controls="pt-p-free" aria-selected="true" data-pt-tab="free"><span class="ed-tag ed-tag-free">{E.freeBadge}</span>{E.tFree}</button>
+        <button type="button" role="tab" id="pt-tab-advanced" aria-controls="pt-p-advanced" aria-selected="false" tabindex="-1" data-pt-tab="advanced"><span class="ed-tag ed-tag-paid">{E.advBadge}</span>{E.tAdv}</button>
+        <button type="button" role="tab" id="pt-tab-requests" aria-controls="pt-p-requests" aria-selected="false" tabindex="-1" data-pt-tab="requests">{E.tReq} <span class="pt-count" data-pt-reqcount hidden></span></button>
+        <button type="button" role="tab" id="pt-tab-account" aria-controls="pt-p-account" aria-selected="false" tabindex="-1" data-pt-tab="account">{E.tAcc}</button>
       </div>
 
       <div id="pt-p-free" role="tabpanel" aria-labelledby="pt-tab-free" class="pt-panel" data-pt-panel="free">
         <div class="pt-panel-head">
-          <h3>{L.freeH}</h3>
-          <p>{L.freeP}</p>
+          <h3>{E.freeH}</h3>
+          <p>{E.freeP}</p>
           <div class="pt-progress"><span class="pt-bar"><span data-pt-bar style="width:0%"></span></span><span data-pt-progress></span></div>
         </div>
         <ol class="pt-free-list" role="list">
           {freeCourses.map((c, i) => (
             <li data-pt-free={c.id}>
               <span class="free-num" aria-hidden="true">{n2(i)}</span>
-              <span class="pt-free-title"><a href={`${here}?course=${c.id}`} data-pt-open={c.id}>{c.title[lang]}</a><span class="pt-state" data-pt-state></span></span>
-              <a class="btn btn-secondary pt-open" href={`${here}?course=${c.id}`} data-pt-open={c.id} tabindex="-1" aria-hidden="true">{L.open}</a>
+              <span class="pt-free-title"><a href={`${here}?course=${c.id}`} data-pt-open={c.id}>{c.title}</a><span class="pt-state" data-pt-state></span></span>
+              <a class="btn btn-secondary pt-open" href={`${here}?course=${c.id}`} data-pt-open={c.id} tabindex="-1" aria-hidden="true">{E.open}</a>
             </li>
           ))}
         </ol>
@@ -283,96 +290,96 @@ const schema = pageGraph({ lang, key: 'portal', type: 'WebPage', title: L.title,
 
       <div id="pt-p-advanced" role="tabpanel" aria-labelledby="pt-tab-advanced" class="pt-panel" data-pt-panel="advanced" hidden>
         <div class="pt-panel-head">
-          <h3>{L.advH}</h3>
-          <p>{L.advP}</p>
+          <h3>{E.advH}</h3>
+          <p>{E.advP}</p>
         </div>
 
         <form class="pt-form pt-enrol" data-pt-form="enrol" novalidate hidden aria-labelledby="pt-enrol-h">
-          <h4 id="pt-enrol-h">{L.enrolH}</h4>
-          <div class="field"><label for="pe-course">{L.course}</label><select id="pe-course" name="course" required><option value="">{L.choose}</option>{advancedCourses.map((c) => <option value={c.id}>{c.title[lang]}</option>)}</select><p class="error" data-err="course"></p></div>
-          <fieldset class="field"><legend>{L.format}</legend>
-            {Object.entries(formats).map(([k, f]) => <div class="choice"><input type="radio" id={`pe-f-${k}`} name="format" value={k} /><label for={`pe-f-${k}`}><strong>{f.title[lang]}</strong> <span class="muted">{f.desc[lang]}</span></label></div>)}
+          <h4 id="pt-enrol-h">{E.enrolH}</h4>
+          <div class="field"><label for="pe-course">{E.course}</label><select id="pe-course" name="course" required><option value="">{E.choose}</option>{advancedCourses.map((c) => <option value={c.id}>{c.title}</option>)}</select><p class="error" data-err="course"></p></div>
+          <fieldset class="field"><legend>{E.format}</legend>
+            {Object.entries(formats).map(([k, f]) => <div class="choice"><input type="radio" id={`pe-f-${k}`} name="format" value={k} /><label for={`pe-f-${k}`}><strong>{f.title.en}</strong> <span class="muted">{f.desc}</span></label></div>)}
             <p class="error" data-err="format"></p>
           </fieldset>
-          <fieldset class="field"><legend>{L.audience}</legend>
-            {Object.entries(audiences).map(([k, a]) => <div class="choice"><input type="radio" id={`pe-a-${k}`} name="audience" value={k} /><label for={`pe-a-${k}`}>{a[lang]}</label></div>)}
+          <fieldset class="field"><legend>{E.audience}</legend>
+            {Object.entries(audiences).map(([k, a]) => <div class="choice"><input type="radio" id={`pe-a-${k}`} name="audience" value={k} /><label for={`pe-a-${k}`}>{a.en}</label></div>)}
             <p class="error" data-err="audience"></p>
           </fieldset>
           <div class="grid-2 pt-pair" data-pt-groupfields hidden>
-            <div class="field"><label for="pe-org">{L.org}</label><input id="pe-org" name="org" type="text" maxlength="100" /><p class="error" data-err="org"></p></div>
-            <div class="field"><label for="pe-n">{L.participants}</label><input id="pe-n" name="participants" type="number" inputmode="numeric" min="2" max="1000" /><p class="error" data-err="participants"></p></div>
+            <div class="field"><label for="pe-org">{E.org}</label><input id="pe-org" name="org" type="text" maxlength="100" /><p class="error" data-err="org"></p></div>
+            <div class="field"><label for="pe-n">{E.participants}</label><input id="pe-n" name="participants" type="number" inputmode="numeric" min="2" max="1000" /><p class="error" data-err="participants"></p></div>
           </div>
-          <div class="field" data-pt-locfield hidden><label for="pe-loc">{L.location}</label><input id="pe-loc" name="location" type="text" maxlength="100" /><p class="error" data-err="location"></p></div>
-          <p class="soon-note" data-pt-groupnote hidden>{L.groupNote}</p>
+          <div class="field" data-pt-locfield hidden><label for="pe-loc">{E.location}</label><input id="pe-loc" name="location" type="text" maxlength="100" /><p class="error" data-err="location"></p></div>
+          <p class="soon-note" data-pt-groupnote hidden>{E.groupNote}</p>
           <div class="grid-2 pt-pair">
-            <div class="field"><label for="pe-phone">{L.phone} <span class="muted">{L.optional}</span></label><input id="pe-phone" name="phone" type="tel" autocomplete="tel" dir="ltr" maxlength="20" /><p class="error" data-err="phone"></p></div>
-            <div class="field"><label for="pe-timing">{L.timing} <span class="muted">{L.optional}</span><span class="hint">{L.timingHint}</span></label><input id="pe-timing" name="timing" type="text" maxlength="160" /></div>
+            <div class="field"><label for="pe-phone">{E.phone} <span class="muted">{E.optional}</span></label><input id="pe-phone" name="phone" type="tel" autocomplete="tel" maxlength="20" /><p class="error" data-err="phone"></p></div>
+            <div class="field"><label for="pe-timing">{E.timing} <span class="muted">{E.optional}</span><span class="hint">{E.timingHint}</span></label><input id="pe-timing" name="timing" type="text" maxlength="160" /></div>
           </div>
-          <div class="field"><label for="pe-notes">{L.notes} <span class="muted">{L.optional}</span></label><textarea id="pe-notes" name="notes" rows="3" maxlength="600"></textarea></div>
-          <p class="muted">{L.priceNote}</p>
+          <div class="field"><label for="pe-notes">{E.notes} <span class="muted">{E.optional}</span></label><textarea id="pe-notes" name="notes" rows="3" maxlength="600"></textarea></div>
+          <p class="muted">{E.priceNote}</p>
           <p class="error" data-err="form" role="alert"></p>
-          <p class="pt-row"><button class="btn btn-primary" type="submit">{L.enrolBtn}</button><button type="button" class="linkbtn" data-pt-enrolcancel>{L.cancel}</button></p>
+          <p class="pt-row"><button class="btn btn-primary" type="submit">{E.enrolBtn}</button><button type="button" class="linkbtn" data-pt-enrolcancel>{E.cancel}</button></p>
         </form>
         <div class="bk-done" data-pt-enroldone tabindex="-1" hidden><h4 data-pt-enroldone-h></h4><p data-pt-enroldone-p></p></div>
 
         <div class="adv-list" data-pt-advlist>
-          {advancedCourses.map((c, i) => <AdvancedCourseCard lang={lang} course={c} num={i + 1} href={`${here}?enrol=${c.id}`} />)}
+          {advancedCourses.map((c, i) => <AdvancedCourseCard course={c} num={i + 1} href={`${here}?enrol=${c.id}`} />)}
         </div>
       </div>
 
       <div id="pt-p-requests" role="tabpanel" aria-labelledby="pt-tab-requests" class="pt-panel" data-pt-panel="requests" hidden>
-        <div class="pt-panel-head"><h3>{L.reqH}</h3></div>
+        <div class="pt-panel-head"><h3>{E.reqH}</h3></div>
         <ul class="pt-req-list" role="list" data-pt-reqlist></ul>
       </div>
 
       <div id="pt-p-account" role="tabpanel" aria-labelledby="pt-tab-account" class="pt-panel" data-pt-panel="account" hidden>
-        <div class="pt-panel-head"><h3>{L.accH}</h3></div>
+        <div class="pt-panel-head"><h3>{E.accH}</h3></div>
         <dl class="room-facts pt-acc" data-pt-acc></dl>
-        <p class="muted">{L.helpP} <a href={help.href} {...help.attrs}>{L.helpLink}</a></p>
+        <p class="muted">{E.helpP} <a href={help.href} {...help.attrs}>{E.helpLink}</a></p>
         <form class="pt-form pt-delete" data-pt-form="delete" novalidate>
-          <h4>{L.deleteH}</h4>
-          <p class="muted">{L.deleteP}</p>
-          <div class="field"><label for="pd-pw">{L.password}</label><input id="pd-pw" name="password" type="password" autocomplete="current-password" dir="ltr" required /><p class="error" data-err="password"></p></div>
+          <h4>{E.deleteH}</h4>
+          <p class="muted">{E.deleteP}</p>
+          <div class="field"><label for="pd-pw">{E.password}</label><input id="pd-pw" name="password" type="password" autocomplete="current-password" required /><p class="error" data-err="password"></p></div>
           <p class="error" data-err="form" role="alert"></p>
-          <button class="btn btn-secondary pt-danger" type="submit">{L.deleteBtn}</button>
+          <button class="btn btn-secondary pt-danger" type="submit">{E.deleteBtn}</button>
         </form>
       </div>
     </section>
 
-    <!-- ===================== free course viewer ===================== -->
+    <!-- ===================== free course viewer (English) ===================== -->
     {freeCourses.map((c, i) => {
       const reads = c.read.map(reading).filter(Boolean) as Array<{ href: string; label: string }>;
       const next = freeCourses[i + 1];
       return (
-        <article class="pt-course" data-pt-course={c.id} hidden aria-labelledby={`pc-${c.id}`}>
-          <p><a href={here} class="pt-back" data-pt-backlist>{L.backToList}</a></p>
-          <p class="pt-eyebrow"><span class="ed-tag ed-tag-free">{L.free}</span> {i + 1} {L.of} {freeCourses.length}</p>
-          <h2 id={`pc-${c.id}`}>{c.title[lang]}</h2>
-          <p class="lead">{c.desc[lang]}</p>
+        <article class="pt-course en-zone" lang="en" dir="ltr" data-pt-course={c.id} hidden aria-labelledby={`pc-${c.id}`}>
+          <p><a href={here} class="pt-back" data-pt-backlist>{E.backToList}</a></p>
+          <p class="pt-eyebrow"><span class="ed-tag ed-tag-free">{E.free}</span> {i + 1} {E.of} {freeCourses.length}</p>
+          <h2 id={`pc-${c.id}`}>{c.title}</h2>
+          <p class="lead">{c.desc}</p>
           {c.video
-            ? <VideoEmbed lang={lang} video={{ youtubeId: c.video.youtubeId, title: c.title, description: c.desc, uploadDate: '', duration: '' }} />
-            : <p class="soon-note pt-video-soon"><TopicIcon name="reel" />{L.videoSoon}</p>}
+            ? <VideoEmbed lang="en" video={{ youtubeId: c.video.youtubeId, title: { ar: c.title, en: c.title }, description: { ar: c.desc, en: c.desc }, uploadDate: '', duration: '' }} />
+            : <p class="soon-note pt-video-soon"><TopicIcon name="reel" />{E.videoSoon}</p>}
           <div class="grid-2">
             <section aria-labelledby={`pcl-${c.id}`}>
-              <h3 id={`pcl-${c.id}`}>{L.learnH}</h3>
-              <ul class="sf-notes" role="list">{c.learn.map((x) => <li><TopicIcon name="award" />{x[lang]}</li>)}</ul>
+              <h3 id={`pcl-${c.id}`}>{E.learnH}</h3>
+              <ul class="sf-notes" role="list">{c.learn.map((x) => <li><TopicIcon name="award" />{x}</li>)}</ul>
             </section>
             {reads.length > 0 && (
               <section aria-labelledby={`pcr-${c.id}`}>
-                <h3 id={`pcr-${c.id}`}>{L.readH}</h3>
+                <h3 id={`pcr-${c.id}`}>{E.readH}</h3>
                 <ul class="pt-reads" role="list">{reads.map((r) => <li><TopicIcon name="doc" /><a href={r.href}>{r.label}</a></li>)}</ul>
               </section>
             )}
           </div>
           <p class="actions">
-            <button type="button" class="btn btn-primary" data-pt-done={c.id}>{L.markDone}</button>
-            {next && <a class="btn btn-secondary" href={`${here}?course=${next.id}`} data-pt-open={next.id}>{L.next}: {next.title[lang]}</a>}
+            <button type="button" class="btn btn-primary" data-pt-done={c.id}>{E.markDone}</button>
+            {next && <a class="btn btn-secondary" href={`${here}?course=${next.id}`} data-pt-open={next.id}>{E.next}: {next.title}</a>}
           </p>
         </article>
       );
     })}
 
-    <script type="application/json" id="portal-data" set:html={JSON.stringify({ ...data, labels: { markDone: L.markDone, markUndo: L.markUndo, show: L.show, hide: L.hide } }).replace(/</g, '\\u003c')}></script>
+    <script type="application/json" id="portal-data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')}></script>
   </div>
 </BaseLayout>
 

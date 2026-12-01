@@ -1,7 +1,8 @@
 /** Email texts for the course portal (Arabic and English). */
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SITE = (process.env.SITE_URL || 'https://speranzahealth.net').replace(/\/$/, '');
-const pick = (o, lang) => (o && (o[lang] || o.ar || o.en)) || '';
+/** Course titles are plain English strings; option names (formats, audiences…) are { ar, en }. */
+const pick = (o, lang) => (typeof o === 'string' ? o : (o && (o[lang] || o.ar || o.en)) || '');
 
 const L = {
   ar: {

@@ -48,7 +48,8 @@ export async function catalogue() {
   }
   return cache.data;
 }
-const titleOf = (list, id) => list.find((c) => c.id === id)?.title || { ar: id, en: id };
+/** Course titles are English only (Aissar, 1 Dec 2026). */
+const titleOf = (list, id) => list.find((c) => c.id === id)?.title || id;
 
 /* ---------------- passwords ---------------- */
 async function hashPassword(pw) {

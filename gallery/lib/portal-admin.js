@@ -3,7 +3,7 @@ import { esc } from './views.js';
 import { adminLayout } from './admin-views.js';
 
 const fmt = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Amman', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
-const pick = (o) => (o && (o.ar || o.en)) || '';
+const pick = (o) => (typeof o === 'string' ? o : (o && (o.ar || o.en)) || '');
 const stAr = { new: 'جديد', coordinating: 'قيد التنسيق', confirmed: 'مؤكد', cancelled: 'ملغى' };
 const stClass = { new: 'locked', coordinating: 'expired', confirmed: 'active', cancelled: 'revoked' };
 

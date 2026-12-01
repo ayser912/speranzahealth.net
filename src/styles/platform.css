@@ -268,7 +268,7 @@ html[dir='rtl'] .vlib-dlg-bar { padding: 0.5rem 1rem 0.5rem 0.5rem; }
 .free-num { font-family: Georgia, serif; font-weight: 700; color: var(--gold-ink); font-size: 1.05rem; }
 .free-go { margin-top: auto; padding-top: 0.4rem; color: var(--teal); font-weight: 700; font-size: 0.93rem; }
 .free-go::after { content: ' \2190'; }
-html[dir='ltr'] .free-go::after { content: ' \2192'; }
+[dir='ltr'] .free-go::after { content: ' \2192'; }
 
 .ways { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 .ways li { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.75rem; align-items: start; padding: 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-l); }
@@ -284,7 +284,6 @@ html[dir='ltr'] .free-go::after { content: ' \2192'; }
 .adv-all { grid-column: 1 / -1; border-top-color: var(--teal); background: linear-gradient(135deg, #ffffff, #eef5f1); }
 .adv-num { margin: 0; font-size: var(--step--1); font-weight: 700; color: var(--gold-ink); letter-spacing: 0.02em; }
 .adv-all .adv-num { color: var(--teal-deep); }
-.en-term { display: block; font-family: 'Inter', sans-serif; font-size: 0.82rem; font-weight: 500; color: var(--ink-soft); }
 .adv-syllabus { border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--surface); }
 .adv-syllabus summary { cursor: pointer; padding: 0.65rem 0.9rem; font-weight: 700; color: var(--teal-deep); min-height: 44px; display: flex; align-items: center; gap: 0.4rem; }
 .adv-syllabus summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -294,7 +293,6 @@ html[dir='ltr'] .free-go::after { content: ' \2192'; }
 .adv-code { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 8px; background: var(--mint); color: var(--teal-deep); font-family: 'Inter', sans-serif; font-weight: 700; font-size: 0.85rem; }
 .adv-items { margin: 0.35rem 0 0; padding-inline-start: 1.25rem; font-size: 0.92rem; color: var(--ink-soft); }
 .adv-items li { margin-bottom: 0.25rem; }
-.adv-items .en-term { display: inline; margin-inline-start: 0.35rem; }
 .adv-includes p { margin: 0 0 0.3rem; font-weight: 600; }
 .adv-includes ol { margin: 0; padding-inline-start: 1.25rem; display: grid; gap: 0.2rem 2rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); }
 .adv-ways { margin-top: 0.25rem; }
@@ -370,7 +368,13 @@ fieldset.field legend { font-weight: 600; margin-bottom: 0.35rem; padding: 0; }
 .pt-course > h2 { margin-top: 0.25rem; }
 .pt-eyebrow { margin: 0; color: var(--ink-soft); font-weight: 600; font-size: var(--step--1); }
 .pt-back::before { content: '\2192  '; }
-html[dir='ltr'] .pt-back::before { content: '\2190  '; }
+[dir='ltr'] .pt-back::before { content: '\2190  '; }
+
+/* Course areas are English only (Aissar, 1 Dec 2026): on Arabic pages they render left-to-right in Inter. */
+.en-zone { direction: ltr; text-align: left; line-height: 1.65; font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+.en-zone h1, .en-zone h2, .en-zone h3, .en-zone h4 { line-height: 1.25; letter-spacing: -0.005em; }
+.en-zone .free-card h3, .en-zone .adv-card h3 { line-height: 1.35; }
+.pt-langnote { font-weight: 600; color: var(--teal-deep); }
 .pt-video-soon { display: flex; gap: 0.6rem; align-items: flex-start; max-width: 46rem; margin-block: 1.25rem; }
 .pt-video-soon svg { flex: none; width: 1.3rem; height: 1.3rem; margin-top: 0.25em; color: var(--gold-ink); }
 .pt-reads { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }

@@ -2,6 +2,7 @@
  * Browser code for the course portal (/…/course-portal/). Talks to the portal server in the gallery app
  * (src/content/portal.ts → portalApi). The session is an HttpOnly cookie on the server host, sent with
  * credentials: 'include'. Requests are text/plain JSON so no CORS preflight is needed.
+ * Two message sets: `U` = sign-in screens (page language), `E` = signed-in area and courses (always English).
  */
 type Progress = Record<string, { s: string; d?: string }>;
 type Req = { id: string; ref: string; course: string; format: string; audience: string; participants: number; status: string; createdAt: string };
@@ -9,9 +10,9 @@ type User = { name: string; username: string; email: string; profession: string;
 type Item = { id: string; title: string };
 type Ui = Record<string, any> & { err: Record<string, Record<string, string>>; status: Record<string, string> };
 type Data = {
-  api: string; lang: 'ar' | 'en'; here: string; ui: Ui; free: Item[]; advanced: Item[];
+  api: string; lang: 'ar' | 'en'; here: string; ui: Ui; ue: Ui; free: Item[]; advanced: Item[];
   names: { formats: Record<string, string>; audiences: Record<string, string>; professions: Record<string, string> };
-  labels: { markDone: string; markUndo: string; show: string; hide: string };
+  labels: { show: string; hide: string };
 };
 type AuthMode = 'login' | 'register' | 'forgot' | 'reset';
 type Tab = 'free' | 'advanced' | 'requests' | 'account';
@@ -26,6 +27,7 @@ export function initPortal() {
   if (!root || !dataEl) return;
   const D = JSON.parse(dataEl.textContent || '{}') as Data;
   const U = D.ui;
+  const E = D.ue;
   const q = <T extends Element = HTMLElement>(sel: string, scope: ParentNode = root) => scope.querySelector(sel) as T;
   const qa = <T extends Element = HTMLElement>(sel: string, scope: ParentNode = root) => [...scope.querySelectorAll(sel)] as T[];
   const statusEl = q('[data-pt-status]');
@@ -37,8 +39,8 @@ export function initPortal() {
   const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
   const titleOf = (list: Item[], id: string | null) => list.find((c) => c.id === id)?.title ?? '';
   const track = (name: string, params: Record<string, string> = {}) => (window as any).siteTrack?.(name, params);
-  const loc = D.lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
-  const date = (iso: string) => new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
+  /** Dates appear only in the signed-in area, which is English. */
+  const date = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso));
 
   let user: User | null = null;
 
@@ -52,11 +54,16 @@ export function initPortal() {
     try { data = await r.json(); } catch { /* empty */ }
     return { status: r.status, data };
   }
-  function say(msg = '', kind: 'info' | 'ok' | 'error' = 'info') {
+  /** Status line under the page title. `en` = the message belongs to the English signed-in area. */
+  function say(msg = '', kind: 'info' | 'ok' | 'error' = 'info', en = false) {
     statusEl.textContent = msg;
     statusEl.dataset.kind = kind;
     statusEl.hidden = !msg;
+    statusEl.lang = en ? 'en' : D.lang;
+    if (en) statusEl.dir = 'ltr'; else statusEl.removeAttribute('dir');
   }
+  /** Messages for a form: English inside the signed-in area, page language on the sign-in screens. */
+  const dictFor = (f: Element) => (dash.contains(f) ? E : U);
   function note(msg = '', kind: 'info' | 'ok' | 'error' = 'info') {
     authMsg.textContent = msg;
     authMsg.dataset.kind = kind;
@@ -82,10 +89,11 @@ export function initPortal() {
   /** Shows field errors ({ field: code }) and a general one; focuses the first invalid field. */
   function showErrors(f: HTMLFormElement, fields: Record<string, string> = {}, general = '') {
     clearErrors(f);
+    const M = dictFor(f);
     let first: HTMLElement | null = null;
     for (const [k, code] of Object.entries(fields)) {
       const box = q(`[data-err="${k}"]`, f);
-      if (box) box.textContent = U.err[k]?.[code] ?? U.err[k]?.[k] ?? U.server;
+      if (box) box.textContent = M.err[k]?.[code] ?? M.err[k]?.[k] ?? M.server;
       const input = f.querySelector<HTMLElement>(`[name="${k}"]`);
       if (input) { input.setAttribute('aria-invalid', 'true'); first ??= input; }
     }
@@ -97,7 +105,7 @@ export function initPortal() {
     const btn = f.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (btn) btn.disabled = true;
     try { return await fn(); }
-    catch { showErrors(f, {}, U.offline); return null; }
+    catch { showErrors(f, {}, dictFor(f).offline); return null; }
     finally { if (btn) btn.disabled = false; }
   }
   const val = (f: HTMLFormElement, name: string) => String(new FormData(f).get(name) ?? '').trim();
@@ -173,13 +181,13 @@ export function initPortal() {
     q('[data-pt-name]').textContent = user.name;
     // free courses
     const done = D.free.filter((c) => user!.progress[c.id]?.d).length;
-    q('[data-pt-progress]').textContent = fill(U.progress, { d: done, t: D.free.length });
+    q('[data-pt-progress]').textContent = fill(E.progress, { d: done, t: D.free.length });
     q('[data-pt-bar]').style.width = `${Math.round((done / D.free.length) * 100)}%`;
     qa('[data-pt-free]').forEach((li) => {
       const p = user!.progress[li.dataset.ptFree!];
       const st = p?.d ? 'done' : p ? 'started' : 'none';
       const chip = q('[data-pt-state]', li);
-      chip.textContent = st === 'done' ? U.done : st === 'started' ? U.started : U.notStarted;
+      chip.textContent = st === 'done' ? E.done : st === 'started' ? E.started : E.notStarted;
       li.dataset.state = st;
     });
     // requests
@@ -193,7 +201,7 @@ export function initPortal() {
     if (!reqs.length) {
       const li = document.createElement('li');
       li.className = 'muted';
-      li.textContent = U.noRequests;
+      li.textContent = E.noRequests;
       list.append(li);
     }
     for (const r of reqs) {
@@ -203,10 +211,10 @@ export function initPortal() {
       h.textContent = titleOf(D.advanced, r.course) || r.course;
       const meta = document.createElement('span');
       meta.className = 'muted';
-      meta.textContent = [D.names.formats[r.format], D.names.audiences[r.audience], r.audience !== 'individual' ? `${U.participants}: ${r.participants}` : '', `${U.reqRef}: ${r.ref}`, `${U.reqDate}: ${date(r.createdAt)}`].filter(Boolean).join(' · ');
+      meta.textContent = [D.names.formats[r.format], D.names.audiences[r.audience], r.audience !== 'individual' ? `${E.participants}: ${r.participants}` : '', `${E.reqRef}: ${r.ref}`, `${E.reqDate}: ${date(r.createdAt)}`].filter(Boolean).join(' · ');
       const st = document.createElement('span');
       st.className = `pt-st pt-st-${r.status}`;
-      st.textContent = U.status[r.status] ?? r.status;
+      st.textContent = E.status[r.status] ?? r.status;
       li.append(h, st, meta);
       list.append(li);
     }
@@ -215,8 +223,8 @@ export function initPortal() {
     const acc = q('[data-pt-acc]');
     acc.replaceChildren();
     const rows: Array<[string, string, boolean?]> = [
-      [U.accName, user.name], [U.accUser, user.username, true], [U.accEmail, user.email, true],
-      [U.accProf, D.names.professions[user.profession] ?? user.profession], [U.accCountry, user.country], [U.accSince, date(user.createdAt)],
+      [E.accName, user.name], [E.accUser, user.username, true], [E.accEmail, user.email, true],
+      [E.accProf, D.names.professions[user.profession] ?? user.profession], [E.accCountry, user.country], [E.accSince, date(user.createdAt)],
     ];
     for (const [k, v, ltr] of rows) {
       const div = document.createElement('div');
@@ -230,7 +238,7 @@ export function initPortal() {
     const btn = q<HTMLButtonElement>(`[data-pt-done="${id}"]`);
     if (!btn || !user) return;
     const isDone = !!user.progress[id]?.d;
-    btn.textContent = isDone ? D.labels.markUndo : D.labels.markDone;
+    btn.textContent = isDone ? E.markUndo : E.markDone;
     btn.classList.toggle('btn-primary', !isDone);
     btn.classList.toggle('btn-secondary', isDone);
     btn.setAttribute('aria-pressed', String(isDone));
@@ -256,7 +264,7 @@ export function initPortal() {
     p.delete('view');
     setUrl(Object.fromEntries(p));
     route();
-    say(msg, 'ok');
+    say(msg, 'ok', true);
   }
 
   /* ------------------------------------------------------------ auth forms */
@@ -316,9 +324,9 @@ export function initPortal() {
     if (Object.keys(fields).length) return showErrors(f, fields);
     busy(f, async () => {
       const r = await api('register', v);
-      if (r.status === 200) { user = r.data.user; f.reset(); track('sign_up', { method: 'portal' }); return afterSignIn(U.welcome); }
+      if (r.status === 200) { user = r.data.user; f.reset(); track('sign_up', { method: 'portal' }); return afterSignIn(E.welcome); }
       if (r.data?.fields) return showErrors(f, r.data.fields);
-      showErrors(f, {}, r.data?.error === 'busy' ? U.busy : U.server);
+      showErrors(f, {}, r.data?.error === 'busy' ? dictFor(f).busy : dictFor(f).server);
     });
   });
 
@@ -344,7 +352,7 @@ export function initPortal() {
     const p = new URLSearchParams(location.search);
     busy(f, async () => {
       const r = await api('reset', { u: p.get('u'), t: p.get('reset'), password });
-      if (r.status === 200) { user = r.data.user; f.reset(); setUrl({}); return afterSignIn(U.resetDone); }
+      if (r.status === 200) { user = r.data.user; f.reset(); setUrl({}); return afterSignIn(E.resetDone); }
       if (r.data?.error === 'link') { setUrl({}); showAuth('forgot', U.resetBad, 'error'); return; }
       showErrors(f, r.data?.fields || {}, r.data?.fields ? '' : U.server);
     });
@@ -383,7 +391,7 @@ export function initPortal() {
       const r = await api('progress', { course: id, done });
       if (r.status === 200) { user.progress = r.data.progress; renderDone(id); }
       else if (r.status === 401) { user = null; route(); }
-    } catch { say(U.offline, 'error'); }
+    } catch { say(E.offline, 'error', true); }
     finally { b.disabled = false; }
   }));
 
@@ -433,8 +441,8 @@ export function initPortal() {
         f.reset();
         syncEnrol();
         f.hidden = true;
-        q('[data-pt-enroldone-h]').textContent = U.enrolDoneH;
-        q('[data-pt-enroldone-p]').textContent = `${fill(U.enrolDone, { ref: r.data.request.ref })}${r.data.mail ? ` ${U.enrolMail}` : ''}`;
+        q('[data-pt-enroldone-h]').textContent = E.enrolDoneH;
+        q('[data-pt-enroldone-p]').textContent = `${fill(E.enrolDone, { ref: r.data.request.ref })}${r.data.mail ? ` ${E.enrolMail}` : ''}`;
         enrolDone.hidden = false;
         enrolDone.focus({ preventScroll: true });
         enrolDone.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -445,7 +453,7 @@ export function initPortal() {
       }
       if (r.status === 401) { user = null; return route(); }
       if (r.data?.fields) return showErrors(f, r.data.fields);
-      showErrors(f, {}, r.data?.error === 'busy' ? U.busy : U.server);
+      showErrors(f, {}, r.data?.error === 'busy' ? dictFor(f).busy : dictFor(f).server);
     });
   });
 
@@ -455,11 +463,11 @@ export function initPortal() {
     const f = form('delete');
     const password = String(new FormData(f).get('password') ?? '');
     if (!password) return showErrors(f, { password: 'required' });
-    if (!confirm(U.confirmDelete)) return;
+    if (!confirm(E.confirmDelete)) return;
     busy(f, async () => {
       const r = await api('delete', { password });
       if (r.status === 200) { user = null; f.reset(); setUrl({}); showAuth('login', U.deleted, 'ok'); return; }
-      showErrors(f, r.data?.error === 'wrong' ? { password: 'wrong' } : {}, r.data?.error === 'wrong' ? '' : U.server);
+      showErrors(f, r.data?.error === 'wrong' ? { password: 'wrong' } : {}, r.data?.error === 'wrong' ? '' : E.server);
     });
   });
 

@@ -2,50 +2,42 @@
 /**
  * One advanced (paid) course: title, summary, full syllabus (modules A, B, … with sub-items) in a
  * disclosure, the ways it can be taken, and the enrolment button. Used on the Education page and in the
- * course portal. Data: src/content/portal.ts.
+ * course portal. ENGLISH ONLY on every page (Aissar, 1 Dec 2026); the parent renders it inside an
+ * `.en-zone` (lang="en", dir="ltr"). Data: src/content/portal.ts.
  */
-import type { Lang } from '../config/site';
 import { advancedCourses, formats, type AdvancedCourse } from '../content/portal';
 
-interface Props { lang: Lang; course: AdvancedCourse; num: number; href: string }
-const { lang, course: c, num, href } = Astro.props;
-const ar = lang === 'ar';
-const L = ar
-  ? { course: `الكورس ${num}`, all: 'الكورس الشامل', syllabus: 'محتوى الكورس', axes: (n: number) => `${n} محاور`, includes: 'يشمل الكورسات الخمسة:', enrol: 'اطلب التسجيل', ways: 'طرق الحضور' }
-  : { course: `Course ${num}`, all: 'All-in-one', syllabus: 'Course content', axes: (n: number) => `${n} sections`, includes: 'Includes all five courses:', enrol: 'Request enrolment', ways: 'Formats' };
+interface Props { course: AdvancedCourse; num: number; href: string }
+const { course: c, num, href } = Astro.props;
 const included = (c.includes ?? []).map((id) => advancedCourses.find((x) => x.id === id)).filter(Boolean) as AdvancedCourse[];
 ---
 <article class:list={['adv-card', { 'adv-all': included.length }]} id={`adv-${c.id}`}>
-  <p class="adv-num">{included.length ? L.all : L.course}</p>
-  <h3>{c.title[lang]}{ar && <span class="en-term" lang="en" dir="ltr">{c.title.en}</span>}</h3>
-  <p class="adv-desc">{c.desc[lang]}</p>
+  <p class="adv-num">{included.length ? 'All-in-one' : `Course ${num}`}</p>
+  <h3>{c.title}</h3>
+  <p class="adv-desc">{c.desc}</p>
   {included.length > 0 ? (
     <div class="adv-includes">
-      <p>{L.includes}</p>
-      <ol>{included.map((x) => <li><a href={`#adv-${x.id}`}>{x.title[lang]}</a></li>)}</ol>
+      <p>Includes all five courses:</p>
+      <ol>{included.map((x) => <li><a href={`#adv-${x.id}`}>{x.title}</a></li>)}</ol>
     </div>
   ) : (
     <details class="adv-syllabus">
-      <summary>{L.syllabus} <span class="muted">({L.axes(c.modules.length)})</span></summary>
+      <summary>Course content <span class="muted">({c.modules.length} sections)</span></summary>
       <ol class="adv-modules" role="list">
         {c.modules.map((m) => (
           <li>
             <span class="adv-code" aria-hidden="true">{m.code}</span>
             <div>
-              <strong>{m.title[lang]}</strong>{ar && <span class="en-term" lang="en" dir="ltr">{m.title.en}</span>}
-              {m.items && (
-                <ol class="adv-items">
-                  {m.items.map((it) => <li>{it[lang]}{ar && <span class="en-term" lang="en" dir="ltr">{it.en}</span>}</li>)}
-                </ol>
-              )}
+              <strong>{m.title}</strong>
+              {m.items && <ol class="adv-items">{m.items.map((it) => <li>{it}</li>)}</ol>}
             </div>
           </li>
         ))}
       </ol>
     </details>
   )}
-  <ul class="chips adv-ways" role="list" aria-label={L.ways}>
-    {Object.values(formats).map((f) => <li>{f.title[lang]}</li>)}
+  <ul class="chips adv-ways" role="list" aria-label="Formats">
+    {Object.values(formats).map((f) => <li>{f.title.en}</li>)}
   </ul>
-  <p class="adv-cta"><a class="btn btn-primary" href={href} data-pt-enrol={c.id}>{L.enrol}</a></p>
+  <p class="adv-cta"><a class="btn btn-primary" href={href} data-pt-enrol={c.id}>Request enrolment</a></p>
 </article>
