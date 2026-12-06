@@ -845,3 +845,8 @@ html[dir='rtl'] .wr-dlg-step { margin: 0 0 0 auto; }
 .wr-dlg .wr-actions .form-status:empty { display: none; }
 .wr-dlg .wr-actions .wr-clear { margin-inline-start: auto; }
 .wr-dlg .wr-nav { margin-inline: 0; padding-inline: 0; }
+/* phones: the step list (a sideways-scrolling row) keeps its height inside the pop-up's scrolling area */
+.wr-dlg .wr { grid-auto-rows: max-content; }
+.wr-dlg .wr-nav { overflow-y: hidden; }
+/* «Paid» tag readable on the dark pop-up bar */
+.pt-dlg-bar .ed-tag-paid { color: var(--gold-light); border-color: rgba(212, 175, 106, 0.6); background: rgba(212, 175, 106, 0.12); }

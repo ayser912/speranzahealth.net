@@ -365,6 +365,7 @@ const fid = (id: string) => `wr-${id}`;
       setMode(false);
       fieldsets.forEach((fs, k) => { fs.hidden = k !== step; });
       navLinks.forEach((l, k) => l.toggleAttribute('aria-current', k === step));
+      navLinks[step]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       root.dataset.first = String(step === 0);
       root.dataset.last = String(step === last);
       stepLabel.textContent = cfg.t.step.replace('{n}', String(step + 1)).replace('{t}', String(last + 1));
