@@ -376,7 +376,8 @@ async function handleAdmin(request, url, seg, method) {
   if (seg.length === 1) {
     if (method === 'POST') {
       const form = await request.formData();
-      const r = await A.checkAdminPassword(form.get('password') || '');
+      const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
+      const r = await A.checkAdminPassword(form.get('password') || '', A.hashCode('ip', ip).slice(0, 16));
       if (r.ok) { await log('admin'); return redirect('/admin/home', [A.adminCookie()]); }
       if (r.reason === 'not-configured') return html(AV.adminLogin({ notConfigured: true }), 503);
       await log('admin-fail');

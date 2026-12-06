@@ -13,7 +13,9 @@ const redirectList = redirects();
 export default defineConfig({
   site,
   trailingSlash: 'always',
-  build: { format: 'directory', inlineStylesheets: 'always' },
+  // 6 Dec 2026 (site audit): the stylesheet grew to ~150 KB, so it is a separate cached file instead of being repeated
+  // inside every page (was 'always' when the CSS was small).
+  build: { format: 'directory', inlineStylesheets: 'never' },
   compressHTML: true,
   prefetch: false,
   // Static fallback pages (meta refresh + canonical) for hosts without redirect rules.

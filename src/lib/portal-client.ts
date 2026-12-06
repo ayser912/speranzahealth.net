@@ -7,7 +7,7 @@
  * Views (signed in): tabs home | free | advanced | requests | account, plus sub-views
  * course (a free course page, under "free") and enrol / enrolled (under "advanced").
  */
-import { safeNext } from './pro-gate';
+import { safeNext, rememberSignedIn } from './pro-gate';
 type Progress = Record<string, { s: string; d?: string }>;
 type Req = { id: string; ref: string; course: string; format: string; audience: string; participants: number; status: string; createdAt: string };
 type User = { name: string; username: string; email: string; profession: string; country: string; lang: string; createdAt: string; progress: Progress; requests: Req[] };
@@ -389,6 +389,7 @@ export function initPortal() {
   q('[data-pt-logout]').addEventListener('click', async () => {
     try { await api('logout', {}); } catch { /* the cookie expires anyway */ }
     user = null;
+    rememberSignedIn(false);
     location.href = D.entry;
   });
   qa('[data-pt-tab]').forEach((b) => b.addEventListener('click', () => openTab(b.dataset.ptTab as Tab)));
@@ -491,7 +492,7 @@ export function initPortal() {
     if (!confirm(E.confirmDelete)) return;
     busy(f, async () => {
       const r = await api('delete', { password });
-      if (r.status === 200) { user = null; f.reset(); location.href = `${D.entry}?deleted=1#entry`; return; }
+      if (r.status === 200) { user = null; rememberSignedIn(false); f.reset(); location.href = `${D.entry}?deleted=1#entry`; return; }
       showErrors(f, r.data?.error === 'wrong' ? { password: 'wrong' } : {}, r.data?.error === 'wrong' ? '' : E.server);
     });
   });
@@ -504,6 +505,7 @@ export function initPortal() {
     try {
       const r = await api('me');
       user = r.status === 200 ? r.data.user ?? null : null;
+      rememberSignedIn(!!user);
       say('');
       route();
     } catch {

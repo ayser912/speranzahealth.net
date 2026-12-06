@@ -87,21 +87,24 @@ export function adminCookie() {
 }
 export const isAdmin = (req) => !!verify(parseCookies(req).sa)?.a;
 
-/** Admin password check with lockout: 5 failures → 15 minutes. Password lives only in ADMIN_PASSWORD. */
-export async function checkAdminPassword(pw) {
+/** Admin password check with lockout: 5 failures → 15 minutes. Password lives only in ADMIN_PASSWORD.
+ *  6 Dec 2026 (site audit): the lock is per network address (ipKey), so someone guessing from elsewhere can no
+ *  longer lock the owner out of the admin pages; each address still gets only 5 tries per 15 minutes. */
+export async function checkAdminPassword(pw, ipKey = 'unknown') {
   const expected = process.env.ADMIN_PASSWORD || '';
   if (expected.length < 10) return { ok: false, reason: 'not-configured' };
-  const lock = (await readJson('data/admin-lock.json')) || { fails: 0, until: 0 };
+  const lockPath = `data/admin-lock/${String(ipKey).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) || 'unknown'}.json`;
+  const lock = (await readJson(lockPath)) || { fails: 0, until: 0 };
   if (lock.until > Date.now()) return { ok: false, reason: 'locked', until: lock.until };
   const a = crypto.createHash('sha256').update(String(pw)).digest();
   const b = crypto.createHash('sha256').update(expected).digest();
   if (crypto.timingSafeEqual(a, b)) {
-    if (lock.fails) await writeJson('data/admin-lock.json', { fails: 0, until: 0 });
+    if (lock.fails) await writeJson(lockPath, { fails: 0, until: 0 });
     return { ok: true };
   }
   lock.fails += 1;
   if (lock.fails >= 5) { lock.until = Date.now() + 15 * 60 * 1000; lock.fails = 0; }
-  await writeJson('data/admin-lock.json', lock);
+  await writeJson(lockPath, lock);
   return { ok: false, reason: 'wrong' };
 }
 

@@ -6,7 +6,7 @@
  * me · login · register · forgot · reset · logout. Requests are text/plain JSON (no CORS preflight).
  * After signing in: back to `?next=` (same-site path only), otherwise the signed-in card shows.
  */
-import { safeNext } from './pro-gate';
+import { safeNext, rememberSignedIn } from './pro-gate';
 
 type Mode = 'login' | 'register' | 'forgot' | 'reset';
 type Cfg = { api: string; lang: 'ar' | 'en'; portal: string; ui: Record<string, any>; labels: { showPw: string; hidePw: string } };
@@ -82,6 +82,7 @@ export function initEduAuth() {
     note(text, kind);
   }
   function signedIn(user: { name: string }, welcome = false) {
+    rememberSignedIn(true);
     if (next) { location.href = next; return; }
     auth.hidden = true;
     inCard.hidden = false;
@@ -197,6 +198,7 @@ export function initEduAuth() {
   q('[data-ea-out]').addEventListener('click', async () => {
     try { await api('logout', {}); } catch { /* the cookie expires anyway */ }
     document.documentElement.classList.remove('pro-in');
+    rememberSignedIn(false);
     show('login', U.loggedOut, 'ok');
   });
 
@@ -210,6 +212,7 @@ export function initEduAuth() {
       const user = r.status === 200 ? r.data.user ?? null : null;
       if (params.get('reset') && params.get('u')) return show('reset');
       if (user) return signedIn(user);
+      rememberSignedIn(false);
       const view = params.get('view');
       show(view === 'register' ? 'register' : view === 'forgot' ? 'forgot' : 'login', params.get('deleted') ? U.deleted : '', params.get('deleted') ? 'ok' : 'info');
     } catch {

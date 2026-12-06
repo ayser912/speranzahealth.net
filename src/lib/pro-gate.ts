@@ -10,6 +10,12 @@
  */
 export type ProUser = { name: string; email: string } | null;
 
+/** Remembers on this device that the visitor is signed in, so gated pages open at once next time
+ *  (the server check still runs and re-locks the page if the session has ended). Not a security control. */
+export function rememberSignedIn(on: boolean) {
+  try { if (on) localStorage.setItem('sh-pro', '1'); else localStorage.removeItem('sh-pro'); } catch { /* private mode */ }
+}
+
 export async function whoAmI(api: string): Promise<ProUser> {
   const r = await fetch(`${api}/me`, { credentials: 'include', cache: 'no-store' });
   if (!r.ok) return null;
@@ -28,14 +34,18 @@ export function initProGate() {
   const api = gate.dataset.api!;
   const root = document.documentElement;
   const set = (state: 'checking' | 'out' | 'error') => { gate.dataset.state = state; };
-  const open = () => { root.classList.remove('pg-locked'); gate.hidden = true; };
+  const open = () => { root.classList.remove('pg-locked'); gate.hidden = true; rememberSignedIn(true); };
+  const lock = () => { root.classList.add('pg-locked'); gate.hidden = false; rememberSignedIn(false); };
   async function check() {
-    set('checking');
+    const optimistic = !root.classList.contains('pg-locked');
+    if (!optimistic) set('checking');
     try {
       const user = await whoAmI(api);
       if (user) return open();
+      lock();
       set('out');
     } catch {
+      if (optimistic) return; // offline: keep the page the visitor already had access to
       set('error');
     }
   }

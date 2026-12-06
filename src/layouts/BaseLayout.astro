@@ -89,8 +89,13 @@ const ogImage = abs(`/og/${lang}.png`);
     <meta name="twitter:image" content={ogImage} />
 
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
-    <script is:inline>document.documentElement.classList.add('js');</script>
-    {gated && <script is:inline>document.documentElement.classList.add('pg-locked');</script>}
+    <script is:inline>document.documentElement.classList.add('js');
+      /* page cross-fade: a transition the browser cancels is not an error (silences "Transition was aborted") */
+      addEventListener('pagereveal', function (e) { var t = e.viewTransition; if (t) { t.ready.catch(function () {}); t.finished.catch(function () {}); t.updateCallbackDone.catch(function () {}); } });</script>
+    {gated && <script is:inline>
+      /* Education and training pages: locked until the portal says who is signed in. A visitor who signed in before
+         (flag set by src/lib/pro-gate.ts / edu-auth.ts) sees the page at once; the check then re-locks it if needed. */
+      try { if (localStorage.getItem('sh-pro') !== '1') document.documentElement.classList.add('pg-locked'); } catch (e) { document.documentElement.classList.add('pg-locked'); }</script>}
     <slot name="head" />
   </head>
   <body>
