@@ -1,0 +1,206 @@
+---
+/**
+ * «بوابة التعليم والتدريب» / Education and training portal (6 Dec 2026, Aissar): the ONLY place to sign in, create
+ * an account, or recover a password. Moved here from the course portal so no inner section has its own sign-in.
+ * Rendered on the education page (/…/wound-care-education/#entry). Logic: src/lib/edu-auth.ts.
+ * Sign-in is by email + password (the server also accepts a username, but the form asks for the email).
+ * Password-reset links from emails land on the course portal, which forwards them here with the same parameters.
+ */
+import { contact, type Lang } from '../config/site';
+import { path } from '../lib/routes';
+import { track } from '../lib/links';
+import PortalIcon from './PortalIcon.astro';
+import { freeCourses, advancedCourses, professions, portalApi } from '../content/portal';
+import { countryOptions, arabCodes } from '../content/countries';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const ar = lang === 'ar';
+const legal = path(lang, 'legal');
+const support = contact.supportEmail;
+const supportHref = (subject: string) => `mailto:${support}?subject=${encodeURIComponent(subject)}`;
+const helpRef = { lang, page: 'education', placement: 'help' } as const;
+const L = ar
+  ? {
+      title: 'بوابة الكورسات: تسجيل الدخول | سبيرانزا هيلث',
+      description: 'بوابة كورسات سبيرانزا هيلث لمقدمي الرعاية الصحية: تسجيل الدخول، والكورسات المجانية، وطلب الكورسات المتقدمة.',
+      h1: 'بوابة الكورسات', loading: 'جارٍ التحميل…', noscript: 'تحتاج البوابة إلى تفعيل JavaScript في المتصفح.',
+      brandEyebrow: 'سبيرانزا هيلث', brandTitle: 'بوابة التعليم والتدريب',
+      brandLead: 'حساب واحد مجاني يفتح لك كل أقسام التعليم والتدريب: الكورسات، والفيديوهات التعليمية، والتحضير لامتحان ABWM، ومجتمع العناية بالجروح، وأداة تقارير الجروح.',
+      stats: [[String(freeCourses.length), 'كورسًا مجانيًا'], [String(advancedCourses.length), 'كورسات متقدمة'], ['EN', 'لغة الكورسات']],
+      why: ['ادخل مرة واحدة من هنا، وتُفتح لك كل الأقسام.', 'تابع تقدّمك في الكورسات وطلبات التسجيل.', 'للأطباء والممرضين والصيادلة وأخصائيي العلاج الطبيعي.'],
+      inTitle: 'أهلًا', inP: 'أنت مسجّل الدخول في بوابة التعليم والتدريب، وكل الأقسام مفتوحة لك.', inGo: 'افتح الكورسات', inOut: 'تسجيل الخروج',
+      tabLogin: 'تسجيل الدخول', tabRegister: 'حساب جديد',
+      loginTitle: 'مرحبًا بعودتك', loginSub: 'ادخل بالبريد الإلكتروني وكلمة السر.',
+      regTitle: 'أنشئ حسابك المجاني', regSub: 'دقيقة واحدة، وتُفتح لك كل أقسام التعليم والتدريب.',
+      id: 'البريد الإلكتروني', password: 'كلمة السر', showPw: 'إظهار كلمة السر', hidePw: 'إخفاء كلمة السر',
+      forgotLink: 'نسيت كلمة السر؟', loginBtn: 'تسجيل الدخول', noAccount: 'ليس لديك حساب؟', makeOne: 'أنشئ حسابًا مجانيًا',
+      name: 'الاسم الكامل', username: 'اسم المستخدم', usernameHint: 'أحرف إنجليزية صغيرة وأرقام، مثل sara.nurse',
+      email: 'البريد الإلكتروني', newPassword: 'كلمة السر', passwordHint: '8 أحرف على الأقل', profession: 'المهنة', country: 'الدولة', choose: 'اختر…',
+      accept: 'أوافق على', acceptLink: 'سياسة الخصوصية وشروط الاستخدام', acceptTail: '، وأفهم أن الكورسات تثقيفية للكوادر الصحية ولا تغني عن الأنظمة المحلية لممارسة المهنة.',
+      registerBtn: 'إنشاء الحساب', haveAccount: 'لديك حساب؟',
+      forgotTitle: 'استعادة كلمة السر', forgotSub: 'اكتب بريدك الإلكتروني المسجّل، وسنرسل إليك رابطًا لاختيار كلمة سر جديدة.', forgotBtn: 'أرسل الرابط', back: 'رجوع لتسجيل الدخول',
+      resetTitle: 'اختيار كلمة سر جديدة', resetSub: 'اختر كلمة سر جديدة لحسابك.', confirm: 'تأكيد كلمة السر', resetBtn: 'حفظ كلمة السر',
+      help: 'تحتاج مساعدة في حسابك؟', helpSubject: 'مساعدة في حساب بوابة التعليم والتدريب',
+    }
+  : {
+      title: 'Course Portal: Sign In | Speranza Health',
+      description: 'The Speranza Health course portal for healthcare professionals: sign in, free courses and advanced course requests.',
+      h1: 'Course portal', loading: 'Loading…', noscript: 'The portal needs JavaScript to be enabled in your browser.',
+      brandEyebrow: 'Speranza Health', brandTitle: 'Education and training portal',
+      brandLead: 'One free account opens every part of Education and training: the courses, educational videos, ABWM exam preparation, the wound-care community and the wound report tool.',
+      stats: [[String(freeCourses.length), 'free courses'], [String(advancedCourses.length), 'advanced courses'], ['EN', 'course language']],
+      why: ['Sign in once here and every section opens.', 'Follow your course progress and enrolment requests.', 'For physicians, nurses, pharmacists and physiotherapists.'],
+      inTitle: 'Welcome', inP: 'You are signed in to the Education and training portal, and every section is open to you.', inGo: 'Open the courses', inOut: 'Sign out',
+      tabLogin: 'Sign in', tabRegister: 'New account',
+      loginTitle: 'Welcome back', loginSub: 'Sign in with your email and password.',
+      regTitle: 'Create your free account', regSub: 'It takes a minute, then every part of Education and training opens.',
+      id: 'Email', password: 'Password', showPw: 'Show password', hidePw: 'Hide password',
+      forgotLink: 'Forgot your password?', loginBtn: 'Sign in', noAccount: 'No account yet?', makeOne: 'Create a free account',
+      name: 'Full name', username: 'Username', usernameHint: 'Lower-case English letters and numbers, e.g. sara.nurse',
+      email: 'Email', newPassword: 'Password', passwordHint: 'At least 8 characters', profession: 'Profession', country: 'Country', choose: 'Choose…',
+      accept: 'I agree to the', acceptLink: 'privacy policy and terms of use', acceptTail: ', and understand that the courses are education for healthcare professionals and do not replace local rules of practice.',
+      registerBtn: 'Create account', haveAccount: 'Already registered?',
+      forgotTitle: 'Reset your password', forgotSub: 'Enter the email you registered with and we will send you a link to choose a new password.', forgotBtn: 'Send the link', back: 'Back to sign in',
+      resetTitle: 'Choose a new password', resetSub: 'Choose a new password for your account.', confirm: 'Confirm password', resetBtn: 'Save password',
+      help: 'Need help with your account?', helpSubject: 'Education and training portal account help',
+    };
+const ui = ar
+  ? {
+      loading: L.loading, offline: 'تعذّر الاتصال بالبوابة. تحقق من الإنترنت وحاول مرة أخرى.', retry: 'إعادة المحاولة', server: 'حدث خطأ. حاول مرة أخرى بعد قليل.',
+      wrong: 'البريد الإلكتروني أو كلمة السر غير صحيح.', wrongLeft: 'كلمة السر غير صحيحة. بقيت {n} محاولات قبل الإيقاف المؤقت.',
+      locked: 'تم إيقاف الدخول لهذا الحساب مؤقتًا بعد عدة محاولات خاطئة. حاول بعد {m} دقيقة، أو استعد كلمة السر.', busy: 'محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.',
+      signedOutCourse: 'سجّل الدخول أو أنشئ حسابًا مجانيًا لتبدأ كورس «{c}».', signedOutEnrol: 'سجّل الدخول أو أنشئ حسابًا لتطلب التسجيل في «{c}».',
+      forgotSent: 'إذا كان البريد مسجّلًا لدينا، فستصلك رسالة خلال دقائق فيها رابط لاختيار كلمة سر جديدة. تحقق أيضًا من مجلد الرسائل غير المرغوب فيها.',
+      forgotNoMail: `استعادة كلمة السر بالبريد غير متاحة حاليًا. راسلنا على ${support} وسنرسل لك رابطًا لاختيار كلمة سر جديدة.`,
+      resetBad: 'رابط إعادة التعيين غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.',
+      loggedOut: 'تم تسجيل الخروج.', deleted: 'تم حذف حسابك وبياناته نهائيًا.',
+      err: {
+        id: { required: 'اكتب بريدك الإلكتروني.', email: 'اكتب بريدًا إلكترونيًا صحيحًا.' },
+        password: { required: 'اكتب كلمة السر.', password: 'كلمة السر 8 أحرف على الأقل.', match: 'كلمتا السر غير متطابقتين.' },
+        name: { name: 'اكتب اسمك الكامل بالأحرف (حرفان على الأقل).' },
+        username: { username: 'اسم المستخدم من 3 إلى 24 حرفًا: أحرف إنجليزية صغيرة وأرقام و . _ - ويبدأ وينتهي بحرف أو رقم.', 'username-taken': 'اسم المستخدم مستخدم من قبل. اختر اسمًا آخر.' },
+        email: { email: 'اكتب بريدًا إلكترونيًا صحيحًا.', 'email-taken': 'هذا البريد مسجّل من قبل. سجّل الدخول، أو استعد كلمة السر.' },
+        profession: { profession: 'اختر مهنتك.' }, country: { country: 'اختر الدولة.' }, accept: { accept: 'الموافقة مطلوبة لإنشاء الحساب.' },
+      },
+    }
+  : {
+      loading: L.loading, offline: 'Could not reach the portal. Check your connection and try again.', retry: 'Try again', server: 'Something went wrong. Please try again shortly.',
+      wrong: 'The email or password is not correct.', wrongLeft: 'Wrong password. {n} attempts left before a temporary lock.',
+      locked: 'Sign-in to this account is paused after several wrong attempts. Try again in {m} minutes, or reset your password.', busy: 'Too many attempts. Please wait a little and try again.',
+      signedOutCourse: 'Sign in or create a free account to start “{c}”.', signedOutEnrol: 'Sign in or create an account to request enrolment in “{c}”.',
+      forgotSent: 'If that email is registered, you will receive a message with a link to choose a new password within a few minutes. Please also check your spam folder.',
+      forgotNoMail: `Password reset by email is not available right now. Email ${support} and we will send you a link to choose a new password.`,
+      resetBad: 'This reset link is not valid or has expired. Please ask for a new one.',
+      loggedOut: 'You are signed out.', deleted: 'Your account and its data have been deleted permanently.',
+      err: {
+        id: { required: 'Enter your email.', email: 'Enter a valid email address.' },
+        password: { required: 'Enter your password.', password: 'The password needs at least 8 characters.', match: 'The passwords do not match.' },
+        name: { name: 'Enter your full name in letters (at least 2).' },
+        username: { username: 'Use 3 to 24 lower-case English letters, numbers or . _ - , starting and ending with a letter or number.', 'username-taken': 'This username is taken. Please choose another.' },
+        email: { email: 'Enter a valid email address.', 'email-taken': 'This email is already registered. Sign in, or reset your password.' },
+        profession: { profession: 'Choose your profession.' }, country: { country: 'Choose your country.' }, accept: { accept: 'Your agreement is needed to create the account.' },
+      },
+    };
+const countries = countryOptions(lang);
+const arabCountries = countries.filter((c) => arabCodes.includes(c.code));
+const groupLabels = ar ? { arab: 'الدول العربية', all: 'جميع الدول' } : { arab: 'Arab countries', all: 'All countries' };
+const cfg = { api: portalApi, lang, portal: path(lang, 'portal'), ui, labels: { showPw: L.showPw, hidePw: L.hidePw } };
+---
+<div class="edu-auth" id="entry" data-edu-auth>
+  <p class="pt-status" data-ea-status role="status" aria-live="polite">{L.loading}</p>
+      <section class="pt-auth" data-pt-auth hidden aria-labelledby="pt-brand-h">
+        <div class="pt-brand">
+          <span class="pt-brand-mark"><img src="/brand/speranza-mark.svg" alt="" width="40" height="40" /></span>
+          <p class="pt-brand-eyebrow">{L.brandEyebrow}</p>
+          <h2 id="pt-brand-h" class="pt-brand-title">{L.brandTitle}</h2>
+          <p class="pt-brand-lead">{L.brandLead}</p>
+          <ul class="pt-brand-stats" role="list">
+            {L.stats.map(([n, t]) => <li><strong dir="ltr">{n}</strong><span>{t}</span></li>)}
+          </ul>
+          <ul class="pt-brand-list" role="list">
+            {L.why.map((x) => <li><PortalIcon name="checkCircle" />{x}</li>)}
+          </ul>
+        </div>
+
+        <div class="pt-auth-panel">
+          <div class="pt-seg" role="tablist" data-pt-authtabs>
+            <button type="button" role="tab" id="pt-t-login" aria-controls="pt-login" aria-selected="true" data-pt-authtab="login">{L.tabLogin}</button>
+            <button type="button" role="tab" id="pt-t-register" aria-controls="pt-register" aria-selected="false" data-pt-authtab="register" tabindex="-1">{L.tabRegister}</button>
+          </div>
+          <p class="pt-msg" data-pt-authmsg hidden></p>
+
+          <form id="pt-login" role="tabpanel" aria-labelledby="pt-t-login" class="pt-form" data-pt-form="login" novalidate>
+            <h3 class="pt-form-title">{L.loginTitle}</h3>
+            <p class="pt-form-sub">{L.loginSub}</p>
+            <div class="field"><label for="pl-id">{L.id}</label><input id="pl-id" name="id" type="email" autocomplete="username" dir="ltr" required autocapitalize="none" spellcheck="false" /><p class="error" data-err="id"></p></div>
+            <div class="field">
+              <div class="pt-label-row"><label for="pl-pw">{L.password}</label><button type="button" class="linkbtn pt-small" data-pt-go="forgot">{L.forgotLink}</button></div>
+              <div class="pw-wrap"><input id="pl-pw" name="password" type="password" autocomplete="current-password" required /><button type="button" class="pw-toggle" data-pw-toggle aria-controls="pl-pw" aria-pressed="false" aria-label={L.showPw} title={L.showPw}><PortalIcon name="eye" class="pw-show" /><PortalIcon name="eyeOff" class="pw-hide" /></button></div>
+              <p class="error" data-err="password"></p>
+            </div>
+            <p class="error" data-err="form" role="alert"></p>
+            <button class="btn btn-primary pt-block" type="submit">{L.loginBtn}</button>
+            <p class="pt-switch">{L.noAccount} <button type="button" class="linkbtn" data-pt-authtab="register">{L.makeOne}</button></p>
+          </form>
+
+          <form id="pt-register" role="tabpanel" aria-labelledby="pt-t-register" class="pt-form" data-pt-form="register" novalidate hidden>
+            <h3 class="pt-form-title">{L.regTitle}</h3>
+            <p class="pt-form-sub">{L.regSub}</p>
+            <div class="field"><label for="pr-name">{L.name}</label><input id="pr-name" name="name" type="text" autocomplete="name" required maxlength="80" /><p class="error" data-err="name"></p></div>
+            <div class="pt-two">
+              <div class="field"><label for="pr-user">{L.username}</label><input id="pr-user" name="username" type="text" autocomplete="username" dir="ltr" required minlength="3" maxlength="24" autocapitalize="none" spellcheck="false" aria-describedby="pr-user-h" /><p class="pt-hint" id="pr-user-h">{L.usernameHint}</p><p class="error" data-err="username"></p></div>
+              <div class="field"><label for="pr-email">{L.email}</label><input id="pr-email" name="email" type="email" autocomplete="email" dir="ltr" required maxlength="120" /><p class="error" data-err="email"></p></div>
+            </div>
+            <div class="field">
+              <label for="pr-pw">{L.newPassword}</label>
+              <div class="pw-wrap"><input id="pr-pw" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" aria-describedby="pr-pw-h" /><button type="button" class="pw-toggle" data-pw-toggle aria-controls="pr-pw" aria-pressed="false" aria-label={L.showPw} title={L.showPw}><PortalIcon name="eye" class="pw-show" /><PortalIcon name="eyeOff" class="pw-hide" /></button></div>
+              <p class="pt-hint" id="pr-pw-h">{L.passwordHint}</p>
+              <p class="error" data-err="password"></p>
+            </div>
+            <div class="pt-two">
+              <div class="field"><label for="pr-prof">{L.profession}</label><select id="pr-prof" name="profession" required><option value="">{L.choose}</option>{Object.entries(professions).map(([k, v]) => <option value={k}>{v[lang]}</option>)}</select><p class="error" data-err="profession"></p></div>
+              <div class="field"><label for="pr-country">{L.country}</label><select id="pr-country" name="country" autocomplete="country" required><option value="">{L.choose}</option><optgroup label={groupLabels.arab}>{arabCountries.map((c) => <option value={c.code}>{c.name}</option>)}</optgroup><optgroup label={groupLabels.all}>{countries.map((c) => <option value={c.code}>{c.name}</option>)}</optgroup></select><p class="error" data-err="country"></p></div>
+            </div>
+            <div class="field"><div class="choice"><input id="pr-accept" name="accept" type="checkbox" value="1" required /><label for="pr-accept">{L.accept} <a href={legal}>{L.acceptLink}</a>{L.acceptTail}</label></div><p class="error" data-err="accept"></p></div>
+            <div class="bk-hp" aria-hidden="true"><label for="pr-website">Website</label><input id="pr-website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
+            <p class="error" data-err="form" role="alert"></p>
+            <button class="btn btn-primary pt-block" type="submit">{L.registerBtn}</button>
+            <p class="pt-switch">{L.haveAccount} <button type="button" class="linkbtn" data-pt-authtab="login">{L.tabLogin}</button></p>
+          </form>
+
+          <form class="pt-form" data-pt-form="forgot" novalidate hidden aria-labelledby="pt-forgot-h">
+            <h3 class="pt-form-title" id="pt-forgot-h">{L.forgotTitle}</h3>
+            <p class="pt-form-sub">{L.forgotSub}</p>
+            <div class="field"><label for="pf-email">{L.email}</label><input id="pf-email" name="email" type="email" autocomplete="email" dir="ltr" required /><p class="error" data-err="email"></p></div>
+            <p class="error" data-err="form" role="alert"></p>
+            <button class="btn btn-primary pt-block" type="submit">{L.forgotBtn}</button>
+            <p class="pt-switch"><button type="button" class="linkbtn" data-pt-authtab="login">{L.back}</button></p>
+          </form>
+
+          <form class="pt-form" data-pt-form="reset" novalidate hidden aria-labelledby="pt-reset-h">
+            <h3 class="pt-form-title" id="pt-reset-h">{L.resetTitle}</h3>
+            <p class="pt-form-sub">{L.resetSub}</p>
+            <div class="field"><label for="ps-pw">{L.newPassword}</label><div class="pw-wrap"><input id="ps-pw" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="ps-pw-h" /><button type="button" class="pw-toggle" data-pw-toggle aria-controls="ps-pw" aria-pressed="false" aria-label={L.showPw} title={L.showPw}><PortalIcon name="eye" class="pw-show" /><PortalIcon name="eyeOff" class="pw-hide" /></button></div><p class="pt-hint" id="ps-pw-h">{L.passwordHint}</p><p class="error" data-err="password"></p></div>
+            <div class="field"><label for="ps-pw2">{L.confirm}</label><div class="pw-wrap"><input id="ps-pw2" name="password2" type="password" autocomplete="new-password" required /></div><p class="error" data-err="password2"></p></div>
+            <p class="error" data-err="form" role="alert"></p>
+            <button class="btn btn-primary pt-block" type="submit">{L.resetBtn}</button>
+            <p class="pt-switch"><button type="button" class="linkbtn" data-pt-authtab="login">{L.back}</button></p>
+          </form>
+
+          <p class="pt-help"><PortalIcon name="mail" />{L.help} <a href={supportHref(L.helpSubject)} dir="ltr" {...track('email_click', helpRef)}>{support}</a></p>
+        </div>
+      </section>
+  <section class="ea-in" data-ea-in hidden aria-labelledby="ea-in-h">
+    <span class="pe-mark" aria-hidden="true"><PortalIcon name="checkCircle" /></span>
+    <div>
+      <h2 id="ea-in-h">{L.inTitle} <span data-ea-name></span></h2>
+      <p>{L.inP}</p>
+    </div>
+    <p class="actions"><a class="btn btn-primary" href={path(lang, 'portal')}>{L.inGo}</a><button type="button" class="btn btn-secondary" data-ea-out>{L.inOut}</button></p>
+  </section>
+  <script type="application/json" data-ea-cfg set:html={JSON.stringify(cfg).replace(/</g, '\\u003c')}></script>
+</div>
+<script>
+  import { initEduAuth } from '../lib/edu-auth';
+  initEduAuth();
+</script>

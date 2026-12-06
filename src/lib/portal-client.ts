@@ -37,9 +37,7 @@ export function initPortal() {
   const q = <T extends Element = HTMLElement>(sel: string, scope: ParentNode = root) => scope.querySelector(sel) as T;
   const qa = <T extends Element = HTMLElement>(sel: string, scope: ParentNode = root) => [...scope.querySelectorAll(sel)] as T[];
   const statusEl = q('[data-pt-status]');
-  const auth = q('[data-pt-auth]');
   const app = q('[data-pt-dash]');
-  const authMsg = q('[data-pt-authmsg]');
   const form = (name: string) => q<HTMLFormElement>(`[data-pt-form="${name}"]`);
   const courses = qa('[data-pt-course]');
   const panels = qa('[data-pt-panel]');
@@ -82,11 +80,6 @@ export function initPortal() {
     statusEl.hidden = !msg;
     statusEl.lang = en ? 'en' : D.lang;
     if (en) statusEl.dir = 'ltr'; else statusEl.removeAttribute('dir');
-  }
-  function note(msg = '', kind: 'info' | 'ok' | 'error' = 'info') {
-    authMsg.textContent = msg;
-    authMsg.dataset.kind = kind;
-    authMsg.hidden = !msg;
   }
   function setUrl(params: Record<string, string>, push = false) {
     const s = new URLSearchParams(params).toString();
@@ -158,18 +151,16 @@ export function initPortal() {
 
   /* ------------------------------------------------------------ views */
   function hideAll() {
-    auth.hidden = true;
     app.hidden = true;
   }
-  function showAuth(mode: AuthMode, msg = '', kind: 'info' | 'ok' | 'error' = 'info') {
+  /** 6 Dec 2026 (Aissar): no sign-in inside the portal. Signed-out visitors go to «بوابة التعليم والتدريب»
+   *  (the education page), which brings them back here afterwards. */
+  function showAuth(mode: AuthMode, _msg = '', _kind: 'info' | 'ok' | 'error' = 'info') {
     hideAll();
-    auth.hidden = false;
-    const tabs = q('[data-pt-authtabs]');
-    tabs.hidden = mode === 'forgot' || mode === 'reset';
-    if (mode === 'login' || mode === 'register') selectTab(tabs, 'data-pt-authtab', mode);
-    (['login', 'register', 'forgot', 'reset'] as AuthMode[]).forEach((m) => { form(m).hidden = m !== mode; clearErrors(form(m)); });
-    note(msg, kind);
+    const view = mode === 'register' || mode === 'forgot' ? `view=${mode}&` : '';
+    location.replace(`${D.entry}?${view}next=${encodeURIComponent(location.pathname + location.search)}#entry`);
   }
+
   /** Shows one panel of the signed-in area; the matching menu entry stays highlighted. */
   function showPanel(panel: Panel, courseId = '') {
     if (!user) return showAuth('login');
@@ -353,19 +344,14 @@ export function initPortal() {
   /* ------------------------------------------------------------ routing */
   function route() {
     const p = new URLSearchParams(location.search);
-    if (p.get('reset') && p.get('u')) return showAuth('reset');
+    /* password-reset links in emails point here: forward them to the sign-in screens with the same parameters */
+    if (p.get('reset') && p.get('u')) { location.replace(`${D.entry}${location.search}#entry`); return; }
     const course = p.get('course');
     const enrol = p.get('enrol');
     if (!user) {
       const msg = course ? fill(U.signedOutCourse, { c: titleOf(D.free, course) }) : enrol ? fill(U.signedOutEnrol, { c: titleOf(D.advanced, enrol) }) : '';
       const view = p.get('view');
-      /* 6 Dec 2026 (Aissar item 7): signing in happens at the Education and training entrance (email + password);
-         the portal keeps only account creation and the password screens. */
-      if (view !== 'register' && view !== 'forgot') {
-        location.replace(`${D.entry}?next=${encodeURIComponent(location.pathname + location.search)}#entry`);
-        return;
-      }
-      return showAuth(view === 'register' ? 'register' : 'forgot', msg);
+      return showAuth(view === 'register' ? 'register' : view === 'forgot' ? 'forgot' : 'login', msg);
     }
     if (course && D.free.some((c) => c.id === course)) return openCourse(course);
     if (course && D.advanced.some((c) => c.id === course)) return openAdvanced(course);
@@ -385,19 +371,7 @@ export function initPortal() {
     scrollToTop(root);
   }
 
-  /* ------------------------------------------------------------ auth forms */
-  qa('[data-pt-authtab]').forEach((b) => b.addEventListener('click', () => {
-    const m = b.dataset.ptAuthtab as AuthMode;
-    showAuth(m);
-    form(m).querySelector<HTMLElement>('input')?.focus();
-  }));
-  tabKeys(q('[data-pt-authtabs]'));
-  qa('[data-pt-go="forgot"]').forEach((b) => b.addEventListener('click', () => {
-    showAuth('forgot');
-    const email = val(form('login'), 'id');
-    if (email.includes('@')) q<HTMLInputElement>('[name="email"]', form('forgot')).value = email;
-    form('forgot').querySelector<HTMLElement>('input')?.focus();
-  }));
+  /* ------------------------------------------------------------ password fields (account deletion) */
   qa<HTMLButtonElement>('[data-pw-toggle]').forEach((b) => b.addEventListener('click', () => {
     const input = document.getElementById(b.getAttribute('aria-controls') || '') as HTMLInputElement | null;
     if (!input) return;
@@ -410,75 +384,6 @@ export function initPortal() {
     b.setAttribute('aria-pressed', String(show));
     input.focus();
   }));
-
-  form('login').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const f = form('login');
-    const id = val(f, 'id'), password = String(new FormData(f).get('password') ?? '');
-    const fields: Record<string, string> = {};
-    if (!id) fields.id = 'required';
-    if (!password) fields.password = 'required';
-    if (Object.keys(fields).length) return showErrors(f, fields);
-    busy(f, async () => {
-      const r = await api('login', { id, password });
-      if (r.status === 200) { user = r.data.user; freshAccount = false; f.reset(); clearErrors(f); return afterSignIn(''); }
-      const d = r.data || {};
-      const msg = d.error === 'locked' ? fill(U.locked, { m: Math.max(1, Math.ceil(((d.until || 0) - Date.now()) / 60000)) })
-        : d.error === 'busy' ? U.busy
-        : d.error === 'wrong' ? (d.left > 0 && d.left < 5 ? fill(U.wrongLeft, { n: d.left }) : U.wrong)
-        : U.server;
-      showErrors(f, {}, msg);
-    });
-  });
-
-  form('register').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const f = form('register');
-    const v = { name: val(f, 'name'), username: val(f, 'username').toLowerCase(), email: val(f, 'email'), password: String(new FormData(f).get('password') ?? ''), profession: val(f, 'profession'), country: val(f, 'country'), accept: (f.elements.namedItem('accept') as HTMLInputElement).checked, website: val(f, 'website') };
-    const fields: Record<string, string> = {};
-    if (!NAME.test(v.name)) fields.name = 'name';
-    if (!USERNAME.test(v.username)) fields.username = 'username';
-    if (!EMAIL.test(v.email)) fields.email = 'email';
-    if (v.password.length < 8) fields.password = 'password';
-    if (!v.profession) fields.profession = 'profession';
-    if (!v.country) fields.country = 'country';
-    if (!v.accept) fields.accept = 'accept';
-    if (Object.keys(fields).length) return showErrors(f, fields);
-    busy(f, async () => {
-      const r = await api('register', v);
-      if (r.status === 200) { user = r.data.user; freshAccount = true; f.reset(); track('sign_up', { method: 'portal' }); return afterSignIn(E.welcome); }
-      if (r.data?.fields) return showErrors(f, r.data.fields);
-      showErrors(f, {}, r.data?.error === 'busy' ? U.busy : U.server);
-    });
-  });
-
-  form('forgot').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const f = form('forgot');
-    const email = val(f, 'email');
-    if (!EMAIL.test(email)) return showErrors(f, { email: 'email' });
-    busy(f, async () => {
-      const r = await api('forgot', { email });
-      if (r.status !== 200) return showErrors(f, r.data?.fields || {}, r.data?.fields ? '' : U.server);
-      clearErrors(f);
-      note(r.data.mail === false ? U.forgotNoMail : U.forgotSent, r.data.mail === false ? 'error' : 'ok');
-    });
-  });
-
-  form('reset').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const f = form('reset');
-    const password = String(new FormData(f).get('password') ?? ''), password2 = String(new FormData(f).get('password2') ?? '');
-    if (password.length < 8) return showErrors(f, { password: 'password' });
-    if (password !== password2) { showErrors(f, {}); q('[data-err="password2"]', f).textContent = U.err.password.match; return; }
-    const p = new URLSearchParams(location.search);
-    busy(f, async () => {
-      const r = await api('reset', { u: p.get('u'), t: p.get('reset'), password });
-      if (r.status === 200) { user = r.data.user; freshAccount = false; f.reset(); setUrl({}); return afterSignIn(E.resetDone); }
-      if (r.data?.error === 'link') { setUrl({}); showAuth('forgot', U.resetBad, 'error'); return; }
-      showErrors(f, r.data?.fields || {}, r.data?.fields ? '' : U.server);
-    });
-  });
 
   /* ------------------------------------------------------------ signed-in area */
   q('[data-pt-logout]').addEventListener('click', async () => {
@@ -586,7 +491,7 @@ export function initPortal() {
     if (!confirm(E.confirmDelete)) return;
     busy(f, async () => {
       const r = await api('delete', { password });
-      if (r.status === 200) { user = null; f.reset(); setUrl({}); showAuth('login', U.deleted, 'ok'); scrollToTop(root); return; }
+      if (r.status === 200) { user = null; f.reset(); location.href = `${D.entry}?deleted=1#entry`; return; }
       showErrors(f, r.data?.error === 'wrong' ? { password: 'wrong' } : {}, r.data?.error === 'wrong' ? '' : E.server);
     });
   });

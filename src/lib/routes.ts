@@ -44,7 +44,7 @@ export const pages: Record<PageKey, PageDef> = {
   journeys: { slug: 'healing-journeys', nav: { ar: 'معرض الحالات', en: 'Case gallery' }, built: true, priority: 0.6 },
   education: { slug: 'wound-care-education', nav: { ar: 'التعليم والتدريب', en: 'Education and training' }, built: true, priority: 0.7 },
   /** Course portal for healthcare professionals (1 Dec 2026): sign-in, account, free courses, enrolment requests. */
-  portal: { slug: 'course-portal', nav: { ar: 'بوابة الكورسات', en: 'Course portal' }, built: true, noindex: true, priority: 0.5 },
+  portal: { slug: 'course-portal', nav: { ar: 'الكورسات', en: 'Courses' }, built: true, noindex: true, priority: 0.5 },
   /** Wound-care hub (merged with the former Articles section on 15 Oct 2026): guides by wound type + articles. */
   articles: { slug: 'wound-care', nav: { ar: 'العناية بالجروح', en: 'Wound care' }, built: true, priority: 0.8 },
   homeVisits: { slug: 'home-wound-care', nav: { ar: 'الزيارات المنزلية', en: 'Home visits' }, built: false && flags.homeVisitsPage, priority: 0.8 },
@@ -84,8 +84,9 @@ export const proNav: PageKey[] = ['education', 'portal', 'proVideos', 'abwm', 'c
 export const proLabel: Record<Lang, string> = { ar: 'التعليم والتدريب', en: 'Education and training' };
 /** The education page is the group's hub, so it is not repeated as an item.
  *  6 Dec 2026 (Aissar items 2 + 7): the course catalogue («كل الكورسات») merged into the course portal; the
- *  education page is now the section's entrance (sign in with email and password), so its label is «الدخول». */
-export const proHubLabel: Record<Lang, string> = { ar: 'الدخول', en: 'Sign in' };
+ *  education page is now the section's entrance, named «بوابة التعليم والتدريب» (Aissar, 6 Dec 2026): the only place
+ *  to sign in (email + password) or create an account. The course portal is just «الكورسات» to avoid two portals. */
+export const proHubLabel: Record<Lang, string> = { ar: 'بوابة التعليم والتدريب', en: 'Education portal' };
 export const proItems: PageKey[] = proNav.filter((k) => k !== 'education');
 /** 6 Dec 2026 (Aissar item 7): pages that open only for signed-in healthcare professionals. Signed-out visitors
  *  see a sign-in card (BaseLayout + src/lib/pro-gate.ts). The portal page handles its own sign-in. */

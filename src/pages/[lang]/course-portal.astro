@@ -38,9 +38,9 @@ const helpRef = { lang, page: 'portal', placement: 'help' } as const;
 /* ---------- sign-in / sign-up screens: page language ---------- */
 const L = ar
   ? {
-      title: 'بوابة الكورسات: تسجيل الدخول | سبيرانزا هيلث',
+      title: 'الكورسات | بوابة التعليم والتدريب | سبيرانزا هيلث',
       description: 'بوابة كورسات سبيرانزا هيلث لمقدمي الرعاية الصحية: تسجيل الدخول، والكورسات المجانية، وطلب الكورسات المتقدمة.',
-      h1: 'بوابة الكورسات', loading: 'جارٍ التحميل…', noscript: 'تحتاج البوابة إلى تفعيل JavaScript في المتصفح.',
+      h1: 'الكورسات', loading: 'جارٍ التحميل…', noscript: 'تحتاج البوابة إلى تفعيل JavaScript في المتصفح.',
       brandEyebrow: 'سبيرانزا هيلث', brandTitle: 'بوابة الكورسات للكوادر الصحية',
       brandLead: 'تعلّم العناية بالجروح وفق الدليل العلمي: كورسات مجانية تبدأ بها الآن، وبرامج متقدمة أونلاين أو وجاهيًا.',
       stats: [[String(freeCourses.length), 'كورسًا مجانيًا'], [String(advancedCourses.length), 'كورسات متقدمة'], ['EN', 'لغة الكورسات']],
@@ -59,9 +59,9 @@ const L = ar
       help: 'تحتاج مساعدة في حسابك؟', helpSubject: 'مساعدة في حساب بوابة الكورسات',
     }
   : {
-      title: 'Course Portal: Sign In | Speranza Health',
+      title: 'Courses | Education and Training Portal | Speranza Health',
       description: 'The Speranza Health course portal for healthcare professionals: sign in, free courses and advanced course requests.',
-      h1: 'Course portal', loading: 'Loading…', noscript: 'The portal needs JavaScript to be enabled in your browser.',
+      h1: 'Courses', loading: 'Loading…', noscript: 'The portal needs JavaScript to be enabled in your browser.',
       brandEyebrow: 'Speranza Health', brandTitle: 'The course portal for healthcare professionals',
       brandLead: 'Learn evidence-based wound care: free courses you can start right now, and advanced programmes online or in person.',
       stats: [[String(freeCourses.length), 'free courses'], [String(advancedCourses.length), 'advanced courses'], ['EN', 'course language']],
@@ -200,89 +200,8 @@ const schema = pageGraph({ lang, key: 'portal', type: 'WebPage', title: L.title,
       <p class="pt-status" data-pt-status role="status" aria-live="polite">{L.loading}</p>
       <noscript><p class="soon-note">{L.noscript}</p></noscript>
 
-      <!-- ===================== signed out (page language) ===================== -->
-      <section class="pt-auth" data-pt-auth hidden aria-labelledby="pt-brand-h">
-        <div class="pt-brand">
-          <span class="pt-brand-mark"><img src="/brand/speranza-mark.svg" alt="" width="40" height="40" /></span>
-          <p class="pt-brand-eyebrow">{L.brandEyebrow}</p>
-          <h2 id="pt-brand-h" class="pt-brand-title">{L.brandTitle}</h2>
-          <p class="pt-brand-lead">{L.brandLead}</p>
-          <ul class="pt-brand-stats" role="list">
-            {L.stats.map(([n, t]) => <li><strong dir="ltr">{n}</strong><span>{t}</span></li>)}
-          </ul>
-          <ul class="pt-brand-list" role="list">
-            {L.why.map((x) => <li><PortalIcon name="checkCircle" />{x}</li>)}
-          </ul>
-        </div>
-
-        <div class="pt-auth-panel">
-          <div class="pt-seg" role="tablist" data-pt-authtabs>
-            <button type="button" role="tab" id="pt-t-login" aria-controls="pt-login" aria-selected="true" data-pt-authtab="login">{L.tabLogin}</button>
-            <button type="button" role="tab" id="pt-t-register" aria-controls="pt-register" aria-selected="false" data-pt-authtab="register" tabindex="-1">{L.tabRegister}</button>
-          </div>
-          <p class="pt-msg" data-pt-authmsg hidden></p>
-
-          <form id="pt-login" role="tabpanel" aria-labelledby="pt-t-login" class="pt-form" data-pt-form="login" novalidate>
-            <h3 class="pt-form-title">{L.loginTitle}</h3>
-            <p class="pt-form-sub">{L.loginSub}</p>
-            <div class="field"><label for="pl-id">{L.id}</label><input id="pl-id" name="id" type="text" autocomplete="username" dir="ltr" required autocapitalize="none" spellcheck="false" /><p class="error" data-err="id"></p></div>
-            <div class="field">
-              <div class="pt-label-row"><label for="pl-pw">{L.password}</label><button type="button" class="linkbtn pt-small" data-pt-go="forgot">{L.forgotLink}</button></div>
-              <div class="pw-wrap"><input id="pl-pw" name="password" type="password" autocomplete="current-password" required /><button type="button" class="pw-toggle" data-pw-toggle aria-controls="pl-pw" aria-pressed="false" aria-label={L.showPw} title={L.showPw}><PortalIcon name="eye" class="pw-show" /><PortalIcon name="eyeOff" class="pw-hide" /></button></div>
-              <p class="error" data-err="password"></p>
-            </div>
-            <p class="error" data-err="form" role="alert"></p>
-            <button class="btn btn-primary pt-block" type="submit">{L.loginBtn}</button>
-            <p class="pt-switch">{L.noAccount} <button type="button" class="linkbtn" data-pt-authtab="register">{L.makeOne}</button></p>
-          </form>
-
-          <form id="pt-register" role="tabpanel" aria-labelledby="pt-t-register" class="pt-form" data-pt-form="register" novalidate hidden>
-            <h3 class="pt-form-title">{L.regTitle}</h3>
-            <p class="pt-form-sub">{L.regSub}</p>
-            <div class="field"><label for="pr-name">{L.name}</label><input id="pr-name" name="name" type="text" autocomplete="name" required maxlength="80" /><p class="error" data-err="name"></p></div>
-            <div class="pt-two">
-              <div class="field"><label for="pr-user">{L.username}</label><input id="pr-user" name="username" type="text" autocomplete="username" dir="ltr" required minlength="3" maxlength="24" autocapitalize="none" spellcheck="false" aria-describedby="pr-user-h" /><p class="pt-hint" id="pr-user-h">{L.usernameHint}</p><p class="error" data-err="username"></p></div>
-              <div class="field"><label for="pr-email">{L.email}</label><input id="pr-email" name="email" type="email" autocomplete="email" dir="ltr" required maxlength="120" /><p class="error" data-err="email"></p></div>
-            </div>
-            <div class="field">
-              <label for="pr-pw">{L.newPassword}</label>
-              <div class="pw-wrap"><input id="pr-pw" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" aria-describedby="pr-pw-h" /><button type="button" class="pw-toggle" data-pw-toggle aria-controls="pr-pw" aria-pressed="false" aria-label={L.showPw} title={L.showPw}><PortalIcon name="eye" class="pw-show" /><PortalIcon name="eyeOff" class="pw-hide" /></button></div>
-              <p class="pt-hint" id="pr-pw-h">{L.passwordHint}</p>
-              <p class="error" data-err="password"></p>
-            </div>
-            <div class="pt-two">
-              <div class="field"><label for="pr-prof">{L.profession}</label><select id="pr-prof" name="profession" required><option value="">{L.choose}</option>{Object.entries(professions).map(([k, v]) => <option value={k}>{v[lang]}</option>)}</select><p class="error" data-err="profession"></p></div>
-              <div class="field"><label for="pr-country">{L.country}</label><select id="pr-country" name="country" autocomplete="country" required><option value="">{L.choose}</option><optgroup label={groupLabels.arab}>{arabCountries.map((c) => <option value={c.code}>{c.name}</option>)}</optgroup><optgroup label={groupLabels.all}>{countries.map((c) => <option value={c.code}>{c.name}</option>)}</optgroup></select><p class="error" data-err="country"></p></div>
-            </div>
-            <div class="field"><div class="choice"><input id="pr-accept" name="accept" type="checkbox" value="1" required /><label for="pr-accept">{L.accept} <a href={legal}>{L.acceptLink}</a>{L.acceptTail}</label></div><p class="error" data-err="accept"></p></div>
-            <div class="bk-hp" aria-hidden="true"><label for="pr-website">Website</label><input id="pr-website" name="website" type="text" tabindex="-1" autocomplete="off" /></div>
-            <p class="error" data-err="form" role="alert"></p>
-            <button class="btn btn-primary pt-block" type="submit">{L.registerBtn}</button>
-            <p class="pt-switch">{L.haveAccount} <button type="button" class="linkbtn" data-pt-authtab="login">{L.tabLogin}</button></p>
-          </form>
-
-          <form class="pt-form" data-pt-form="forgot" novalidate hidden aria-labelledby="pt-forgot-h">
-            <h3 class="pt-form-title" id="pt-forgot-h">{L.forgotTitle}</h3>
-            <p class="pt-form-sub">{L.forgotSub}</p>
-            <div class="field"><label for="pf-email">{L.email}</label><input id="pf-email" name="email" type="email" autocomplete="email" dir="ltr" required /><p class="error" data-err="email"></p></div>
-            <p class="error" data-err="form" role="alert"></p>
-            <button class="btn btn-primary pt-block" type="submit">{L.forgotBtn}</button>
-            <p class="pt-switch"><button type="button" class="linkbtn" data-pt-authtab="login">{L.back}</button></p>
-          </form>
-
-          <form class="pt-form" data-pt-form="reset" novalidate hidden aria-labelledby="pt-reset-h">
-            <h3 class="pt-form-title" id="pt-reset-h">{L.resetTitle}</h3>
-            <p class="pt-form-sub">{L.resetSub}</p>
-            <div class="field"><label for="ps-pw">{L.newPassword}</label><div class="pw-wrap"><input id="ps-pw" name="password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="ps-pw-h" /><button type="button" class="pw-toggle" data-pw-toggle aria-controls="ps-pw" aria-pressed="false" aria-label={L.showPw} title={L.showPw}><PortalIcon name="eye" class="pw-show" /><PortalIcon name="eyeOff" class="pw-hide" /></button></div><p class="pt-hint" id="ps-pw-h">{L.passwordHint}</p><p class="error" data-err="password"></p></div>
-            <div class="field"><label for="ps-pw2">{L.confirm}</label><div class="pw-wrap"><input id="ps-pw2" name="password2" type="password" autocomplete="new-password" required /></div><p class="error" data-err="password2"></p></div>
-            <p class="error" data-err="form" role="alert"></p>
-            <button class="btn btn-primary pt-block" type="submit">{L.resetBtn}</button>
-            <p class="pt-switch"><button type="button" class="linkbtn" data-pt-authtab="login">{L.back}</button></p>
-          </form>
-
-          <p class="pt-help"><PortalIcon name="mail" />{L.help} <a href={supportHref(L.helpSubject)} dir="ltr" {...track('email_click', helpRef)}>{support}</a></p>
-        </div>
-      </section>
+      <!-- Signed out: no sign-in here. Sign-in, new accounts and passwords are «بوابة التعليم والتدريب» on the
+           education page (src/components/EduAuth.astro); portal-client.ts sends signed-out visitors there. -->
 
       <!-- ===================== signed in (English) ===================== -->
       <section class="pt-app en-zone" lang="en" dir="ltr" data-pt-dash hidden aria-labelledby="pt-me-name">

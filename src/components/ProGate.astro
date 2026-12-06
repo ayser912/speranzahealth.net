@@ -2,7 +2,8 @@
 /**
  * Sign-in card shown on the Education and training pages to visitors who are not signed in
  * (6 Dec 2026, Aissar item 7). Rendered by BaseLayout on `proGated` pages; logic in src/lib/pro-gate.ts.
- * Sign in = the education page (email + password), which sends the visitor back here afterwards.
+ * 6 Dec 2026 (Aissar): no sign-in or new-account buttons here. One button leads to «بوابة التعليم والتدريب»
+ * (the education page), the only place to sign in or create an account; it brings the visitor back afterwards.
  */
 import type { Lang } from '../config/site';
 import { path, pages, type PageKey } from '../lib/routes';
@@ -12,10 +13,9 @@ interface Props { lang: Lang; pageKey: PageKey }
 const { lang, pageKey } = Astro.props;
 const here = path(lang, pageKey);
 const signIn = `${path(lang, 'education')}?next=${encodeURIComponent(here)}#entry`;
-const register = `${path(lang, 'portal')}?view=register&next=${encodeURIComponent(here)}`;
 const L = lang === 'ar'
-  ? { kicker: 'التعليم والتدريب', h: `«${pages[pageKey].nav.ar}» متاح للكوادر الصحية المسجّلين`, p: 'سجّل الدخول بالبريد الإلكتروني وكلمة السر لتفتح كل أقسام التعليم والتدريب: الكورسات، والفيديوهات التعليمية، والتحضير لامتحان ABWM، ومجتمع العناية بالجروح، وأداة تقارير الجروح. الحساب مجاني.', in: 'تسجيل الدخول', reg: 'أنشئ حسابًا مجانيًا', checking: 'جارٍ التحقق من تسجيل الدخول…', error: 'تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.', retry: 'إعادة المحاولة' }
-  : { kicker: 'Education and training', h: `${pages[pageKey].nav.en} is for signed-in healthcare professionals`, p: 'Sign in with your email and password to open every part of Education and training: the courses, educational videos, ABWM exam preparation, the wound-care community and the wound report tool. The account is free.', in: 'Sign in', reg: 'Create a free account', checking: 'Checking your sign-in…', error: 'Could not reach the server. Check your connection and try again.', retry: 'Try again' };
+  ? { kicker: 'بوابة التعليم والتدريب', h: `«${pages[pageKey].nav.ar}» جزء من بوابة التعليم والتدريب`, p: 'ادخل إلى بوابة التعليم والتدريب لتفتح هذا القسم وكل الأقسام الأخرى: الكورسات، والفيديوهات التعليمية، والتحضير لامتحان ABWM، ومجتمع العناية بالجروح، وأداة تقارير الجروح.', go: 'ادخل إلى بوابة التعليم والتدريب', checking: 'جارٍ التحقق…', error: 'تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.', retry: 'إعادة المحاولة' }
+  : { kicker: 'Education and training portal', h: `${pages[pageKey].nav.en} is part of the Education and training portal`, p: 'Enter the Education and training portal to open this section and every other one: the courses, educational videos, ABWM exam preparation, the wound-care community and the wound report tool.', go: 'Enter the Education and training portal', checking: 'Checking…', error: 'Could not reach the server. Check your connection and try again.', retry: 'Try again' };
 ---
 <section class="pro-gate" data-pro-gate data-api={portalApi} data-state="checking" aria-live="polite">
   <div class="wrap">
@@ -27,8 +27,7 @@ const L = lang === 'ar'
       <p class="pg-p">{L.p}</p>
       <p class="pg-err">{L.error} <button type="button" class="btn btn-secondary" data-pg-retry>{L.retry}</button></p>
       <p class="actions pg-actions">
-        <a class="btn btn-primary" href={signIn}>{L.in}</a>
-        <a class="btn btn-secondary" href={register}>{L.reg}</a>
+        <a class="btn btn-primary" href={signIn}>{L.go}</a>
       </p>
     </div>
   </div>

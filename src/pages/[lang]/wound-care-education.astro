@@ -3,7 +3,8 @@
  * 6 Dec 2026 (Aissar items 2 + 7): this page is now the ENTRANCE of Education and training: sign in with email and
  * password, and every other part of the section opens (courses, educational videos, ABWM preparation, community,
  * wound report tool; see routes `proGated`). The course catalogue (free + advanced) moved into the course portal,
- * where each course opens in its own pop-up. Sign-in logic: src/lib/pro-gate.ts (initEntryForm).
+ * where each course opens in its own pop-up. The sign-in, new-account and password screens are «بوابة التعليم والتدريب»
+ * (src/components/EduAuth.astro): the ONLY place on the site to sign in or create an account.
  *
  * Before 6 Dec 2026: the catalogue of the course portal (restructured 1 Dec 2026, Aissar):
  * FREE courses and ADVANCED paid courses in two separate sections, each leading into the portal
@@ -16,6 +17,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Disclosure from '../../components/Disclosure.astro';
 import ArticleCards from '../../components/ArticleCards.astro';
+import EduAuth from '../../components/EduAuth.astro';
 import PortalIcon from '../../components/PortalIcon.astro';
 import { type Lang } from '../../config/site';
 import TopicIcon from '../../components/TopicIcon.astro';
@@ -24,24 +26,15 @@ import { pageGraph } from '../../lib/schema';
 import { formatDate } from '../../lib/i18n';
 import { track } from '../../lib/links';
 import { articles } from '../../content/articles/index';
-import { freeCourses, advancedCourses, portalApi } from '../../content/portal';
+import { freeCourses, advancedCourses } from '../../content/portal';
 
 export function getStaticPaths() { return langs.map((lang) => ({ params: { lang } })); }
 const lang = Astro.params.lang as Lang;
 const ar = lang === 'ar';
 const updated = '2026-12-06';
 const portal = path(lang, 'portal');
-/** The entrance form (6 Dec 2026): email + password, the same account as the course portal. */
-const E = ar
-  ? { h: 'الدخول إلى التعليم والتدريب', sub: 'سجّل الدخول بالبريد الإلكتروني وكلمة السر لتفتح كل الأقسام.', email: 'البريد الإلكتروني', password: 'كلمة السر', show: 'إظهار كلمة السر', btn: 'تسجيل الدخول', forgot: 'نسيت كلمة السر؟', noAcc: 'ليس لديك حساب؟', reg: 'أنشئ حسابًا مجانيًا',
-      hello: 'أهلًا', inP: 'أنت مسجّل الدخول. كل أقسام التعليم والتدريب مفتوحة لك.', go: 'افتح بوابة الكورسات', out: 'تسجيل الخروج', checking: 'جارٍ التحقق…',
-      opensH: 'ما الذي يُفتح لك بعد الدخول؟', locked: 'يُفتح بعد الدخول', open: 'مفتوح',
-      t: { email: 'اكتب بريدًا إلكترونيًا صحيحًا.', password: 'اكتب كلمة السر.', wait: 'جارٍ تسجيل الدخول…', wrong: 'البريد الإلكتروني أو كلمة السر غير صحيح.', locked: 'تم إيقاف الدخول مؤقتًا بعد عدة محاولات خاطئة. حاول لاحقًا أو استعد كلمة السر.', busy: 'محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.', server: 'حدث خطأ. حاول مرة أخرى بعد قليل.', offline: 'تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.' } }
-  : { h: 'Sign in to Education and training', sub: 'Sign in with your email and password to open every section.', email: 'Email', password: 'Password', show: 'Show password', btn: 'Sign in', forgot: 'Forgot your password?', noAcc: 'No account yet?', reg: 'Create a free account',
-      hello: 'Welcome', inP: 'You are signed in. Every part of Education and training is open to you.', go: 'Open the course portal', out: 'Sign out', checking: 'Checking…',
-      opensH: 'What opens when you sign in', locked: 'Opens after sign-in', open: 'Open',
-      t: { email: 'Enter a valid email address.', password: 'Enter your password.', wait: 'Signing in…', wrong: 'The email or password is not correct.', locked: 'Sign-in is paused after several wrong attempts. Try again later or reset your password.', busy: 'Too many attempts. Please wait a little and try again.', server: 'Something went wrong. Please try again shortly.', offline: 'Could not reach the server. Check your connection and try again.' } };
-
+/** Labels for the list of what the sign-in opens (6 Dec 2026). */
+const E = ar ? { opensH: 'ما الذي يُفتح لك بعد الدخول؟', locked: 'يُفتح بعد الدخول', open: 'مفتوح' } : { opensH: 'What opens when you sign in', locked: 'Opens after sign-in', open: 'Open' };
 const copy = ar
   ? {
       title: 'التعليم والتدريب في العناية بالجروح | أيسر شواقفه CWS®',
@@ -110,30 +103,7 @@ const schema = pageGraph({ lang, key: 'education', type: 'WebPage', title: copy.
       <ul class="chips" role="list">{copy.forWhom.map((x) => <li>{x}</li>)}</ul>
     </header>
 
-    <section id="entry" class="pe-entry" data-pro-entry data-api={portalApi} data-state="checking" data-t={JSON.stringify(E.t)} aria-labelledby="pe-h">
-      <div class="pe-brand">
-        <span class="pe-mark" aria-hidden="true"><PortalIcon name="lock" /></span>
-        <h2 id="pe-h">{E.h}</h2>
-        <p>{E.sub}</p>
-      </div>
-      <div class="pe-box">
-        <p class="pe-checking">{E.checking}</p>
-        <form class="pe-form" novalidate>
-          <div class="field"><label for="pe-email">{E.email}</label><input id="pe-email" name="email" type="email" autocomplete="username" dir="ltr" required autocapitalize="none" spellcheck="false" /></div>
-          <div class="field"><label for="pe-pw">{E.password}</label>
-            <div class="pw-wrap"><input id="pe-pw" name="password" type="password" autocomplete="current-password" required /><button type="button" class="pw-toggle" data-pw-toggle aria-controls="pe-pw" aria-pressed="false" aria-label={E.show} title={E.show}><PortalIcon name="eye" class="pw-show" /><PortalIcon name="eyeOff" class="pw-hide" /></button></div>
-          </div>
-          <p class="pe-msg" data-pe-msg role="status" hidden></p>
-          <button type="submit" class="btn btn-primary pt-block">{E.btn}</button>
-          <p class="pe-links"><a href={`${portal}?view=forgot`}>{E.forgot}</a><span>{E.noAcc} <a href={`${portal}?view=register`} {...track('cta_click', { lang, page: 'education', placement: 'register' })}>{E.reg}</a></span></p>
-        </form>
-        <div class="pe-in">
-          <p class="pe-hello">{E.hello} <strong data-pe-name></strong></p>
-          <p>{E.inP}</p>
-          <p class="actions"><a class="btn btn-primary" href={portal}>{E.go}</a><button type="button" class="btn btn-secondary" data-pe-out>{E.out}</button></p>
-        </div>
-      </div>
-    </section>
+    <EduAuth lang={lang} />
 
     <section aria-labelledby="opens-h">
       <h2 id="opens-h">{E.opensH}</h2>
@@ -176,7 +146,3 @@ const schema = pageGraph({ lang, key: 'education', type: 'WebPage', title: copy.
   </div>
 </BaseLayout>
 
-<script>
-  import { initEntryForm } from '../../lib/pro-gate';
-  initEntryForm();
-</script>
