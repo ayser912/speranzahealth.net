@@ -18,6 +18,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Disclosure from '../../components/Disclosure.astro';
 import ArticleCards from '../../components/ArticleCards.astro';
 import EduAuth from '../../components/EduAuth.astro';
+import SignupClosed from '../../components/SignupClosed.astro';
 import PortalIcon from '../../components/PortalIcon.astro';
 import { type Lang } from '../../config/site';
 import TopicIcon from '../../components/TopicIcon.astro';
@@ -95,6 +96,7 @@ const schema = pageGraph({ lang, key: 'education', type: 'WebPage', title: copy.
 <BaseLayout lang={lang} pageKey="education" title={copy.title} description={copy.description} schema={schema}>
   <div class="wrap">
     <Breadcrumbs lang={lang} pageKey="education" />
+    <SignupClosed lang={lang} class="ea-ticker-top" />
     <header class="page-head prose">
       <h1>{copy.h1}</h1>
       <p class="page-dates">{copy.updated}: <time datetime={updated}>{formatDate(updated, lang)}</time></p>

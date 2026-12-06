@@ -10,6 +10,7 @@ import { contact, type Lang } from '../config/site';
 import { path } from '../lib/routes';
 import { track } from '../lib/links';
 import PortalIcon from './PortalIcon.astro';
+import SignupClosed from './SignupClosed.astro';
 import { freeCourses, advancedCourses, professions, portalApi } from '../content/portal';
 import { countryOptions, arabCodes } from '../content/countries';
 interface Props { lang: Lang }
@@ -150,13 +151,7 @@ const cfg = { api: portalApi, lang, portal: path(lang, 'portal'), ui, labels: { 
           <form id="pt-register" role="tabpanel" aria-labelledby="pt-t-register" class="pt-form" data-pt-form="register" novalidate hidden>
             <h3 class="pt-form-title">{L.regTitle}</h3>
             <p class="pt-form-sub">{L.regSub}</p>
-            <!-- 6 Dec 2026 (Aissar): sign-ups are closed while the portal is developed (server: gallery/lib/portal.js
-                 PORTAL_OPEN). A strip that keeps moving, also under the mouse; still under reduced motion. -->
-            <div class="ea-ticker" role="note" aria-label={ui.closed}>
-              <div class="ea-track" aria-hidden="true">
-                <span>{ui.closed}</span><span>{ui.closed}</span>
-              </div>
-            </div>
+            <SignupClosed lang={lang} />
             <div class="field"><label for="pr-name">{L.name}</label><input id="pr-name" name="name" type="text" autocomplete="name" required maxlength="80" /><p class="error" data-err="name"></p></div>
             <div class="pt-two">
               <div class="field"><label for="pr-user">{L.username}</label><input id="pr-user" name="username" type="text" autocomplete="username" dir="ltr" required minlength="3" maxlength="24" autocapitalize="none" spellcheck="false" aria-describedby="pr-user-h" /><p class="pt-hint" id="pr-user-h">{L.usernameHint}</p><p class="error" data-err="username"></p></div>

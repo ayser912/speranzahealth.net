@@ -860,3 +860,7 @@ html[dir='rtl'] .ea-track { animation-name: ea-scroll-rtl; }
   .ea-track { animation: none; width: auto; white-space: normal; padding-inline: 0.9rem; }
   .ea-track span + span { display: none; }
 }
+.ea-ticker-top { margin: 0.25rem 0 0.5rem; }
+/* education bar: after an arrow click the row stops on a whole item, never on half a label */
+.academy-nav ul { scroll-snap-type: x mandatory; }
+.academy-nav li { scroll-snap-align: start; }
