@@ -137,6 +137,7 @@ export function initEduAuth() {
       const d = r.data || {};
       showErrors(f, {}, d.error === 'locked' ? fill(U.locked, { m: Math.max(1, Math.ceil(((d.until || 0) - Date.now()) / 60000)) })
         : d.error === 'busy' ? U.busy
+        : d.error === 'closed' ? U.closedLogin
         : d.error === 'wrong' ? (d.left > 0 && d.left < 5 ? fill(U.wrongLeft, { n: d.left }) : U.wrong)
         : U.server);
     });
@@ -160,7 +161,7 @@ export function initEduAuth() {
       const r = await api('register', v);
       if (r.status === 200) { f.reset(); track('sign_up', { method: 'education' }); return signedIn(r.data.user, true); }
       if (r.data?.fields) return showErrors(f, r.data.fields);
-      showErrors(f, {}, r.data?.error === 'busy' ? U.busy : U.server);
+      showErrors(f, {}, r.data?.error === 'closed' ? U.closed : r.data?.error === 'busy' ? U.busy : U.server);
     });
   });
 

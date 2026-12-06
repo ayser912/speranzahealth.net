@@ -74,6 +74,8 @@ const ui = ar
       forgotNoMail: `استعادة كلمة السر بالبريد غير متاحة حاليًا. راسلنا على ${support} وسنرسل لك رابطًا لاختيار كلمة سر جديدة.`,
       resetBad: 'رابط إعادة التعيين غير صالح أو انتهت صلاحيته. اطلب رابطًا جديدًا.',
       loggedOut: 'تم تسجيل الخروج.', deleted: 'تم حذف حسابك وبياناته نهائيًا.',
+      closed: `التسجيل غير متاح الآن، نحن في مرحلة تطوير البوابة. شكرًا لاهتمامك، ولأي سؤال تواصل مع فريق العمل بالإيميل: ${support}`,
+      closedLogin: `الدخول غير متاح لهذا الحساب الآن، نحن في مرحلة تطوير البوابة. لأي سؤال تواصل مع فريق العمل بالإيميل: ${support}`,
       err: {
         id: { required: 'اكتب بريدك الإلكتروني.', email: 'اكتب بريدًا إلكترونيًا صحيحًا.' },
         password: { required: 'اكتب كلمة السر.', password: 'كلمة السر 8 أحرف على الأقل.', match: 'كلمتا السر غير متطابقتين.' },
@@ -92,6 +94,8 @@ const ui = ar
       forgotNoMail: `Password reset by email is not available right now. Email ${support} and we will send you a link to choose a new password.`,
       resetBad: 'This reset link is not valid or has expired. Please ask for a new one.',
       loggedOut: 'You are signed out.', deleted: 'Your account and its data have been deleted permanently.',
+      closed: `Sign-up is not available right now: the portal is in development. Thank you for your interest. For any question, email the team at ${support}`,
+      closedLogin: `Sign-in is not available for this account right now: the portal is in development. For any question, email the team at ${support}`,
       err: {
         id: { required: 'Enter your email.', email: 'Enter a valid email address.' },
         password: { required: 'Enter your password.', password: 'The password needs at least 8 characters.', match: 'The passwords do not match.' },
@@ -146,6 +150,13 @@ const cfg = { api: portalApi, lang, portal: path(lang, 'portal'), ui, labels: { 
           <form id="pt-register" role="tabpanel" aria-labelledby="pt-t-register" class="pt-form" data-pt-form="register" novalidate hidden>
             <h3 class="pt-form-title">{L.regTitle}</h3>
             <p class="pt-form-sub">{L.regSub}</p>
+            <!-- 6 Dec 2026 (Aissar): sign-ups are closed while the portal is developed (server: gallery/lib/portal.js
+                 PORTAL_OPEN). A strip that keeps moving, also under the mouse; still under reduced motion. -->
+            <div class="ea-ticker" role="note" aria-label={ui.closed}>
+              <div class="ea-track" aria-hidden="true">
+                <span>{ui.closed}</span><span>{ui.closed}</span>
+              </div>
+            </div>
             <div class="field"><label for="pr-name">{L.name}</label><input id="pr-name" name="name" type="text" autocomplete="name" required maxlength="80" /><p class="error" data-err="name"></p></div>
             <div class="pt-two">
               <div class="field"><label for="pr-user">{L.username}</label><input id="pr-user" name="username" type="text" autocomplete="username" dir="ltr" required minlength="3" maxlength="24" autocapitalize="none" spellcheck="false" aria-describedby="pr-user-h" /><p class="pt-hint" id="pr-user-h">{L.usernameHint}</p><p class="error" data-err="username"></p></div>

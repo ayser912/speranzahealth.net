@@ -313,7 +313,7 @@ async function portalApi(request, seg, method) {
   const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
   const ipHash = A.hashCode('ip', ip).slice(0, 16);
   const [a] = seg;
-  const code = (e) => ({ invalid: 400, wrong: 401, auth: 401, link: 400, locked: 423, busy: 429 }[e] || 400);
+  const code = (e) => ({ invalid: 400, wrong: 401, auth: 401, link: 400, locked: 423, busy: 429, closed: 403 }[e] || 400);
   try {
     if (a === 'status' && method === 'GET') return out({ ok: true, mail: mailConfigured() });
 

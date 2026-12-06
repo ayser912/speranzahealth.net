@@ -848,3 +848,15 @@ html[dir='rtl'] .wr-dlg-step { margin: 0 0 0 auto; }
 .wr-dlg .wr-nav { overflow-y: hidden; }
 /* «Paid» tag readable on the dark pop-up bar */
 .pt-dlg-bar .ed-tag-paid { color: var(--gold-light); border-color: rgba(212, 175, 106, 0.6); background: rgba(212, 175, 106, 0.12); }
+
+/* ---------- Sign-up closed notice (6 Dec 2026, Aissar): a strip that keeps moving, also under the mouse ---------- */
+.ea-ticker { overflow: hidden; margin: 0 0 1.1rem; border-radius: var(--radius-m); background: var(--amber-bg); border: 1px solid #f0d9a8; color: var(--amber-ink); font-weight: 600; font-size: 0.95rem; }
+.ea-track { display: flex; width: max-content; gap: 4rem; padding: 0.65rem 0; white-space: nowrap; animation: ea-scroll 26s linear infinite; }
+.ea-ticker:hover .ea-track { animation-play-state: running; }
+html[dir='rtl'] .ea-track { animation-name: ea-scroll-rtl; }
+@keyframes ea-scroll { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 2rem)); } }
+@keyframes ea-scroll-rtl { from { transform: translateX(0); } to { transform: translateX(calc(50% + 2rem)); } }
+@media (prefers-reduced-motion: reduce) {
+  .ea-track { animation: none; width: auto; white-space: normal; padding-inline: 0.9rem; }
+  .ea-track span + span { display: none; }
+}

@@ -116,7 +116,7 @@ export async function currentUser(req) {
   const s = verifyToken(parseCookies(req).sp);
   if (!s?.p) return null;
   const u = await getUser(s.p);
-  if (!u || (u.sv || 1) !== s.v) return null;
+  if (!u || (u.sv || 1) !== s.v || !accountAllowed(u.email)) return null;
   return u;
 }
 
@@ -130,8 +130,22 @@ async function ipBucket(ipHash) {
 }
 const saveBucket = (ipHash, b) => writeJson(`data/portal/ip/${ipHash}.json`, b).catch(() => {});
 
+/* ---------------- development lock (Aissar, 6 Dec 2026) ----------------
+ * The portal is still being developed: new sign-ups are closed, and only the accounts listed here can sign up,
+ * sign in, stay signed in or get a password-reset email. Other existing accounts are kept, not deleted; they just
+ * cannot sign in until the portal opens. Entries are emailKey() values (SHA-256 of the lower-case email,
+ * base64url), so no address is written in the code. To open the portal for everyone, set PORTAL_OPEN to true.
+ * The site shows the matching notice on the sign-up screen (src/components/EduAuth.astro).
+ */
+const PORTAL_OPEN = false;
+const ALLOWED = new Set([
+  'XW6LvCLNEcsyI-gdPSB53bVCSWHk46HbchdppTURZWY', // Aissar (owner) — preparing the platform and the courses
+]);
+export const accountAllowed = (email) => PORTAL_OPEN || ALLOWED.has(emailKey(email));
+
 /* ---------------- sign up / sign in ---------------- */
 export async function register(body, { ipHash, lang }) {
+  if (!accountAllowed(body.email)) return { error: 'closed' };
   const v = {
     name: clip(body.name, 80), username: normUser(body.username), email: normEmail(body.email),
     password: String(body.password || ''), profession: String(body.profession || ''), country: normCountry(body.country),
@@ -185,6 +199,7 @@ export async function login(body, { ipHash }) {
     bucket.fail.push(Date.now()); await saveBucket(ipHash, bucket);
     return { error: 'wrong' };
   }
+  if (!accountAllowed(u.email)) { await checkPassword(password, await dummyHash); return { error: 'closed' }; }
   if ((u.lockUntil || 0) > Date.now()) return { error: 'locked', until: u.lockUntil };
   if (!(await checkPassword(password, u.pw))) {
     u.fails = (u.fails || 0) + 1;
@@ -216,7 +231,7 @@ export async function forgot(body, { lang }) {
   if (!EMAIL.test(email)) return { error: 'invalid', fields: { email: 'email' } };
   if (!mailConfigured()) return { ok: true, mail: false };
   const u = await findUser(email);
-  if (u && !(u.reset && Date.now() - u.reset.at < 2 * 60000)) {
+  if (u && accountAllowed(u.email) && !(u.reset && Date.now() - u.reset.at < 2 * 60000)) {
     const token = await newReset(u);
     const l = lang === 'en' ? 'en' : 'ar';
     const msg = PM.resetEmail({ lang: l, name: u.name, link: resetLink(u, token, l), minutes: RESET_MIN });
@@ -229,7 +244,7 @@ export async function forgot(body, { lang }) {
 export async function reset(body) {
   const u = await getUser(body.u);
   const token = String(body.t || '');
-  if (!u || !u.reset || u.reset.exp < Date.now() || !safeEqual(resetHash(u.id, token), u.reset.h)) return { error: 'link' };
+  if (!u || !accountAllowed(u.email) || !u.reset || u.reset.exp < Date.now() || !safeEqual(resetHash(u.id, token), u.reset.h)) return { error: 'link' };
   const password = String(body.password || '');
   if (password.length < 8 || password.length > 128) return { error: 'invalid', fields: { password: 'password' } };
   u.pw = await hashPassword(password);
