@@ -7,13 +7,14 @@
  * Views (signed in): tabs home | free | advanced | requests | account, plus sub-views
  * course (a free course page, under "free") and enrol / enrolled (under "advanced").
  */
+import { safeNext } from './pro-gate';
 type Progress = Record<string, { s: string; d?: string }>;
 type Req = { id: string; ref: string; course: string; format: string; audience: string; participants: number; status: string; createdAt: string };
 type User = { name: string; username: string; email: string; profession: string; country: string; lang: string; createdAt: string; progress: Progress; requests: Req[] };
 type Item = { id: string; title: string; desc?: string };
 type Ui = Record<string, any> & { err: Record<string, Record<string, string>> };
 type Data = {
-  api: string; lang: 'ar' | 'en'; here: string; ui: Ui; ue: Ui; free: Item[]; advanced: Item[];
+  api: string; lang: 'ar' | 'en'; here: string; entry: string; ui: Ui; ue: Ui; free: Item[]; advanced: Item[];
   names: { formats: Record<string, string>; audiences: Record<string, string>; professions: Record<string, string>; countries: Record<string, string> };
   labels: { showPw: string; hidePw: string };
 };
@@ -177,7 +178,8 @@ export function initPortal() {
     const tab: Tab = panel === 'course' ? 'free' : panel === 'enrol' || panel === 'enrolled' ? 'advanced' : panel;
     selectTab(q('[data-pt-maintabs]'), 'data-pt-tab', tab);
     panels.forEach((p) => { p.hidden = p.dataset.ptPanel !== panel; });
-    courses.forEach((c) => { c.hidden = panel !== 'course' || c.dataset.ptCourse !== courseId; });
+    if (panel !== 'course') { if (courseDlg?.open) courseDlg.close(); }
+    if (advDlg?.open && panel !== 'advanced') advDlg.close();
     render();
   }
   function openTab(tab: Tab, push = false) {
@@ -186,13 +188,38 @@ export function initPortal() {
     say('');
     focusHeading(q(`[data-pt-panel="${tab}"]`), app);
   }
+  /** 6 Dec 2026 (Aissar item 2): every course opens in its own pop-up over the course list. */
+  const courseDlg = q<HTMLDialogElement>('[data-pt-coursedlg]');
+  const advDlg = q<HTMLDialogElement>('[data-pt-advdlg]');
+  function openDialog(dlg: HTMLDialogElement, attr: string, id: string) {
+    qa(`[${attr}]`, dlg).forEach((a) => { a.hidden = a.getAttribute(attr) !== id; });
+    if (!dlg.open) { if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', ''); }
+    dlg.querySelector<HTMLElement>('.pt-dlg-body')?.scrollTo(0, 0);
+    dlg.querySelector<HTMLElement>(`[${attr}="${id}"] h2, [${attr}="${id}"] h3`)?.focus?.();
+  }
+  [courseDlg, advDlg].forEach((dlg) => {
+    if (!dlg) return;
+    dlg.querySelector('[data-pt-dlgclose]')?.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => {
+      const p = new URLSearchParams(location.search);
+      if (dlg === courseDlg && p.get('course')) setUrl({ tab: 'free' });
+      if (dlg === advDlg && p.get('course')) setUrl({ tab: 'advanced' });
+    });
+  });
+  function openAdvanced(id: string, push = false) {
+    if (!D.advanced.some((c) => c.id === id)) return openTab('advanced');
+    setUrl({ tab: 'advanced', course: id }, push);
+    if (!advDlg?.open) showPanel('advanced');
+    openDialog(advDlg, 'data-pt-advcourse', id);
+  }
   function openCourse(id: string, push = false) {
     const art = courses.find((c) => c.dataset.ptCourse === id);
     if (!art) return openTab('free');
     setUrl({ course: id }, push);
     if (!user) return showAuth('login', fill(U.signedOutCourse, { c: titleOf(D.free, id) }));
-    showPanel('course', id);
-    focusHeading(art, app);
+    if (!courseDlg.open) showPanel('free');
+    openDialog(courseDlg, 'data-pt-course', id);
     if (!user.progress[id]) {
       user.progress[id] = { s: new Date().toISOString() };
       render();
@@ -331,16 +358,27 @@ export function initPortal() {
     const enrol = p.get('enrol');
     if (!user) {
       const msg = course ? fill(U.signedOutCourse, { c: titleOf(D.free, course) }) : enrol ? fill(U.signedOutEnrol, { c: titleOf(D.advanced, enrol) }) : '';
-      return showAuth(p.get('view') === 'register' ? 'register' : 'login', msg);
+      const view = p.get('view');
+      /* 6 Dec 2026 (Aissar item 7): signing in happens at the Education and training entrance (email + password);
+         the portal keeps only account creation and the password screens. */
+      if (view !== 'register' && view !== 'forgot') {
+        location.replace(`${D.entry}?next=${encodeURIComponent(location.pathname + location.search)}#entry`);
+        return;
+      }
+      return showAuth(view === 'register' ? 'register' : 'forgot', msg);
     }
     if (course && D.free.some((c) => c.id === course)) return openCourse(course);
+    if (course && D.advanced.some((c) => c.id === course)) return openAdvanced(course);
     if (enrol !== null) return openEnrol(enrol);
     const tab = p.get('tab') as Tab;
     showPanel(TABS.includes(tab) ? tab : 'home');
   }
   function afterSignIn(msg: string) {
     const p = new URLSearchParams(location.search);
+    const next = p.get('next');
+    if (safeNext(next)) { location.href = safeNext(next); return; }
     p.delete('view');
+    p.delete('next');
     setUrl(Object.fromEntries(p));
     route();
     say(msg, 'ok', true);
@@ -446,21 +484,20 @@ export function initPortal() {
   q('[data-pt-logout]').addEventListener('click', async () => {
     try { await api('logout', {}); } catch { /* the cookie expires anyway */ }
     user = null;
-    setUrl({});
-    showAuth('login', U.loggedOut, 'ok');
-    say('');
-    scrollToTop(root);
+    location.href = D.entry;
   });
   qa('[data-pt-tab]').forEach((b) => b.addEventListener('click', () => openTab(b.dataset.ptTab as Tab)));
   tabKeys(q('[data-pt-maintabs]'), true);
   root.addEventListener('click', (e) => {
-    const a = (e.target as Element).closest<HTMLAnchorElement>('[data-pt-open], [data-pt-tablink], [data-pt-enrol]');
+    const a = (e.target as Element).closest<HTMLAnchorElement>('[data-pt-open], [data-pt-tablink], [data-pt-enrol], [data-pt-adv], a[href^="#adv-"]');
     if (!a || !root.contains(a) || (e as MouseEvent).ctrlKey || (e as MouseEvent).metaKey) return;
     e.preventDefault();
     say('');
     if (a.dataset.ptOpen) return openCourse(a.dataset.ptOpen, true);
+    if (a.dataset.ptAdv) return openAdvanced(a.dataset.ptAdv, true);
+    if (a.getAttribute('href')?.startsWith('#adv-')) return openAdvanced(a.getAttribute('href')!.slice(5), true);
     if (a.dataset.ptTablink) return openTab(a.dataset.ptTablink as Tab, true);
-    if (a.dataset.ptEnrol) { setUrl({ enrol: a.dataset.ptEnrol }, true); return openEnrol(a.dataset.ptEnrol); }
+    if (a.dataset.ptEnrol) { if (advDlg?.open) advDlg.close(); setUrl({ enrol: a.dataset.ptEnrol }, true); return openEnrol(a.dataset.ptEnrol); }
   });
   q('[data-pt-filters]').addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLButtonElement>('[data-filter]');

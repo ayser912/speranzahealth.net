@@ -82,9 +82,14 @@ export const careLabel: Record<Lang, string> = { ar: 'العناية بالجر�
 export const proNav: PageKey[] = ['education', 'portal', 'proVideos', 'abwm', 'courses', 'community', 'reportTool'];
 /** 1 Dec 2026 (Aissar): one section named «التعليم والتدريب» for everything for healthcare professionals. */
 export const proLabel: Record<Lang, string> = { ar: 'التعليم والتدريب', en: 'Education and training' };
-/** The catalogue (education page) is the group's hub, so it is not repeated as an item. */
-export const proHubLabel: Record<Lang, string> = { ar: 'كل الكورسات', en: 'All courses' };
+/** The education page is the group's hub, so it is not repeated as an item.
+ *  6 Dec 2026 (Aissar items 2 + 7): the course catalogue («كل الكورسات») merged into the course portal; the
+ *  education page is now the section's entrance (sign in with email and password), so its label is «الدخول». */
+export const proHubLabel: Record<Lang, string> = { ar: 'الدخول', en: 'Sign in' };
 export const proItems: PageKey[] = proNav.filter((k) => k !== 'education');
+/** 6 Dec 2026 (Aissar item 7): pages that open only for signed-in healthcare professionals. Signed-out visitors
+ *  see a sign-in card (BaseLayout + src/lib/pro-gate.ts). The portal page handles its own sign-in. */
+export const proGated: PageKey[] = ['proVideos', 'abwm', 'courses', 'community', 'reportTool'];
 /** Label of a page inside a menu group: the short `menu` label when there is one. */
 export const menuLabel = (k: PageKey, lang: Lang) => pages[k].menu?.[lang] ?? pages[k].nav[lang];
 

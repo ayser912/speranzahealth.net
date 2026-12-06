@@ -20,8 +20,10 @@ export function getStaticPaths() { return langs.map((lang) => ({ params: { lang 
 const lang = Astro.params.lang as Lang;
 const ar = lang === 'ar';
 /** 1 Dec 2026: the advanced paid courses live in the course portal (Education page, #advanced). */
-const courseHref = isPublic('courses') ? path(lang, 'courses') : `${path(lang, 'education')}#advanced`;
+const courseHref = isPublic('courses') ? path(lang, 'courses') : `${path(lang, 'portal')}?tab=advanced`;
 const list = videos.filter((v) => v.audience === 'professionals');
+/** 6 Dec 2026 (Aissar item 3): this line is in English only, on the Arabic page too (rendered left-to-right). */
+const learnWith = `Learn with ${person.name.en}, CWS®, or one of our certified wound specialists`;
 const copy = {
   ar: {
     title: 'فيديوهات تعليمية للكوادر الصحية في العناية بالجروح | سبيرانزا',
@@ -32,7 +34,7 @@ const copy = {
     book: 'احجز الكورس المحترف الآن',
     abwm: 'التحضير لامتحان ABWM',
     pitch: [
-      ['award', `تعلّم مع ${person.name.ar}، أخصائي جروح معتمد من البورد الأمريكي CWS®`],
+      ['award', learnWith],
       ['shield', 'محتوى مبني على الإرشادات الدولية في العناية بالجروح'],
       ['globe', 'بالعربية أو الإنجليزية، أونلاين أو وجاهيًا، من أي مكان في العالم'],
     ],
@@ -55,7 +57,7 @@ const copy = {
     book: 'Book the professional course now',
     abwm: 'ABWM exam preparation',
     pitch: [
-      ['award', `Learn with ${person.name.en}, American Board–Certified Wound Specialist (CWS®)`],
+      ['award', learnWith],
       ['shield', 'Content based on international wound-care guidelines'],
       ['globe', 'In Arabic or English, online or in person, from anywhere in the world'],
     ],
@@ -95,13 +97,13 @@ const schema = pageGraph({ lang, key: 'proVideos', type: 'CollectionPage', title
     </header>
 
     <ul class="ap-facts pro-pitch" role="list">
-      {copy.pitch.map(([icon, text]) => <li><span aria-hidden="true"><TopicIcon name={icon} /></span>{text}</li>)}
+      {copy.pitch.map(([icon, text]) => <li><span aria-hidden="true"><TopicIcon name={icon} /></span>{text === learnWith ? <span lang="en" dir="ltr">{text}</span> : text}</li>)}
     </ul>
 
     <section aria-labelledby="lib-h">
       <div class="section-head"><h2 id="lib-h">{copy.libH}</h2></div>
       <p class="prose">{copy.libP}</p>
-      <VideoLibrary lang={lang} id="prv" topics={proTopics} videos={list} emptyCta={{ label: copy.book, href: courseHref }} />
+      <VideoLibrary lang={lang} id="prv" topics={proTopics} videos={list} emptyCta={{ label: copy.book, href: courseHref }} popup />
     </section>
 
     <section class="cta-band" aria-labelledby="band-h">

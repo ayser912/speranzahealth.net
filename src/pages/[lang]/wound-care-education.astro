@@ -1,6 +1,11 @@
 ---
 /**
- * Education and training = the catalogue of the course portal (restructured 1 Dec 2026, Aissar):
+ * 6 Dec 2026 (Aissar items 2 + 7): this page is now the ENTRANCE of Education and training: sign in with email and
+ * password, and every other part of the section opens (courses, educational videos, ABWM preparation, community,
+ * wound report tool; see routes `proGated`). The course catalogue (free + advanced) moved into the course portal,
+ * where each course opens in its own pop-up. Sign-in logic: src/lib/pro-gate.ts (initEntryForm).
+ *
+ * Before 6 Dec 2026: the catalogue of the course portal (restructured 1 Dec 2026, Aissar):
  * FREE courses and ADVANCED paid courses in two separate sections, each leading into the portal
  * (/…/course-portal/: sign-in, free course viewer, enrolment requests). Course data: src/content/portal.ts.
  * Language rule (Aissar, 1 Dec 2026): the courses are ENGLISH ONLY. The two course sections are an English,
@@ -11,7 +16,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Disclosure from '../../components/Disclosure.astro';
 import ArticleCards from '../../components/ArticleCards.astro';
-import AdvancedCourseCard from '../../components/AdvancedCourseCard.astro';
+import PortalIcon from '../../components/PortalIcon.astro';
 import { type Lang } from '../../config/site';
 import TopicIcon from '../../components/TopicIcon.astro';
 import { path, langs, isPublic, pages } from '../../lib/routes';
@@ -19,29 +24,38 @@ import { pageGraph } from '../../lib/schema';
 import { formatDate } from '../../lib/i18n';
 import { track } from '../../lib/links';
 import { articles } from '../../content/articles/index';
-import { freeCourses, advancedCourses, formats, audiences } from '../../content/portal';
+import { freeCourses, advancedCourses, portalApi } from '../../content/portal';
 
 export function getStaticPaths() { return langs.map((lang) => ({ params: { lang } })); }
 const lang = Astro.params.lang as Lang;
 const ar = lang === 'ar';
-const updated = '2026-12-01';
+const updated = '2026-12-06';
 const portal = path(lang, 'portal');
-const n2 = (i: number) => String(i + 1).padStart(2, '0');
+/** The entrance form (6 Dec 2026): email + password, the same account as the course portal. */
+const E = ar
+  ? { h: 'الدخول إلى التعليم والتدريب', sub: 'سجّل الدخول بالبريد الإلكتروني وكلمة السر لتفتح كل الأقسام.', email: 'البريد الإلكتروني', password: 'كلمة السر', show: 'إظهار كلمة السر', btn: 'تسجيل الدخول', forgot: 'نسيت كلمة السر؟', noAcc: 'ليس لديك حساب؟', reg: 'أنشئ حسابًا مجانيًا',
+      hello: 'أهلًا', inP: 'أنت مسجّل الدخول. كل أقسام التعليم والتدريب مفتوحة لك.', go: 'افتح بوابة الكورسات', out: 'تسجيل الخروج', checking: 'جارٍ التحقق…',
+      opensH: 'ما الذي يُفتح لك بعد الدخول؟', locked: 'يُفتح بعد الدخول', open: 'مفتوح',
+      t: { email: 'اكتب بريدًا إلكترونيًا صحيحًا.', password: 'اكتب كلمة السر.', wait: 'جارٍ تسجيل الدخول…', wrong: 'البريد الإلكتروني أو كلمة السر غير صحيح.', locked: 'تم إيقاف الدخول مؤقتًا بعد عدة محاولات خاطئة. حاول لاحقًا أو استعد كلمة السر.', busy: 'محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.', server: 'حدث خطأ. حاول مرة أخرى بعد قليل.', offline: 'تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.' } }
+  : { h: 'Sign in to Education and training', sub: 'Sign in with your email and password to open every section.', email: 'Email', password: 'Password', show: 'Show password', btn: 'Sign in', forgot: 'Forgot your password?', noAcc: 'No account yet?', reg: 'Create a free account',
+      hello: 'Welcome', inP: 'You are signed in. Every part of Education and training is open to you.', go: 'Open the course portal', out: 'Sign out', checking: 'Checking…',
+      opensH: 'What opens when you sign in', locked: 'Opens after sign-in', open: 'Open',
+      t: { email: 'Enter a valid email address.', password: 'Enter your password.', wait: 'Signing in…', wrong: 'The email or password is not correct.', locked: 'Sign-in is paused after several wrong attempts. Try again later or reset your password.', busy: 'Too many attempts. Please wait a little and try again.', server: 'Something went wrong. Please try again shortly.', offline: 'Could not reach the server. Check your connection and try again.' } };
 
 const copy = ar
   ? {
       title: 'التعليم والتدريب في العناية بالجروح | أيسر شواقفه CWS®',
-      description: 'بوابة كورسات باللغة الإنجليزية للأطباء والممرضين والصيادلة وأخصائيي العلاج الطبيعي: 14 كورسًا مجانيًا، وكورسات متقدمة مدفوعة أونلاين أو وجاهيًا.',
+      description: 'التعليم والتدريب في العناية بالجروح للكوادر الصحية: حساب مجاني يفتح الكورسات المجانية والمتقدمة والفيديوهات التعليمية وأداة تقارير الجروح.',
       h1: 'التعليم والتدريب في العناية بالجروح',
-      lead: 'بوابة كورسات سبيرانزا لمقدمي الرعاية الصحية في أي مكان في العالم: ابدأ بالكورسات المجانية بعد إنشاء حساب، ثم تقدّم إلى الكورسات المتقدمة المدفوعة، أونلاين مسجّلة أو حسب الطلب أونلاين مباشرة ووجاهيًا.',
+      lead: 'قسم سبيرانزا لمقدمي الرعاية الصحية في أي مكان في العالم: حساب واحد مجاني بالبريد الإلكتروني وكلمة السر يفتح لك الكورسات المجانية والمتقدمة، والفيديوهات التعليمية، والتحضير لامتحان ABWM، ومجتمع العناية بالجروح، وأداة تقارير الجروح.',
       langNote: 'جميع الكورسات باللغة الإنجليزية.',
       register: 'أنشئ حسابًا مجانيًا', login: 'تسجيل الدخول',
       forWhom: ['الأطباء', 'الممرضون', 'الصيادلة', 'أخصائيو العلاج الطبيعي', 'طلبة المهن الصحية', 'الشركات والمستشفيات'],
       updated: 'آخر تحديث',
-      stepsH: 'كيف تعمل البوابة؟',
+      stepsH: 'كيف يعمل القسم؟',
       steps: [
-        ['أنشئ حسابك', 'بالاسم والبريد الإلكتروني وكلمة سر، وتدخل بعدها بالبريد أو اسم المستخدم.'],
-        ['ابدأ مجانًا', 'افتح الكورسات المجانية وحدّد ما أكملته منها.'],
+        ['أنشئ حسابك', 'بالاسم والبريد الإلكتروني وكلمة سر، ثم ادخل بالبريد الإلكتروني وكلمة السر.'],
+        ['تُفتح لك كل الأقسام', 'الكورسات والفيديوهات التعليمية والتحضير لامتحان ABWM والمجتمع وأداة تقارير الجروح.'],
         ['اطلب كورسًا متقدمًا', 'اختر الكورس وطريقة الحضور ولمن هو التدريب.'],
         ['نؤكد معك التفاصيل', 'يتواصل معك الفريق لتأكيد السعر والموعد، وتتابع حالة طلبك في البوابة.'],
       ],
@@ -53,17 +67,17 @@ const copy = ar
     }
   : {
       title: 'Wound-Care Education and Training | Aissar Shawaqfeh, CWS®',
-      description: 'A course portal for physicians, nurses, pharmacists and physiotherapists: 14 free wound-care courses and advanced paid courses online or in person.',
+      description: 'Wound-care education for healthcare professionals: one free account opens free and advanced courses, educational videos and the wound report tool.',
       h1: 'Wound-care education and training',
-      lead: 'The Speranza course portal for healthcare professionals anywhere in the world: start with the free courses once you create an account, then move on to the advanced paid courses, recorded online or on request live online and in person.',
+      lead: 'The Speranza section for healthcare professionals anywhere in the world: one free account with your email and password opens the free and advanced courses, educational videos, ABWM exam preparation, the wound-care community and the wound report tool.',
       langNote: 'All courses are taught in English.',
       register: 'Create a free account', login: 'Sign in',
       forWhom: ['Physicians', 'Nurses', 'Pharmacists', 'Physiotherapists', 'Health-professions students', 'Companies and hospitals'],
       updated: 'Last updated',
-      stepsH: 'How the portal works',
+      stepsH: 'How it works',
       steps: [
-        ['Create your account', 'With your name, email and a password; afterwards sign in with your email or username.'],
-        ['Start for free', 'Open the free courses and mark the ones you finish.'],
+        ['Create your account', 'With your name, email and a password, then sign in with your email and password.'],
+        ['Every section opens', 'The courses, educational videos, ABWM preparation, the community and the wound report tool.'],
         ['Request an advanced course', 'Choose the course, the format and who the training is for.'],
         ['We confirm the details', 'The team contacts you to confirm the price and dates, and you follow the status in the portal.'],
       ],
@@ -73,25 +87,15 @@ const copy = ar
       prosH: 'For healthcare professionals on Speranza',
       readH: 'Articles to start with',
     };
-/** The course sections are English on every page (see the header comment). */
-const C = {
-  jumpFree: 'Free courses', jumpAdv: 'Advanced paid courses', freeBadge: 'Free', advBadge: 'Paid',
-  freeH: 'Free courses',
-  freeP: 'Short courses, completely free for every healthcare professional. Create a free account to open them in the portal and keep track of your progress.',
-  start: 'Start the course',
-  advH: 'Advanced paid courses',
-  advP: 'In-depth programmes for healthcare professionals, companies and hospitals. Choose the format that suits you and send an enrolment request from the portal; the Speranza team then confirms the price and dates with you. Nothing is paid on the website.',
-  waysH: 'Formats',
-  groupNote: 'On-request courses are available to individuals, groups of healthcare professionals, companies and hospitals. Group training is arranged in advance with the Speranza team before the dates and price are confirmed.',
-  audienceH: 'Who are the advanced courses for?',
-};
-const formatIcon = { recorded: 'reel', live: 'globe', onsite: 'pin' } as const;
 /** Professionals' section (23 Nov 2026). Hidden pages (src/config/launch.ts) drop out automatically. */
-const prosP = ar
-  ? { proVideos: 'مكتبة فيديوهات تعليمية حسب الموضوع.', abwm: 'أهمية شهادة البورد الأمريكي للجروح، ومن يحق له التقدّم، والتسجيل في برنامج التحضير.', courses: 'الدورات المتاحة ومدتها وسعرها، أونلاين أو وجاهيًا.', community: 'مساحة مهنية لتبادل المعرفة والحالات بعد إخفاء هويتها، مع شروط الانتساب.', reportTool: 'أنشئ تقرير تقييم جرح منظّمًا وجاهزًا للطباعة خلال دقائق.' }
-  : { proVideos: 'A library of educational videos by topic.', abwm: 'Why the American Board wound certification matters, who can apply, and the preparation programme.', courses: 'Available courses with duration, price and format, online or in person.', community: 'A professional space to share knowledge and de-identified cases, with membership terms.', reportTool: 'Create a structured, print-ready wound assessment report in minutes.' };
-const prosIcons = { proVideos: 'play', abwm: 'award', courses: 'award', community: 'team', reportTool: 'doc' } as const;
-const prosLinks = (['proVideos', 'abwm', 'courses', 'community', 'reportTool'] as const).filter((k) => isPublic(k));
+/** Everything the sign-in opens (6 Dec 2026). Hidden pages (src/config/launch.ts) drop out automatically. */
+const opens = ([
+  { k: 'portal', icon: 'layers', p: ar ? `${freeCourses.length} كورسًا مجانيًا و${advancedCourses.length} كورسات متقدمة، كل كورس في نافذة خاصة به، مع متابعة تقدّمك وطلبات التسجيل.` : `${freeCourses.length} free and ${advancedCourses.length} advanced courses, each in its own pop-up, with your progress and enrolment requests.` },
+  { k: 'proVideos', icon: 'play', p: ar ? 'مكتبة فيديوهات تعليمية حسب الموضوع، تُفتح في نافذة منبثقة.' : 'A library of educational videos by topic, opening in a pop-up.' },
+  { k: 'abwm', icon: 'award', p: ar ? 'أهمية شهادة البورد الأمريكي للجروح، ومن يحق له التقدّم، والتسجيل في برنامج التحضير.' : 'Why the American Board wound certification matters, who can apply, and the preparation programme.' },
+  { k: 'community', icon: 'team', p: ar ? 'مساحة مهنية لتبادل المعرفة والحالات بعد إخفاء هويتها، مع شروط الانتساب.' : 'A professional space to share knowledge and de-identified cases, with membership terms.' },
+  { k: 'reportTool', icon: 'doc', p: ar ? 'تقرير تقييم جرح منظّم خطوة بخطوة في نافذة واحدة، جاهز للطباعة.' : 'A structured wound assessment report, step by step in one window, ready to print.' },
+] as const).filter((o) => isPublic(o.k));
 const starter = articles.filter((a) => ['how-to-measure-a-wound', 'wound-infection-warning-signs', 'lab-tests-and-imaging-for-wounds'].includes(a.slug));
 const schema = pageGraph({ lang, key: 'education', type: 'WebPage', title: copy.title, description: copy.description, dateModified: updated, aboutTopic: ar ? 'كورسات العناية بالجروح للكوادر الصحية' : 'Wound-care courses for healthcare professionals' });
 ---
@@ -104,64 +108,46 @@ const schema = pageGraph({ lang, key: 'education', type: 'WebPage', title: copy.
       <p class="lead">{copy.lead}</p>
       <p class="pt-langnote">{copy.langNote}</p>
       <ul class="chips" role="list">{copy.forWhom.map((x) => <li>{x}</li>)}</ul>
-      <div class="actions">
-        <a class="btn btn-primary" href={`${portal}?view=register`} {...track('cta_click', { lang, page: 'education', placement: 'register' })}>{copy.register}</a>
-        <a class="btn btn-secondary" href={portal} {...track('cta_click', { lang, page: 'education', placement: 'login' })}>{copy.login}</a>
-      </div>
     </header>
 
-    <div class="en-zone" lang="en" dir="ltr">
-      <nav class="ed-jump" aria-label="Course sections">
-        <a href="#free"><span class="ed-tag ed-tag-free">{C.freeBadge}</span>{C.jumpFree} <span class="muted">({freeCourses.length})</span></a>
-        <a href="#advanced"><span class="ed-tag ed-tag-paid">{C.advBadge}</span>{C.jumpAdv} <span class="muted">({advancedCourses.length})</span></a>
-      </nav>
-
-      <section id="free" class="ed-section ed-free" aria-labelledby="free-h">
-        <div class="ed-head">
-          <span class="ed-tag ed-tag-free">{C.freeBadge}</span>
-          <h2 id="free-h">{C.freeH}</h2>
-          <p>{C.freeP}</p>
+    <section id="entry" class="pe-entry" data-pro-entry data-api={portalApi} data-state="checking" data-t={JSON.stringify(E.t)} aria-labelledby="pe-h">
+      <div class="pe-brand">
+        <span class="pe-mark" aria-hidden="true"><PortalIcon name="lock" /></span>
+        <h2 id="pe-h">{E.h}</h2>
+        <p>{E.sub}</p>
+      </div>
+      <div class="pe-box">
+        <p class="pe-checking">{E.checking}</p>
+        <form class="pe-form" novalidate>
+          <div class="field"><label for="pe-email">{E.email}</label><input id="pe-email" name="email" type="email" autocomplete="username" dir="ltr" required autocapitalize="none" spellcheck="false" /></div>
+          <div class="field"><label for="pe-pw">{E.password}</label>
+            <div class="pw-wrap"><input id="pe-pw" name="password" type="password" autocomplete="current-password" required /><button type="button" class="pw-toggle" data-pw-toggle aria-controls="pe-pw" aria-pressed="false" aria-label={E.show} title={E.show}><PortalIcon name="eye" class="pw-show" /><PortalIcon name="eyeOff" class="pw-hide" /></button></div>
+          </div>
+          <p class="pe-msg" data-pe-msg role="status" hidden></p>
+          <button type="submit" class="btn btn-primary pt-block">{E.btn}</button>
+          <p class="pe-links"><a href={`${portal}?view=forgot`}>{E.forgot}</a><span>{E.noAcc} <a href={`${portal}?view=register`} {...track('cta_click', { lang, page: 'education', placement: 'register' })}>{E.reg}</a></span></p>
+        </form>
+        <div class="pe-in">
+          <p class="pe-hello">{E.hello} <strong data-pe-name></strong></p>
+          <p>{E.inP}</p>
+          <p class="actions"><a class="btn btn-primary" href={portal}>{E.go}</a><button type="button" class="btn btn-secondary" data-pe-out>{E.out}</button></p>
         </div>
-        <ol class="free-grid" role="list">
-          {freeCourses.map((c, i) => (
-            <li class="free-card">
-              <span class="free-num" aria-hidden="true">{n2(i)}</span>
-              <h3><a href={`${portal}?course=${c.id}`}>{c.title}</a></h3>
-              <p>{c.desc}</p>
-              <span class="free-go" aria-hidden="true">{C.start}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+      </div>
+    </section>
 
-      <section id="advanced" class="ed-section ed-adv" aria-labelledby="adv-h">
-        <div class="ed-head">
-          <span class="ed-tag ed-tag-paid">{C.advBadge}</span>
-          <h2 id="adv-h">{C.advH}</h2>
-          <p>{C.advP}</p>
-        </div>
-
-        <h3 class="ed-sub">{C.waysH}</h3>
-        <ul class="ways" role="list">
-          {(Object.keys(formats) as Array<keyof typeof formats>).map((k) => (
-            <li>
-              <span class="vlib-icon" aria-hidden="true"><TopicIcon name={formatIcon[k]} /></span>
-              <strong>{formats[k].title.en}</strong>
-              <span>{formats[k].desc}</span>
-            </li>
-          ))}
-        </ul>
-        <p class="soon-note">{C.groupNote}</p>
-        <h3 class="ed-sub">{C.audienceH}</h3>
-        <ul class="chips" role="list">{Object.values(audiences).map((a) => <li>{a.en}</li>)}</ul>
-
-        <div class="adv-list">
-          {advancedCourses.map((c, i) => <AdvancedCourseCard course={c} num={i + 1} href={`${portal}?enrol=${c.id}`} />)}
-        </div>
-      </section>
-    </div>
-
-    <p class="actions"><a class="btn btn-primary" href={`${portal}?view=register`} {...track('cta_click', { lang, page: 'education', placement: 'after-courses' })}>{copy.register}</a></p>
+    <section aria-labelledby="opens-h">
+      <h2 id="opens-h">{E.opensH}</h2>
+      <ul class="pro-links pe-opens" role="list">
+        {opens.map((o) => (
+          <li>
+            <span class="vlib-icon" aria-hidden="true"><TopicIcon name={o.icon} /></span>
+            <h3><a href={path(lang, o.k)}>{pages[o.k].nav[lang]}</a></h3>
+            <p>{o.p}</p>
+            <span class="pe-state"><PortalIcon name="lock" /><span class="pe-st-lock">{E.locked}</span><span class="pe-st-open">{E.open}</span></span>
+          </li>
+        ))}
+      </ul>
+    </section>
 
     <section aria-labelledby="steps-h">
       <h2 id="steps-h">{copy.stepsH}</h2>
@@ -179,21 +165,6 @@ const schema = pageGraph({ lang, key: 'education', type: 'WebPage', title: copy.
       </p>
     </section>
 
-    {prosLinks.length > 0 && (
-      <section aria-labelledby="pros-h">
-        <h2 id="pros-h">{copy.prosH}</h2>
-        <ul class="pro-links" role="list">
-          {prosLinks.map((k) => (
-            <li>
-              <span class="vlib-icon" aria-hidden="true"><TopicIcon name={prosIcons[k]} /></span>
-              <h3><a href={path(lang, k)}>{pages[k].nav[lang]}</a></h3>
-              <p>{prosP[k]}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
-
     {starter.length > 0 && (
       <section aria-labelledby="read-h">
         <h2 id="read-h">{copy.readH}</h2>
@@ -204,3 +175,8 @@ const schema = pageGraph({ lang, key: 'education', type: 'WebPage', title: copy.
     <Disclosure lang={lang} />
   </div>
 </BaseLayout>
+
+<script>
+  import { initEntryForm } from '../../lib/pro-gate';
+  initEntryForm();
+</script>

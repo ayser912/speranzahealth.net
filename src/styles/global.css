@@ -140,15 +140,20 @@ strong { font-weight: 600; }
 .brand { display: flex; align-items: center; text-decoration: none; color: var(--ink); margin-inline-end: auto; padding-block: 0.45rem; border-radius: var(--radius-s); }
 .brand:hover { color: var(--ink); }
 .brand-logo { display: block; height: 2.55rem; width: auto; max-width: 100%; }
-/* language switch (30 Nov 2026, item 5): just small letters, «EN» or «ع», in a little circle */
-.lang-switch { flex: none; display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 1px solid var(--line); border-radius: 50%; color: var(--forest); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; line-height: 1; text-decoration: none; }
+/* language switch (30 Nov 2026, item 5): just small letters, «EN» or «ع», in a little circle.
+   6 Dec 2026 (Aissar item 1, style 3 «حجر كريم بحافة ذهبية»): a polished emerald gem with a thin gold edge,
+   matching the consultation button. */
+.lang-switch { flex: none; display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 1px solid var(--gold); border-radius: 50%; background: linear-gradient(180deg, #0f9471 0%, #0a6b52 55%); color: #fff; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; line-height: 1; text-decoration: none; text-shadow: 0 1px 1px rgba(4, 30, 23, 0.35); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 0 3px rgba(212, 175, 106, 0.18); }
 .lang-switch[lang='ar'] { font-size: 1rem; letter-spacing: 0; }
-.lang-switch:hover { background: var(--sage); border-color: #c2cec4; color: var(--forest-deep); }
+.lang-switch:hover, .lang-switch:focus-visible { color: #fff; background: var(--forest-deep); border-color: var(--gold); }
 
-/* «الاستشارة عن بعد»: its own button beside the Menu button */
-.header-consult { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0.4rem 1.1rem 0.4rem 1rem; border-radius: 999px; background: var(--forest); color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid var(--forest); }
-.header-consult:hover, .header-consult:focus-visible { color: #fff; background: var(--forest-deep); border-color: var(--forest-deep); }
-.header-consult[aria-current='page'] { box-shadow: 0 0 0 3px rgba(212, 175, 106, 0.55); }
+/* «الاستشارة عن بعد»: its own button beside the Menu button.
+   6 Dec 2026 (Aissar item 1, chose style 3 «حجر كريم بحافة ذهبية» from four proposals): a raised, polished emerald
+   with a light top highlight, a thin gold edge and a soft gold halo. The label sits on the darker half of the
+   gradient (#0a6b52, 6.5:1 with white). */
+.header-consult { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0.4rem 1.1rem 0.4rem 1rem; border-radius: 999px; background: linear-gradient(180deg, #0f9471 0%, #0a6b52 55%); color: #fff; font-weight: 600; text-decoration: none; white-space: nowrap; border: 1px solid var(--gold); text-shadow: 0 1px 1px rgba(4, 30, 23, 0.35); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 0 3px rgba(212, 175, 106, 0.18); }
+.header-consult:hover, .header-consult:focus-visible { color: #fff; background: var(--forest-deep); border-color: var(--gold); }
+.header-consult[aria-current='page'] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 0 3px rgba(212, 175, 106, 0.55); }
 .hc-ico { position: relative; display: inline-grid; place-items: center; }
 .hc-ico svg { width: 1.2rem; height: 1.2rem; }
 .hc-live { position: absolute; top: -2px; inset-inline-end: -3px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold-light); box-shadow: 0 0 0 2px var(--forest); }

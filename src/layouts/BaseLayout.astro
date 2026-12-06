@@ -3,7 +3,8 @@ import '../styles/global.css';
 import '../styles/motion.css';
 import '../styles/platform.css';
 import { site, analytics, person, type Lang } from '../config/site';
-import { path, otherLang, isPublic, isIndexable, proNav, type PageKey } from '../lib/routes';
+import { path, otherLang, isPublic, isIndexable, proNav, proGated, type PageKey } from '../lib/routes';
+import ProGate from '../components/ProGate.astro';
 import AcademyNav from '../components/AcademyNav.astro';
 import { abs } from '../lib/schema';
 import { t } from '../lib/i18n';
@@ -40,6 +41,8 @@ const hreflangs = langPaths
       { hreflang: 'x-default', href: abs(langPaths.ar) },
     ]
   : [];
+/** 6 Dec 2026 (Aissar item 7): Education and training pages open only after signing in. */
+const gated = !!pageKey && proGated.includes(pageKey) && isPublic(pageKey);
 const ogImage = abs(`/og/${lang}.png`);
 ---
 <!doctype html>
@@ -87,6 +90,7 @@ const ogImage = abs(`/og/${lang}.png`);
 
     {schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
     <script is:inline>document.documentElement.classList.add('js');</script>
+    {gated && <script is:inline>document.documentElement.classList.add('pg-locked');</script>}
     <slot name="head" />
   </head>
   <body>
@@ -94,7 +98,7 @@ const ogImage = abs(`/og/${lang}.png`);
     <Header lang={lang} pageKey={pageKey ?? navKey} altHref={langPaths ? langPaths[alt] : undefined} />
     <main id="main" tabindex="-1">
       {pageKey && proNav.includes(pageKey) && <AcademyNav lang={lang} pageKey={pageKey} />}
-      <slot />
+      {gated ? <Fragment><ProGate lang={lang} pageKey={pageKey!} /><div class="pg-content"><slot /></div></Fragment> : <slot />}
     </main>
     <Footer lang={lang} pageKey={pageKey} />
     <button type="button" class="to-top js-only" data-to-top aria-label={lang === 'ar' ? 'العودة إلى أعلى الصفحة' : 'Back to top'}>

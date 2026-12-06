@@ -185,7 +185,7 @@ const names = {
   countries: Object.fromEntries(countryOptions('en').map((c) => [c.code, c.name])),
 };
 const data = {
-  api: portalApi, lang, here, ui, ue, names,
+  api: portalApi, lang, here, entry: path(lang, 'education'), ui, ue, names,
   free: freeCourses.map((c) => ({ id: c.id, title: c.title, desc: c.desc })),
   advanced: advancedCourses.map((c) => ({ id: c.id, title: c.title })),
   labels: { showPw: L.showPw, hidePw: L.hidePw },
@@ -378,7 +378,10 @@ const schema = pageGraph({ lang, key: 'portal', type: 'WebPage', title: L.title,
             <p class="pt-empty-line" data-pt-noresults hidden>{E.noResults}</p>
           </div>
 
-          <!-- Free course pages -->
+          <!-- Free course pages: each opens in a pop-up over the list (6 Dec 2026, Aissar item 2) -->
+          <dialog class="pt-dlg" data-pt-coursedlg aria-label="Course">
+            <div class="pt-dlg-bar"><span class="pt-dlg-kind"><span class="ed-tag ed-tag-free">Free</span> Free course</span><button type="button" class="pt-dlg-close" data-pt-dlgclose aria-label="Close">✕</button></div>
+            <div class="pt-dlg-body">
           {freeCourses.map((c, i) => {
             const reads = c.read.map(reading).filter(Boolean) as Array<{ href: string; label: string }>;
             const prev = freeCourses[i - 1];
@@ -434,6 +437,9 @@ const schema = pageGraph({ lang, key: 'portal', type: 'WebPage', title: L.title,
             );
           })}
 
+            </div>
+          </dialog>
+
           <!-- Advanced courses -->
           <div id="pt-p-advanced" role="tabpanel" aria-labelledby="pt-tab-advanced" class="pt-panel" data-pt-panel="advanced" hidden>
             <header class="pt-panel-head"><h2>{E.advH}</h2><p>{E.advP}</p></header>
@@ -446,10 +452,33 @@ const schema = pageGraph({ lang, key: 'portal', type: 'WebPage', title: L.title,
                 <li><span class="pt-fmt-icon" aria-hidden="true"><PortalIcon name={formatIcon[k]} /></span><strong>{formats[k].title.en}</strong><span>{formats[k].desc}</span></li>
               ))}
             </ul>
-            <div class="adv-list" data-pt-advlist>
-              {advancedCourses.map((c, i) => <AdvancedCourseCard course={c} num={i + 1} href={`${here}?enrol=${c.id}`} />)}
-            </div>
+            <h3 class="pt-section-h">Courses</h3>
+            <ol class="pt-advgrid" role="list" data-pt-advlist>
+              {advancedCourses.map((c, i) => (
+                <li class:list={['pt-acard', { 'pt-acard-all': c.includes?.length }]}>
+                  <a class="pt-acard-link" href={`${here}?tab=advanced&course=${c.id}`} data-pt-adv={c.id}>
+                    <span class="pt-acard-top"><span class="ed-tag ed-tag-paid">Paid</span><span class="pt-acard-num">{c.includes?.length ? 'All-in-one' : `Course ${i + 1}`}</span></span>
+                    <h3 class="pt-acard-title">{c.title}</h3>
+                    <span class="pt-acard-desc">{c.desc}</span>
+                    <span class="pt-acard-foot"><span>{c.includes?.length ? `${c.includes.length} courses` : `${c.modules.length} sections`}</span><span class="pt-ccard-go">View course<PortalIcon name="arrow" /></span></span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <section class="pt-box pt-org" aria-labelledby="pt-org-h">
+              <h3 id="pt-org-h">Training for your team or facility?</h3>
+              <p>Request any advanced course for a group of healthcare professionals, a company or a hospital. Group training is arranged in advance with the Speranza team before the dates and price are confirmed.</p>
+              <p class="pt-org-who"><strong>Who are the advanced courses for?</strong> {Object.values(audiences).map((a) => a.en).join(' · ')}</p>
+            </section>
           </div>
+
+          <!-- Advanced course details: one pop-up (6 Dec 2026, Aissar item 2) -->
+          <dialog class="pt-dlg" data-pt-advdlg aria-label="Advanced course">
+            <div class="pt-dlg-bar"><span class="pt-dlg-kind"><span class="ed-tag ed-tag-paid">Paid</span> Advanced course</span><button type="button" class="pt-dlg-close" data-pt-dlgclose aria-label="Close">✕</button></div>
+            <div class="pt-dlg-body">
+              {advancedCourses.map((c, i) => <div data-pt-advcourse={c.id} hidden><AdvancedCourseCard course={c} num={i + 1} href={`${here}?enrol=${c.id}`} /></div>)}
+            </div>
+          </dialog>
 
           <!-- Enrolment request -->
           <div class="pt-panel" data-pt-panel="enrol" hidden>

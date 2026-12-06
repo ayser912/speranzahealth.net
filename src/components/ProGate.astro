@@ -1,0 +1,39 @@
+---
+/**
+ * Sign-in card shown on the Education and training pages to visitors who are not signed in
+ * (6 Dec 2026, Aissar item 7). Rendered by BaseLayout on `proGated` pages; logic in src/lib/pro-gate.ts.
+ * Sign in = the education page (email + password), which sends the visitor back here afterwards.
+ */
+import type { Lang } from '../config/site';
+import { path, pages, type PageKey } from '../lib/routes';
+import { portalApi } from '../content/portal';
+import TopicIcon from './TopicIcon.astro';
+interface Props { lang: Lang; pageKey: PageKey }
+const { lang, pageKey } = Astro.props;
+const here = path(lang, pageKey);
+const signIn = `${path(lang, 'education')}?next=${encodeURIComponent(here)}#entry`;
+const register = `${path(lang, 'portal')}?view=register&next=${encodeURIComponent(here)}`;
+const L = lang === 'ar'
+  ? { kicker: 'التعليم والتدريب', h: `«${pages[pageKey].nav.ar}» متاح للكوادر الصحية المسجّلين`, p: 'سجّل الدخول بالبريد الإلكتروني وكلمة السر لتفتح كل أقسام التعليم والتدريب: الكورسات، والفيديوهات التعليمية، والتحضير لامتحان ABWM، ومجتمع العناية بالجروح، وأداة تقارير الجروح. الحساب مجاني.', in: 'تسجيل الدخول', reg: 'أنشئ حسابًا مجانيًا', checking: 'جارٍ التحقق من تسجيل الدخول…', error: 'تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.', retry: 'إعادة المحاولة' }
+  : { kicker: 'Education and training', h: `${pages[pageKey].nav.en} is for signed-in healthcare professionals`, p: 'Sign in with your email and password to open every part of Education and training: the courses, educational videos, ABWM exam preparation, the wound-care community and the wound report tool. The account is free.', in: 'Sign in', reg: 'Create a free account', checking: 'Checking your sign-in…', error: 'Could not reach the server. Check your connection and try again.', retry: 'Try again' };
+---
+<section class="pro-gate" data-pro-gate data-api={portalApi} data-state="checking" aria-live="polite">
+  <div class="wrap">
+    <p class="pg-checking">{L.checking}</p>
+    <div class="pg-card">
+      <span class="pg-lock" aria-hidden="true"><TopicIcon name="shield" /></span>
+      <p class="pg-kicker">{L.kicker}</p>
+      <h2 class="pg-h">{L.h}</h2>
+      <p class="pg-p">{L.p}</p>
+      <p class="pg-err">{L.error} <button type="button" class="btn btn-secondary" data-pg-retry>{L.retry}</button></p>
+      <p class="actions pg-actions">
+        <a class="btn btn-primary" href={signIn}>{L.in}</a>
+        <a class="btn btn-secondary" href={register}>{L.reg}</a>
+      </p>
+    </div>
+  </div>
+</section>
+<script>
+  import { initProGate } from '../lib/pro-gate';
+  initProGate();
+</script>

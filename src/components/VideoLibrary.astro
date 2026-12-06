@@ -3,6 +3,8 @@
  * Video library (23 Nov 2026): one visible card per topic, the topic's videos inside it, and a search box
  * that filters topics and video titles as you type. Instagram/YouTube players load only after a click,
  * inside a dialog; every video also has a direct "open on Instagram" link (works without JavaScript).
+ * 6 Dec 2026 (Aissar item 4): with `popup`, each topic is a compact card that opens the topic in a pop-up
+ * (description, its videos, guide link, course button); the video player then opens on top of it.
  */
 import type { Lang } from '../config/site';
 import { path, isPublic } from '../lib/routes';
@@ -18,12 +20,14 @@ interface Props {
   videos: SiteVideo[];
   /** shown on a card that has no videos yet */
   emptyCta?: { label: string; href: string };
+  /** each topic opens in its own pop-up (professionals' videos, 6 Dec 2026) */
+  popup?: boolean;
 }
-const { lang, id, topics, videos, emptyCta } = Astro.props;
+const { lang, id, topics, videos, emptyCta, popup = false } = Astro.props;
 const ar = lang === 'ar';
 const L = ar
-  ? { search: 'ابحث عن فيديو أو موضوع', ph: 'مثال: القدم، الجوارب، قرحة الضغط', count: (n: number) => (n === 1 ? 'فيديو واحد' : n === 2 ? 'فيديوهان' : n <= 10 ? `${n} فيديوهات` : `${n} فيديو`), soon: 'فيديوهات هذا الموضوع قريبًا.', watch: 'شاهد', open: 'افتح في Instagram', openYt: 'افتح في YouTube', guide: 'اقرأ الدليل', none: 'لا توجد نتائج مطابقة. جرّب كلمة أخرى.', found: 'عدد المواضيع المطابقة', close: 'إغلاق', player: 'مشغّل الفيديو', newTab: '(يفتح في نافذة جديدة)' }
-  : { search: 'Search for a video or topic', ph: 'e.g. foot, stockings, pressure injury', count: (n: number) => (n === 1 ? '1 video' : `${n} videos`), soon: 'Videos on this topic are coming soon.', watch: 'Watch', open: 'Open on Instagram', openYt: 'Open on YouTube', guide: 'Read the guide', none: 'No matching results. Try another word.', found: 'Matching topics', close: 'Close', player: 'Video player', newTab: '(opens in a new tab)' };
+  ? { search: 'ابحث عن فيديو أو موضوع', ph: 'مثال: القدم، الجوارب، قرحة الضغط', count: (n: number) => (n === 1 ? 'فيديو واحد' : n === 2 ? 'فيديوهان' : n <= 10 ? `${n} فيديوهات` : `${n} فيديو`), soon: 'فيديوهات هذا الموضوع قريبًا.', watch: 'شاهد', open: 'افتح في Instagram', openYt: 'افتح في YouTube', guide: 'اقرأ الدليل', none: 'لا توجد نتائج مطابقة. جرّب كلمة أخرى.', found: 'عدد المواضيع المطابقة', close: 'إغلاق', player: 'مشغّل الفيديو', newTab: '(يفتح في نافذة جديدة)', openTopic: 'افتح الموضوع' }
+  : { search: 'Search for a video or topic', ph: 'e.g. foot, stockings, pressure injury', count: (n: number) => (n === 1 ? '1 video' : `${n} videos`), soon: 'Videos on this topic are coming soon.', watch: 'Watch', open: 'Open on Instagram', openYt: 'Open on YouTube', guide: 'Read the guide', none: 'No matching results. Try another word.', found: 'Matching topics', close: 'Close', player: 'Video player', newTab: '(opens in a new tab)', openTopic: 'Open topic' };
 
 const relatedOf = (t: VideoTopic) => {
   if (t.related?.page && isPublic(t.related.page)) return { href: path(lang, t.related.page), label: L.guide };
@@ -56,6 +60,11 @@ const cards = topics.map((t) => ({ t, list: videos.filter((v) => v.topic === t.i
             <span class="vlib-count">{list.length ? L.count(list.length) : (ar ? 'قريبًا' : 'Coming soon')}</span>
           </div>
         </div>
+        {popup && <p class="vlib-desc vlib-desc-short">{t.desc[lang]}</p>}
+        {popup && <button type="button" class="vlib-topic-open js-only" data-topic={`${id}-${t.id}-dlg`}>{L.openTopic} <span aria-hidden="true">{ar ? '←' : '→'}</span><span class="visually-hidden">: {t.title[lang]}</span></button>}
+        <Fragment set:html={popup ? `<dialog class="vlib-topic" id="${id}-${t.id}-dlg" aria-labelledby="${id}-${t.id}-dh">` : ''} />
+        {popup && <div class="vlib-dlg-bar"><p class="vlib-dlg-title" id={`${id}-${t.id}-dh`}>{t.title[lang]}</p><button type="button" class="vlib-close vlib-topic-close" aria-label={L.close}>✕</button></div>}
+        <div class={popup ? 'vlib-topic-body' : 'vlib-inline'}>
         <p class="vlib-desc">{t.desc[lang]}</p>
         {list.length > 0 ? (
           <ul class="vlib-videos" role="list">
@@ -78,6 +87,8 @@ const cards = topics.map((t) => ({ t, list: videos.filter((v) => v.topic === t.i
           {rel && <a href={rel.href}>{rel.label} <span aria-hidden="true">{ar ? '←' : '→'}</span></a>}
           {list.length === 0 && emptyCta && <a class="vlib-cta" href={emptyCta.href}>{emptyCta.label}</a>}
         </div>
+        </div>
+        <Fragment set:html={popup ? '</dialog>' : ''} />
       </li>
     ))}
   </ul>
@@ -138,6 +149,15 @@ const cards = topics.map((t) => ({ t, list: videos.filter((v) => v.topic === t.i
       dlg.showModal();
       (window as any).siteTrack?.('video_play', { video_id: b.dataset.code });
     }));
+    /* topic pop-ups (popup mode) */
+    root.querySelectorAll<HTMLButtonElement>('.vlib-topic-open').forEach((b) => {
+      const td = document.getElementById(b.dataset.topic!) as HTMLDialogElement | null;
+      if (!td || typeof td.showModal !== 'function') return;
+      b.addEventListener('click', () => td.showModal());
+      td.querySelector('.vlib-topic-close')?.addEventListener('click', () => td.close());
+      td.addEventListener('click', (e) => { if (e.target === td) td.close(); });
+      td.addEventListener('close', () => b.focus());
+    });
     const close = () => dlg?.close();
     root.querySelector('.vlib-close')?.addEventListener('click', close);
     dlg?.addEventListener('click', (e) => { if (e.target === dlg) close(); });

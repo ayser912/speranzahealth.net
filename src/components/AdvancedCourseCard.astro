@@ -21,7 +21,7 @@ const included = (c.includes ?? []).map((id) => advancedCourses.find((x) => x.id
       <ol>{included.map((x) => <li><a href={`#adv-${x.id}`}>{x.title}</a></li>)}</ol>
     </div>
   ) : (
-    <details class="adv-syllabus">
+    <details class="adv-syllabus" open>
       <summary>Course content <span class="muted">({c.modules.length} sections)</span></summary>
       <ol class="adv-modules" role="list">
         {c.modules.map((m) => (

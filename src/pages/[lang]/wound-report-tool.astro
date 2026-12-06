@@ -8,6 +8,9 @@
  * Everything happens inside the page: the form builds a structured assessment report that can be printed,
  * saved as PDF from the print dialog, or copied as text. Nothing is sent anywhere and nothing is kept after
  * the page is closed. Per Aissar: no wording about where data is stored, and no data-protection law.
+ * 6 Dec 2026 (Aissar item 8): the tool opens in one pop-up window, organised step by step: the numbered sections
+ * are steps (one at a time, with Previous / Next and the step list beside them), and the report replaces the
+ * form inside the same window («تعديل البيانات» goes back). Calculations and privacy behaviour unchanged.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
@@ -110,6 +113,7 @@ const copy = ar
         'استخدم رمزًا بدل اسم المريض، ولا تُدرج صورًا تكشف الهوية.',
       ],
       navLabel: 'أقسام النموذج',
+      start: 'ابدأ تقريرًا جديدًا', startP: 'تُفتح الأداة في نافذة واحدة منظّمة خطوة بخطوة: قسمًا بعد قسم، ثم التقرير جاهزًا للطباعة.', dlgTitle: 'تقرير تقييم جرح جديد', close: 'إغلاق', prev: 'السابق', next: 'التالي', step: 'الخطوة {n} من {t}', edit: 'تعديل البيانات', closeConfirm: 'إغلاق الأداة؟ تبقى البيانات محفوظة في هذه الصفحة حتى تغلقها أو تحدّثها.',
       errRange: 'أدخل رقمًا بين {min} و{max}.', errMin: 'أدخل رقمًا لا يقل عن {min}.', errNum: 'أدخل رقمًا صحيحًا.', invalid: 'صحّح الحقول المحددة باللون الأحمر ثم أعد المحاولة.',
     }
   : {
@@ -134,11 +138,12 @@ const copy = ar
         'Use a code instead of the patient’s name, and do not add identifying photos.',
       ],
       navLabel: 'Form sections',
+      start: 'Start a new report', startP: 'The tool opens in one window, organised step by step: one section at a time, then the report ready to print.', dlgTitle: 'New wound assessment report', close: 'Close', prev: 'Previous', next: 'Next', step: 'Step {n} of {t}', edit: 'Edit the details', closeConfirm: 'Close the tool? Your entries stay on this page until you close or refresh it.',
       errRange: 'Enter a number between {min} and {max}.', errMin: 'Enter a number of at least {min}.', errNum: 'Enter a valid number.', invalid: 'Correct the fields marked in red, then try again.',
     };
 const clientCfg = {
   lang, sections: sections.map((s) => ({ id: s.id, title: s.title[lang], calc: s.calc ?? null, fields: s.fields.map((f) => ({ id: f.id, type: f.type, label: f.label[lang], unit: f.unit?.[lang] ?? '' })) })),
-  t: { cm2: ar ? 'سم²' : 'cm²', area: copy.area, change: copy.change, down: copy.down, up: copy.up, same: copy.same, tissueSum: copy.tissueSum, tissueWarn: copy.tissueWarn, empty: copy.empty, copied: copy.copied, confirmClear: copy.confirmClear, reportH: copy.reportH, signature: copy.signature, stamp: copy.stamp, foot: copy.foot, errRange: copy.errRange, errMin: copy.errMin, errNum: copy.errNum, invalid: copy.invalid },
+  t: { cm2: ar ? 'سم²' : 'cm²', area: copy.area, change: copy.change, down: copy.down, up: copy.up, same: copy.same, tissueSum: copy.tissueSum, tissueWarn: copy.tissueWarn, empty: copy.empty, copied: copy.copied, confirmClear: copy.confirmClear, reportH: copy.reportH, signature: copy.signature, stamp: copy.stamp, foot: copy.foot, errRange: copy.errRange, errMin: copy.errMin, errNum: copy.errNum, invalid: copy.invalid, step: copy.step },
   logo: site.logo.horizontal,
 };
 const schema = pageGraph({ lang, key: 'reportTool', type: 'WebPage', title: copy.title, description: copy.description, dateModified: '2026-11-23', aboutTopic: ar ? 'توثيق تقييم الجروح' : 'Wound assessment documentation' });
@@ -168,7 +173,22 @@ const fid = (id: string) => `wr-${id}`;
       </div>
     </aside>
 
-    <div class="wr section-gap js-only" data-cfg={JSON.stringify(clientCfg)}>
+    <section class="wr-launch js-only" aria-labelledby="wr-launch-h">
+      <span class="wr-launch-ico" aria-hidden="true"><TopicIcon name="doc" /></span>
+      <div>
+        <h2 id="wr-launch-h" class="flush">{copy.dlgTitle}</h2>
+        <p>{copy.startP}</p>
+      </div>
+      <button type="button" class="btn btn-primary" data-wr-open>{copy.start}</button>
+    </section>
+
+    <dialog class="wr-dlg" aria-labelledby="wr-dlg-h">
+    <div class="wr-dlg-bar">
+      <p class="wr-dlg-title" id="wr-dlg-h">{copy.dlgTitle}</p>
+      <p class="wr-dlg-step" data-wr-step aria-live="polite"></p>
+      <button type="button" class="wr-dlg-close" data-wr-close aria-label={copy.close} data-confirm={copy.closeConfirm}>✕</button>
+    </div>
+    <div class="wr" data-cfg={JSON.stringify(clientCfg)}>
       <nav class="wr-nav" aria-label={copy.navLabel}>
         <p class="wr-nav-h" aria-hidden="true">{copy.navLabel}</p>
         <ol>
@@ -217,7 +237,10 @@ const fid = (id: string) => `wr-${id}`;
           </fieldset>
         ))}
         <div class="wr-actions">
-          <button type="submit" class="btn btn-primary">{copy.generate}</button>
+          <button type="button" class="btn btn-secondary wr-step-btn" data-step="-1">{copy.prev}</button>
+          <button type="button" class="btn btn-primary wr-step-btn" data-step="1">{copy.next}</button>
+          <button type="button" class="btn btn-secondary wr-edit" data-act="edit">{copy.edit}</button>
+          <button type="submit" class="btn btn-primary wr-generate">{copy.generate}</button>
           <button type="button" class="btn btn-secondary" data-act="print" disabled>{copy.print}</button>
           <button type="button" class="btn btn-secondary" data-act="copy" disabled>{copy.copy}</button>
           <button type="button" class="btn wr-clear" data-act="clear">{copy.clear}</button>
@@ -226,6 +249,7 @@ const fid = (id: string) => `wr-${id}`;
       </form>
       <section class="wr-report" id="wr-report" aria-live="polite" hidden tabindex="-1"></section>
     </div>
+    </dialog>
 
     <div class="callout prose" role="note">
       <p><strong>{copy.noteH}:</strong> {copy.note}</p>
@@ -318,7 +342,13 @@ const fid = (id: string) => `wr-${id}`;
       inp.addEventListener('input', () => { if (inp.hasAttribute('aria-invalid')) checkNumber(inp); });
     });
 
-    /* Section navigator: ticks the sections that have content; marks the section in view. */
+    /* 6 Dec 2026 (Aissar item 8): pop-up window, one section (step) at a time. */
+    const dlg = document.querySelector<HTMLDialogElement>('.wr-dlg')!;
+    const stepLabel = dlg.querySelector<HTMLElement>('[data-wr-step]')!;
+    const body = root;
+    let step = 0;
+    const setMode = (report: boolean) => { root.classList.toggle('wr-reportmode', report); };
+    /* Section navigator: ticks the sections that have content; marks the current step. */
     const navLinks = [...root.querySelectorAll<HTMLAnchorElement>('.wr-nav a[data-nav]')];
     const fieldsets = [...form.querySelectorAll<HTMLFieldSetElement>('fieldset[data-sec]')];
     const hasContent = (fs: HTMLFieldSetElement) => [...fs.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea')]
@@ -329,15 +359,38 @@ const fid = (id: string) => `wr-${id}`;
     });
     form.addEventListener('input', updateNav);
     form.addEventListener('change', updateNav);
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((e) => {
-          if (!e.isIntersecting) return;
-          navLinks.forEach((l) => l.toggleAttribute('aria-current', l.dataset.nav === (e.target as HTMLElement).dataset.sec));
-        });
-      }, { rootMargin: '-35% 0px -60% 0px' });
-      fieldsets.forEach((fs) => io.observe(fs));
-    }
+    const last = fieldsets.length - 1;
+    const goStep = (i: number, focus = true) => {
+      step = Math.max(0, Math.min(last, i));
+      setMode(false);
+      fieldsets.forEach((fs, k) => { fs.hidden = k !== step; });
+      navLinks.forEach((l, k) => l.toggleAttribute('aria-current', k === step));
+      root.dataset.first = String(step === 0);
+      root.dataset.last = String(step === last);
+      stepLabel.textContent = cfg.t.step.replace('{n}', String(step + 1)).replace('{t}', String(last + 1));
+      body.scrollTo?.(0, 0);
+      form.scrollTop = 0;
+      if (focus) fieldsets[step].querySelector<HTMLElement>('input, select, textarea')?.focus({ preventScroll: true });
+    };
+    navLinks.forEach((l, k) => l.addEventListener('click', (e) => { e.preventDefault(); goStep(k); }));
+    form.querySelectorAll<HTMLButtonElement>('.wr-step-btn').forEach((b) => b.addEventListener('click', () => {
+      const dir = Number(b.dataset.step);
+      if (dir > 0) {
+        const bad = [...fieldsets[step].querySelectorAll<HTMLInputElement>('input[type="number"]')].filter((inp) => !checkNumber(inp));
+        if (bad.length) { status.textContent = cfg.t.invalid; bad[0].focus(); return; }
+      }
+      status.textContent = '';
+      goStep(step + dir);
+    }));
+    form.querySelector('[data-act="edit"]')?.addEventListener('click', () => goStep(step));
+    document.querySelector('[data-wr-open]')?.addEventListener('click', () => {
+      if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+      if (!root.classList.contains('wr-reportmode')) goStep(step);
+    });
+    const closeBtn = dlg.querySelector<HTMLButtonElement>('[data-wr-close]')!;
+    closeBtn.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('cancel', (e) => { if (fieldsets.some(hasContent) && !confirm(closeBtn.dataset.confirm!)) e.preventDefault(); });
+    goStep(0, false);
     fileInput?.addEventListener('change', () => {
       if (photoUrl) URL.revokeObjectURL(photoUrl);
       const file = fileInput.files?.[0];
@@ -394,10 +447,12 @@ const fid = (id: string) => `wr-${id}`;
       status.textContent = '';
       report.replaceChildren(frag);
       report.hidden = false;
+      setMode(true);
+      stepLabel.textContent = '';
       plainText = text;
       btnPrint.disabled = false; btnCopy.disabled = false;
       report.focus({ preventScroll: true });
-      report.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      report.scrollIntoView({ block: 'start' });
       (window as any).siteTrack?.('cta_click', { ref: `${cfg.lang}-reportTool-generate` });
     });
     btnPrint.addEventListener('click', () => {
@@ -424,6 +479,7 @@ const fid = (id: string) => `wr-${id}`;
       numberInputs.forEach((inp) => { inp.removeAttribute('aria-invalid'); const err = errOf(inp); if (err) err.textContent = ''; });
       updateCalcs();
       updateNav();
+      goStep(0);
     });
     window.addEventListener('pagehide', () => { if (photoUrl) URL.revokeObjectURL(photoUrl); });
   }
