@@ -147,12 +147,17 @@ src/
   layouts/BaseLayout.astro  <head>: SEO, hreflang, OG, fonts, JSON-LD
   components/             Header, Footer, AuthorBox, References, Disclosure, …
   content/pages/          topic-page copy (AR + EN data)
+  content/pro/            copy of the ABWM, community and professionals' videos pages (shared with the app)
+  content/report-tool.ts  wound report tool fields and copy (shared with the app)
   content/articles/       article copy (AR + EN data), index.ts collects them
   content/refs.ts         verified references
   pages/[lang]/           Arabic + English routes (articles under pages/[lang]/articles/)
   pages/sitemap.xml.ts, robots.txt.ts, 404.astro
+  pages/portal/app.json.ts  content file for the mobile app (/portal/app.json)
 public/fonts/             self-hosted IBM Plex Sans Arabic (400/600/700) + Inter variable
 public/og/                1200×630 sharing images
 scripts/                  checks + OG image generator
 docs/                     handover report, Google Business Profile preparation
+mobile/                   Android + iOS app of Education and training (Expo) — see mobile/README.md
+gallery/                  private gallery + portal/consultation server (Vercel) — see gallery/README.md
 ```

@@ -1,0 +1,2669 @@
+{
+ "version": 1,
+ "generatedAt": "2026-12-09T19:05:00.493Z",
+ "platform": {
+  "name": "Speranza Health",
+  "site": "https://speranzahealth.net",
+  "support": "support@speranzahealth.net",
+  "whatsapp": "962798839394",
+  "privacy": "https://speranzahealth.net/en/privacy-and-disclaimer/",
+  "education": "https://speranzahealth.net/en/wound-care-education/"
+ },
+ "free": [
+  {
+   "id": "wound-assessment",
+   "icon": "ruler",
+   "title": "Wound assessment",
+   "desc": "Assessing a wound step by step: health history, measurement, and describing the wound bed, exudate, edges and surrounding skin.",
+   "learn": [
+    "Measure length, width, depth and tunnelling consistently.",
+    "Describe wound-bed tissue and the amount and type of exudate.",
+    "Document the assessment so that progress is visible over time."
+   ],
+   "read": [
+    {
+     "url": "https://speranzahealth.net/en/articles/how-to-measure-a-wound/",
+     "label": "How to measure a wound"
+    },
+    {
+     "url": "https://speranzahealth.net/en/wound-report-tool/",
+     "label": "Wound report tool",
+     "screen": "report"
+    }
+   ],
+   "video": null
+  },
+  {
+   "id": "types-of-wounds",
+   "icon": "layers",
+   "title": "Types of wounds",
+   "desc": "Acute versus chronic wounds, the main types of chronic wound and their causes, and why the cause drives the care plan.",
+   "learn": [
+    "Tell an acute wound from a chronic one.",
+    "Recognise pressure injuries, diabetic foot ulcers, venous and arterial ulcers and surgical wounds.",
+    "Link the wound type to its cause and to the right referral."
+   ],
+   "read": [
+    {
+     "url": "https://speranzahealth.net/en/wound-care/",
+     "label": "Wound care"
+    },
+    {
+     "url": "https://speranzahealth.net/en/articles/venous-vs-arterial-leg-ulcers/",
+     "label": "Venous vs arterial leg ulcers"
+    }
+   ],
+   "video": null
+  },
+  {
+   "id": "dressing-change-technique",
+   "icon": "bandage",
+   "title": "Dressing change technique",
+   "desc": "Changing a dressing safely: preparation, infection prevention, cleansing the wound, and securing the new dressing while protecting the skin.",
+   "learn": [
+    "Prepare the equipment, the workspace and hand hygiene.",
+    "Remove the old dressing and cleanse the wound without harming tissue.",
+    "Secure the new dressing and protect the surrounding skin."
+   ],
+   "read": [
+    {
+     "url": "https://speranzahealth.net/en/advanced-wound-dressings/",
+     "label": "Dressings"
+    },
+    {
+     "url": "https://speranzahealth.net/en/articles/home-wound-care-mistakes/",
+     "label": "Common mistakes in home wound care"
+    }
+   ],
+   "video": null
+  },
+  {
+   "id": "choosing-your-dressing",
+   "icon": "layers",
+   "title": "How to choose your dressing",
+   "desc": "Choosing a dressing by tissue type, exudate level and surrounding skin, without bias towards any brand.",
+   "learn": [
+    "Understand the families of advanced dressings and what each one does.",
+    "Match the dressing to the tissue and the exudate level.",
+    "Know when a dressing does not suit the wound and must be changed."
+   ],
+   "read": [
+    {
+     "url": "https://speranzahealth.net/en/advanced-wound-dressings/",
+     "label": "Dressings"
+    }
+   ],
+   "video": null
+  },
+  {
+   "id": "best-time-for-dressing",
+   "icon": "clock",
+   "title": "Best time to do wound dressing",
+   "desc": "When to change a dressing and when to leave it: how timing depends on the dressing, the exudate and warning signs.",
+   "learn": [
+    "Set the change interval by dressing type and exudate level.",
+    "Avoid the harm of changing dressings more often than needed.",
+    "Recognise the signs that call for an earlier change or review."
+   ],
+   "read": [
+    {
+     "url": "https://speranzahealth.net/en/advanced-wound-dressings/",
+     "label": "Dressings"
+    },
+    {
+     "url": "https://speranzahealth.net/en/articles/wound-infection-warning-signs/",
+     "label": "Wound infection warning signs"
+    }
+   ],
+   "video": null
+  },
+  {
+   "id": "types-of-debridement",
+   "icon": "scalpel",
+   "title": "Types of debridement",
+   "desc": "Why non-viable tissue is removed, the different methods of debridement, and when each one is or is not appropriate.",
+   "learn": [
+    "Understand the role of debridement in wound-bed preparation.",
+    "Compare autolytic, enzymatic, mechanical, sharp and biological methods.",
+    "Know the contraindications and each profession’s scope of practice."
+   ],
+   "read": [
+    {
+     "url": "https://speranzahealth.net/en/chronic-wound-care-jordan/",
+     "label": "Chronic wounds"
+    },
+    {
+     "url": "https://speranzahealth.net/en/articles/inflammation-and-infection-in-chronic-wounds/",
+     "label": "Local and systemic inflammation"
+    }
+   ],
+   "video": null
+  },
+  {
+   "id": "wound-care-specialist-traits",
+   "icon": "team",
+   "title": "Characteristics of a wound care specialist",
+   "desc": "The knowledge, skills and professional behaviour of a wound care specialist, and their role in the multidisciplinary team.",
+   "learn": [
+    "The clinical knowledge a wound specialist needs.",
+    "Communication, documentation and teamwork skills.",
+    "When the specialist refers, and to whom."
+   ],
+   "read": [
+    {
+     "url": "https://speranzahealth.net/en/articles/when-to-see-a-wound-care-specialist/",
+     "label": "When to see a wound-care specialist"
+    }
+   ],
+   "video": null
+  },
+  {
+   "id": "npwt-principles",
+   "icon": "pump",
+   "title": "NPWT principles",
+   "desc": "How negative pressure wound therapy works, its indications and contraindications, and the basics of applying and monitoring it.",
+   "learn": [
+    "Understand how negative pressure therapy works.",
+    "Know the indications and contraindications.",
+    "Basics of applying and sealing the dressing and handling alarms."
+   ],
+   "read": [
+    {
+     "url": "https://speranzahealth.net/en/negative-pressure-wound-therapy/",
+     "label": "NPWT / VAC"
+    }
+   ],
+   "video": null
+  },
+  {
+   "id": "why-stoma",
+   "icon": "stoma",
+   "title": "Why stoma?",
+   "desc": "Why a stoma is created and its types, care of the skin around it, and the healthcare team’s role in preparing the patient.",
+   "learn": [
+    "The reasons for a stoma and its types.",
+    "Peristomal skin care and preventing its problems.",
+    "Supporting the patient and family in living with a stoma."
+   ],
+   "read": [
+    {
+     "url": "https://speranzahealth.net/en/articles/colostomy-types-and-peristomal-skin/",
+     "label": "Colostomy and stoma skin care"
+    },
+    {
+     "url": "https://speranzahealth.net/en/articles/stoma-complications/",
+     "label": "Stoma complications"
+    },
+    {
+     "url": "https://speranzahealth.net/en/articles/living-with-a-colostomy/",
+     "label": "Daily life with a colostomy"
+    }
+   ],
+   "video": null
+  },
+  {
+   "id": "skin-dermatitis-fundamentals",
+   "icon": "skin",
+   "title": "Fundamentals of skin dermatitis",
+   "desc": "The basics of dermatitis in wound care, such as incontinence-associated dermatitis and irritation around wounds and stomas, and how to prevent it.",
+   "learn": [
+    "Tell apart the common types of dermatitis seen in wound care.",
+    "Distinguish dermatitis from pressure injury.",
+    "A daily skin protection and care plan."
+   ],
+   "read": [
+    {
+     "url": "https://speranzahealth.net/en/articles/incontinence-associated-dermatitis/",
+     "label": "Incontinence and the skin"
+    }
+   ],
+   "video": null
+  },
+  {
+   "id": "lab-tests-in-wound-assessment",
+   "icon": "doc",
+   "title": "Most important lab tests in wound assessment",
+   "desc": "Which laboratory tests help in assessing a wound, and what their results mean for the care plan.",
+   "learn": [
+    "The core tests related to healing and infection.",
+    "What nutrition, diabetes and kidney markers mean for healing.",
+    "When to request tests and when to repeat them."
+   ],
+   "read": [
+    {
+     "url": "https://speranzahealth.net/en/articles/lab-tests-and-imaging-for-wounds/",
+     "label": "Lab tests and imaging for wounds"
+    },
+    {
+     "url": "https://speranzahealth.net/en/articles/nutrition-and-vitamins-for-wound-healing/",
+     "label": "Nutrition and vitamins for healing"
+    }
+   ],
+   "video": null
+  },
+  {
+   "id": "how-to-educate-family",
+   "icon": "chat",
+   "title": "How to educate the family",
+   "desc": "Explaining the home-care plan to the patient and family clearly and safely, and checking that it has been understood.",
+   "learn": [
+    "Simplify the care plan without losing accuracy.",
+    "Check understanding with the teach-back method.",
+    "The warning signs every family should know."
+   ],
+   "read": [
+    {
+     "url": "https://speranzahealth.net/en/articles/home-wound-care-mistakes/",
+     "label": "Common mistakes in home wound care"
+    },
+    {
+     "url": "https://speranzahealth.net/en/articles/wound-infection-warning-signs/",
+     "label": "Wound infection warning signs"
+    }
+   ],
+   "video": null
+  },
+  {
+   "id": "who-is-cws",
+   "icon": "award",
+   "title": "Who is a CWS®?",
+   "desc": "What the Certified Wound Specialist (CWS®) credential is, and what it means for patients and the healthcare team.",
+   "learn": [
+    "What the CWS® credential means and who awards it.",
+    "The knowledge and skills it covers.",
+    "The credential holder’s role in the multidisciplinary team."
+   ],
+   "read": [
+    {
+     "url": "https://speranzahealth.net/en/abwm-exam-preparation/",
+     "label": "ABWM exam preparation",
+     "screen": "abwm"
+    }
+   ],
+   "video": null
+  },
+  {
+   "id": "why-get-certified",
+   "icon": "shield",
+   "title": "Why should you be certified in wound management?",
+   "desc": "The value of a recognised wound-management certification for the professional, patients and the facility, and the path to it.",
+   "learn": [
+    "What certification adds to your practice.",
+    "Its effect on the quality of patient care.",
+    "The steps to prepare and apply."
+   ],
+   "read": [
+    {
+     "url": "https://speranzahealth.net/en/abwm-exam-preparation/",
+     "label": "ABWM exam preparation",
+     "screen": "abwm"
+    }
+   ],
+   "video": null
+  }
+ ],
+ "advanced": [
+  {
+   "id": "wound-healing-environment",
+   "title": "Wound healing environment",
+   "desc": "The anatomy and physiology behind wounds, the phases of healing and cell function, and acute versus chronic wounds.",
+   "modules": [
+    {
+     "code": "A",
+     "title": "Anatomy and physiology",
+     "items": [
+      "Integumentary",
+      "Musculoskeletal",
+      "Vascular",
+      "Neurological",
+      "Lymphatic",
+      "Other systems (e.g., endocrine, renal, respiratory, immunologic)"
+     ]
+    },
+    {
+     "code": "B",
+     "title": "Wound healing",
+     "items": [
+      "Phases",
+      "Cell function (e.g., signaling proteins, cellular mediators)",
+      "Acute vs. chronic"
+     ]
+    }
+   ],
+   "includes": []
+  },
+  {
+   "id": "assessment-and-diagnosis",
+   "title": "Assessment & diagnosis",
+   "desc": "A complete patient and wound assessment: history, physical examination, pain, risk and functional assessment, laboratory tests, imaging and biopsy, and nutrition.",
+   "modules": [
+    {
+     "code": "A",
+     "title": "History"
+    },
+    {
+     "code": "B",
+     "title": "Physical examination"
+    },
+    {
+     "code": "C",
+     "title": "Wound and skin assessment"
+    },
+    {
+     "code": "D",
+     "title": "Pain assessment"
+    },
+    {
+     "code": "E",
+     "title": "Risk assessment"
+    },
+    {
+     "code": "F",
+     "title": "Functional assessment"
+    },
+    {
+     "code": "G",
+     "title": "Laboratory / imaging / biopsy"
+    },
+    {
+     "code": "H",
+     "title": "Nutrition"
+    }
+   ],
+   "includes": []
+  },
+  {
+   "id": "patient-management",
+   "title": "Patient management",
+   "desc": "From wound-bed preparation and dressings to biophysical technologies, compression, negative pressure, hyperbaric oxygen and surgical closure, with case review and ostomy care.",
+   "modules": [
+    {
+     "code": "A",
+     "title": "Wound bed preparation / debridement"
+    },
+    {
+     "code": "B",
+     "title": "Dressings"
+    },
+    {
+     "code": "C",
+     "title": "Cellular and/or tissue products for wounds"
+    },
+    {
+     "code": "D",
+     "title": "Topical agents"
+    },
+    {
+     "code": "E",
+     "title": "Complications in healing (e.g., biofilm management, infection, systemic factors, bariatrics, pharmacological)"
+    },
+    {
+     "code": "F",
+     "title": "Nutrition"
+    },
+    {
+     "code": "G",
+     "title": "Biophysical technologies",
+     "items": [
+      "Electrical stimulation",
+      "Ultrasound"
+     ]
+    },
+    {
+     "code": "H",
+     "title": "Compression therapy"
+    },
+    {
+     "code": "I",
+     "title": "Negative pressure wound therapy"
+    },
+    {
+     "code": "J",
+     "title": "Hyperbaric oxygen therapy"
+    },
+    {
+     "code": "K",
+     "title": "Pressure redistribution (i.e., offloading)"
+    },
+    {
+     "code": "L",
+     "title": "Surgical closure or tissue transfer"
+    },
+    {
+     "code": "M",
+     "title": "Case review (e.g., analyzing labs/imaging, outliers, prognosis, synthesis of data)"
+    },
+    {
+     "code": "N",
+     "title": "Ostomy"
+    }
+   ],
+   "includes": []
+  },
+  {
+   "id": "etiologic-considerations",
+   "title": "Etiologic considerations",
+   "desc": "Wound care by cause: neuropathy, diabetes, venous insufficiency, ischemia, pressure, lymphedema, trauma, surgery, atypical causes, burns, pediatrics and more.",
+   "modules": [
+    {
+     "code": "A",
+     "title": "Neuropathy"
+    },
+    {
+     "code": "B",
+     "title": "Diabetes"
+    },
+    {
+     "code": "C",
+     "title": "Venous insufficiency"
+    },
+    {
+     "code": "D",
+     "title": "Ischemia"
+    },
+    {
+     "code": "E",
+     "title": "Pressure related wounds"
+    },
+    {
+     "code": "F",
+     "title": "Lymphedema"
+    },
+    {
+     "code": "G",
+     "title": "Trauma"
+    },
+    {
+     "code": "H",
+     "title": "Surgical / surgical procedure"
+    },
+    {
+     "code": "I",
+     "title": "Atypical etiologies (e.g., malignancy, medication-induced)"
+    },
+    {
+     "code": "J",
+     "title": "Dermatological"
+    },
+    {
+     "code": "K",
+     "title": "Infectious"
+    },
+    {
+     "code": "L",
+     "title": "Burns"
+    },
+    {
+     "code": "M",
+     "title": "Edema (i.e., systemic vs. local)"
+    },
+    {
+     "code": "N",
+     "title": "Pediatric issues"
+    },
+    {
+     "code": "O",
+     "title": "Inflammatory"
+    }
+   ],
+   "includes": []
+  },
+  {
+   "id": "professional-issues",
+   "title": "Professional issues",
+   "desc": "Documentation and legal concepts, patient adherence, healthcare economics, medical ethics, multidisciplinary teamwork, epidemiology and evidence-based practice.",
+   "modules": [
+    {
+     "code": "A",
+     "title": "Documentation / legal concepts"
+    },
+    {
+     "code": "B",
+     "title": "Patient adherence (e.g., socioeconomic factors, ability to comply)"
+    },
+    {
+     "code": "C",
+     "title": "Reimbursement and medical economics"
+    },
+    {
+     "code": "D",
+     "title": "Medical ethics (e.g., palliative care, reasonable expectation of outcomes)"
+    },
+    {
+     "code": "E",
+     "title": "Multidisciplinary teams"
+    },
+    {
+     "code": "F",
+     "title": "Epidemiology"
+    },
+    {
+     "code": "G",
+     "title": "Evidence-based practice and research"
+    }
+   ],
+   "includes": []
+  },
+  {
+   "id": "all-in-one",
+   "title": "All-in-one course",
+   "desc": "All five advanced courses in one complete programme, from the wound healing environment to professional issues.",
+   "modules": [],
+   "includes": [
+    "wound-healing-environment",
+    "assessment-and-diagnosis",
+    "patient-management",
+    "etiologic-considerations",
+    "professional-issues"
+   ]
+  }
+ ],
+ "formats": {
+  "recorded": {
+   "title": "Online, recorded",
+   "desc": "Recorded lectures you follow at your own pace.",
+   "onRequest": false
+  },
+  "live": {
+   "title": "Live online (on request)",
+   "desc": "Live online sessions at agreed times.",
+   "onRequest": true
+  },
+  "onsite": {
+   "title": "In person (on request)",
+   "desc": "Face-to-face training at an agreed venue, or at your facility.",
+   "onRequest": true
+  }
+ },
+ "audiences": {
+  "individual": "An individual healthcare professional",
+  "group": "A group of healthcare professionals",
+  "company": "A company",
+  "hospital": "A hospital or healthcare facility"
+ },
+ "professions": {
+  "physician": "Physician",
+  "nurse": "Nurse",
+  "pharmacist": "Pharmacist",
+  "physio": "Physiotherapist",
+  "student": "Health-professions student",
+  "other": "Other health profession"
+ },
+ "countries": [
+  {
+   "code": "AF",
+   "name": "Afghanistan"
+  },
+  {
+   "code": "AX",
+   "name": "Åland Islands"
+  },
+  {
+   "code": "AL",
+   "name": "Albania"
+  },
+  {
+   "code": "DZ",
+   "name": "Algeria"
+  },
+  {
+   "code": "AS",
+   "name": "American Samoa"
+  },
+  {
+   "code": "AD",
+   "name": "Andorra"
+  },
+  {
+   "code": "AO",
+   "name": "Angola"
+  },
+  {
+   "code": "AI",
+   "name": "Anguilla"
+  },
+  {
+   "code": "AG",
+   "name": "Antigua & Barbuda"
+  },
+  {
+   "code": "AR",
+   "name": "Argentina"
+  },
+  {
+   "code": "AM",
+   "name": "Armenia"
+  },
+  {
+   "code": "AW",
+   "name": "Aruba"
+  },
+  {
+   "code": "AU",
+   "name": "Australia"
+  },
+  {
+   "code": "AT",
+   "name": "Austria"
+  },
+  {
+   "code": "AZ",
+   "name": "Azerbaijan"
+  },
+  {
+   "code": "BS",
+   "name": "Bahamas"
+  },
+  {
+   "code": "BH",
+   "name": "Bahrain"
+  },
+  {
+   "code": "BD",
+   "name": "Bangladesh"
+  },
+  {
+   "code": "BB",
+   "name": "Barbados"
+  },
+  {
+   "code": "BY",
+   "name": "Belarus"
+  },
+  {
+   "code": "BE",
+   "name": "Belgium"
+  },
+  {
+   "code": "BZ",
+   "name": "Belize"
+  },
+  {
+   "code": "BJ",
+   "name": "Benin"
+  },
+  {
+   "code": "BM",
+   "name": "Bermuda"
+  },
+  {
+   "code": "BT",
+   "name": "Bhutan"
+  },
+  {
+   "code": "BO",
+   "name": "Bolivia"
+  },
+  {
+   "code": "BA",
+   "name": "Bosnia & Herzegovina"
+  },
+  {
+   "code": "BW",
+   "name": "Botswana"
+  },
+  {
+   "code": "BR",
+   "name": "Brazil"
+  },
+  {
+   "code": "VG",
+   "name": "British Virgin Islands"
+  },
+  {
+   "code": "BN",
+   "name": "Brunei"
+  },
+  {
+   "code": "BG",
+   "name": "Bulgaria"
+  },
+  {
+   "code": "BF",
+   "name": "Burkina Faso"
+  },
+  {
+   "code": "BI",
+   "name": "Burundi"
+  },
+  {
+   "code": "KH",
+   "name": "Cambodia"
+  },
+  {
+   "code": "CM",
+   "name": "Cameroon"
+  },
+  {
+   "code": "CA",
+   "name": "Canada"
+  },
+  {
+   "code": "CV",
+   "name": "Cape Verde"
+  },
+  {
+   "code": "BQ",
+   "name": "Caribbean Netherlands"
+  },
+  {
+   "code": "KY",
+   "name": "Cayman Islands"
+  },
+  {
+   "code": "CF",
+   "name": "Central African Republic"
+  },
+  {
+   "code": "TD",
+   "name": "Chad"
+  },
+  {
+   "code": "CL",
+   "name": "Chile"
+  },
+  {
+   "code": "CN",
+   "name": "China"
+  },
+  {
+   "code": "CX",
+   "name": "Christmas Island"
+  },
+  {
+   "code": "CC",
+   "name": "Cocos (Keeling) Islands"
+  },
+  {
+   "code": "CO",
+   "name": "Colombia"
+  },
+  {
+   "code": "KM",
+   "name": "Comoros"
+  },
+  {
+   "code": "CG",
+   "name": "Congo - Brazzaville"
+  },
+  {
+   "code": "CD",
+   "name": "Congo - Kinshasa"
+  },
+  {
+   "code": "CK",
+   "name": "Cook Islands"
+  },
+  {
+   "code": "CR",
+   "name": "Costa Rica"
+  },
+  {
+   "code": "CI",
+   "name": "Côte d’Ivoire"
+  },
+  {
+   "code": "HR",
+   "name": "Croatia"
+  },
+  {
+   "code": "CU",
+   "name": "Cuba"
+  },
+  {
+   "code": "CW",
+   "name": "Curaçao"
+  },
+  {
+   "code": "CY",
+   "name": "Cyprus"
+  },
+  {
+   "code": "CZ",
+   "name": "Czechia"
+  },
+  {
+   "code": "DK",
+   "name": "Denmark"
+  },
+  {
+   "code": "DJ",
+   "name": "Djibouti"
+  },
+  {
+   "code": "DM",
+   "name": "Dominica"
+  },
+  {
+   "code": "DO",
+   "name": "Dominican Republic"
+  },
+  {
+   "code": "EC",
+   "name": "Ecuador"
+  },
+  {
+   "code": "EG",
+   "name": "Egypt"
+  },
+  {
+   "code": "SV",
+   "name": "El Salvador"
+  },
+  {
+   "code": "GQ",
+   "name": "Equatorial Guinea"
+  },
+  {
+   "code": "ER",
+   "name": "Eritrea"
+  },
+  {
+   "code": "EE",
+   "name": "Estonia"
+  },
+  {
+   "code": "SZ",
+   "name": "Eswatini"
+  },
+  {
+   "code": "ET",
+   "name": "Ethiopia"
+  },
+  {
+   "code": "FK",
+   "name": "Falkland Islands"
+  },
+  {
+   "code": "FO",
+   "name": "Faroe Islands"
+  },
+  {
+   "code": "FJ",
+   "name": "Fiji"
+  },
+  {
+   "code": "FI",
+   "name": "Finland"
+  },
+  {
+   "code": "FR",
+   "name": "France"
+  },
+  {
+   "code": "GF",
+   "name": "French Guiana"
+  },
+  {
+   "code": "PF",
+   "name": "French Polynesia"
+  },
+  {
+   "code": "GA",
+   "name": "Gabon"
+  },
+  {
+   "code": "GM",
+   "name": "Gambia"
+  },
+  {
+   "code": "GE",
+   "name": "Georgia"
+  },
+  {
+   "code": "DE",
+   "name": "Germany"
+  },
+  {
+   "code": "GH",
+   "name": "Ghana"
+  },
+  {
+   "code": "GI",
+   "name": "Gibraltar"
+  },
+  {
+   "code": "GR",
+   "name": "Greece"
+  },
+  {
+   "code": "GL",
+   "name": "Greenland"
+  },
+  {
+   "code": "GD",
+   "name": "Grenada"
+  },
+  {
+   "code": "GP",
+   "name": "Guadeloupe"
+  },
+  {
+   "code": "GU",
+   "name": "Guam"
+  },
+  {
+   "code": "GT",
+   "name": "Guatemala"
+  },
+  {
+   "code": "GG",
+   "name": "Guernsey"
+  },
+  {
+   "code": "GN",
+   "name": "Guinea"
+  },
+  {
+   "code": "GW",
+   "name": "Guinea-Bissau"
+  },
+  {
+   "code": "GY",
+   "name": "Guyana"
+  },
+  {
+   "code": "HT",
+   "name": "Haiti"
+  },
+  {
+   "code": "HN",
+   "name": "Honduras"
+  },
+  {
+   "code": "HK",
+   "name": "Hong Kong SAR China"
+  },
+  {
+   "code": "HU",
+   "name": "Hungary"
+  },
+  {
+   "code": "IS",
+   "name": "Iceland"
+  },
+  {
+   "code": "IN",
+   "name": "India"
+  },
+  {
+   "code": "ID",
+   "name": "Indonesia"
+  },
+  {
+   "code": "IR",
+   "name": "Iran"
+  },
+  {
+   "code": "IQ",
+   "name": "Iraq"
+  },
+  {
+   "code": "IE",
+   "name": "Ireland"
+  },
+  {
+   "code": "IM",
+   "name": "Isle of Man"
+  },
+  {
+   "code": "IL",
+   "name": "Israel"
+  },
+  {
+   "code": "IT",
+   "name": "Italy"
+  },
+  {
+   "code": "JM",
+   "name": "Jamaica"
+  },
+  {
+   "code": "JP",
+   "name": "Japan"
+  },
+  {
+   "code": "JE",
+   "name": "Jersey"
+  },
+  {
+   "code": "JO",
+   "name": "Jordan"
+  },
+  {
+   "code": "KZ",
+   "name": "Kazakhstan"
+  },
+  {
+   "code": "KE",
+   "name": "Kenya"
+  },
+  {
+   "code": "KI",
+   "name": "Kiribati"
+  },
+  {
+   "code": "KW",
+   "name": "Kuwait"
+  },
+  {
+   "code": "KG",
+   "name": "Kyrgyzstan"
+  },
+  {
+   "code": "LA",
+   "name": "Laos"
+  },
+  {
+   "code": "LV",
+   "name": "Latvia"
+  },
+  {
+   "code": "LB",
+   "name": "Lebanon"
+  },
+  {
+   "code": "LS",
+   "name": "Lesotho"
+  },
+  {
+   "code": "LR",
+   "name": "Liberia"
+  },
+  {
+   "code": "LY",
+   "name": "Libya"
+  },
+  {
+   "code": "LI",
+   "name": "Liechtenstein"
+  },
+  {
+   "code": "LT",
+   "name": "Lithuania"
+  },
+  {
+   "code": "LU",
+   "name": "Luxembourg"
+  },
+  {
+   "code": "MO",
+   "name": "Macao SAR China"
+  },
+  {
+   "code": "MG",
+   "name": "Madagascar"
+  },
+  {
+   "code": "MW",
+   "name": "Malawi"
+  },
+  {
+   "code": "MY",
+   "name": "Malaysia"
+  },
+  {
+   "code": "MV",
+   "name": "Maldives"
+  },
+  {
+   "code": "ML",
+   "name": "Mali"
+  },
+  {
+   "code": "MT",
+   "name": "Malta"
+  },
+  {
+   "code": "MH",
+   "name": "Marshall Islands"
+  },
+  {
+   "code": "MQ",
+   "name": "Martinique"
+  },
+  {
+   "code": "MR",
+   "name": "Mauritania"
+  },
+  {
+   "code": "MU",
+   "name": "Mauritius"
+  },
+  {
+   "code": "YT",
+   "name": "Mayotte"
+  },
+  {
+   "code": "MX",
+   "name": "Mexico"
+  },
+  {
+   "code": "FM",
+   "name": "Micronesia"
+  },
+  {
+   "code": "MD",
+   "name": "Moldova"
+  },
+  {
+   "code": "MC",
+   "name": "Monaco"
+  },
+  {
+   "code": "MN",
+   "name": "Mongolia"
+  },
+  {
+   "code": "ME",
+   "name": "Montenegro"
+  },
+  {
+   "code": "MS",
+   "name": "Montserrat"
+  },
+  {
+   "code": "MA",
+   "name": "Morocco"
+  },
+  {
+   "code": "MZ",
+   "name": "Mozambique"
+  },
+  {
+   "code": "MM",
+   "name": "Myanmar (Burma)"
+  },
+  {
+   "code": "NA",
+   "name": "Namibia"
+  },
+  {
+   "code": "NR",
+   "name": "Nauru"
+  },
+  {
+   "code": "NP",
+   "name": "Nepal"
+  },
+  {
+   "code": "NL",
+   "name": "Netherlands"
+  },
+  {
+   "code": "NC",
+   "name": "New Caledonia"
+  },
+  {
+   "code": "NZ",
+   "name": "New Zealand"
+  },
+  {
+   "code": "NI",
+   "name": "Nicaragua"
+  },
+  {
+   "code": "NE",
+   "name": "Niger"
+  },
+  {
+   "code": "NG",
+   "name": "Nigeria"
+  },
+  {
+   "code": "NU",
+   "name": "Niue"
+  },
+  {
+   "code": "NF",
+   "name": "Norfolk Island"
+  },
+  {
+   "code": "KP",
+   "name": "North Korea"
+  },
+  {
+   "code": "MK",
+   "name": "North Macedonia"
+  },
+  {
+   "code": "MP",
+   "name": "Northern Mariana Islands"
+  },
+  {
+   "code": "NO",
+   "name": "Norway"
+  },
+  {
+   "code": "OM",
+   "name": "Oman"
+  },
+  {
+   "code": "PK",
+   "name": "Pakistan"
+  },
+  {
+   "code": "PW",
+   "name": "Palau"
+  },
+  {
+   "code": "PS",
+   "name": "Palestine"
+  },
+  {
+   "code": "PA",
+   "name": "Panama"
+  },
+  {
+   "code": "PG",
+   "name": "Papua New Guinea"
+  },
+  {
+   "code": "PY",
+   "name": "Paraguay"
+  },
+  {
+   "code": "PE",
+   "name": "Peru"
+  },
+  {
+   "code": "PH",
+   "name": "Philippines"
+  },
+  {
+   "code": "PN",
+   "name": "Pitcairn Islands"
+  },
+  {
+   "code": "PL",
+   "name": "Poland"
+  },
+  {
+   "code": "PT",
+   "name": "Portugal"
+  },
+  {
+   "code": "PR",
+   "name": "Puerto Rico"
+  },
+  {
+   "code": "QA",
+   "name": "Qatar"
+  },
+  {
+   "code": "RE",
+   "name": "Réunion"
+  },
+  {
+   "code": "RO",
+   "name": "Romania"
+  },
+  {
+   "code": "RU",
+   "name": "Russia"
+  },
+  {
+   "code": "RW",
+   "name": "Rwanda"
+  },
+  {
+   "code": "WS",
+   "name": "Samoa"
+  },
+  {
+   "code": "SM",
+   "name": "San Marino"
+  },
+  {
+   "code": "ST",
+   "name": "São Tomé & Príncipe"
+  },
+  {
+   "code": "SA",
+   "name": "Saudi Arabia"
+  },
+  {
+   "code": "SN",
+   "name": "Senegal"
+  },
+  {
+   "code": "RS",
+   "name": "Serbia"
+  },
+  {
+   "code": "SC",
+   "name": "Seychelles"
+  },
+  {
+   "code": "SL",
+   "name": "Sierra Leone"
+  },
+  {
+   "code": "SG",
+   "name": "Singapore"
+  },
+  {
+   "code": "SX",
+   "name": "Sint Maarten"
+  },
+  {
+   "code": "SK",
+   "name": "Slovakia"
+  },
+  {
+   "code": "SI",
+   "name": "Slovenia"
+  },
+  {
+   "code": "SB",
+   "name": "Solomon Islands"
+  },
+  {
+   "code": "SO",
+   "name": "Somalia"
+  },
+  {
+   "code": "ZA",
+   "name": "South Africa"
+  },
+  {
+   "code": "KR",
+   "name": "South Korea"
+  },
+  {
+   "code": "SS",
+   "name": "South Sudan"
+  },
+  {
+   "code": "ES",
+   "name": "Spain"
+  },
+  {
+   "code": "LK",
+   "name": "Sri Lanka"
+  },
+  {
+   "code": "BL",
+   "name": "St. Barthélemy"
+  },
+  {
+   "code": "SH",
+   "name": "St. Helena"
+  },
+  {
+   "code": "KN",
+   "name": "St. Kitts & Nevis"
+  },
+  {
+   "code": "LC",
+   "name": "St. Lucia"
+  },
+  {
+   "code": "MF",
+   "name": "St. Martin"
+  },
+  {
+   "code": "PM",
+   "name": "St. Pierre & Miquelon"
+  },
+  {
+   "code": "VC",
+   "name": "St. Vincent & Grenadines"
+  },
+  {
+   "code": "SD",
+   "name": "Sudan"
+  },
+  {
+   "code": "SR",
+   "name": "Suriname"
+  },
+  {
+   "code": "SJ",
+   "name": "Svalbard & Jan Mayen"
+  },
+  {
+   "code": "SE",
+   "name": "Sweden"
+  },
+  {
+   "code": "CH",
+   "name": "Switzerland"
+  },
+  {
+   "code": "SY",
+   "name": "Syria"
+  },
+  {
+   "code": "TW",
+   "name": "Taiwan"
+  },
+  {
+   "code": "TJ",
+   "name": "Tajikistan"
+  },
+  {
+   "code": "TZ",
+   "name": "Tanzania"
+  },
+  {
+   "code": "TH",
+   "name": "Thailand"
+  },
+  {
+   "code": "TL",
+   "name": "Timor-Leste"
+  },
+  {
+   "code": "TG",
+   "name": "Togo"
+  },
+  {
+   "code": "TK",
+   "name": "Tokelau"
+  },
+  {
+   "code": "TO",
+   "name": "Tonga"
+  },
+  {
+   "code": "TT",
+   "name": "Trinidad & Tobago"
+  },
+  {
+   "code": "TN",
+   "name": "Tunisia"
+  },
+  {
+   "code": "TR",
+   "name": "Türkiye"
+  },
+  {
+   "code": "TM",
+   "name": "Turkmenistan"
+  },
+  {
+   "code": "TC",
+   "name": "Turks & Caicos Islands"
+  },
+  {
+   "code": "TV",
+   "name": "Tuvalu"
+  },
+  {
+   "code": "VI",
+   "name": "U.S. Virgin Islands"
+  },
+  {
+   "code": "UG",
+   "name": "Uganda"
+  },
+  {
+   "code": "UA",
+   "name": "Ukraine"
+  },
+  {
+   "code": "AE",
+   "name": "United Arab Emirates"
+  },
+  {
+   "code": "GB",
+   "name": "United Kingdom"
+  },
+  {
+   "code": "US",
+   "name": "United States"
+  },
+  {
+   "code": "UY",
+   "name": "Uruguay"
+  },
+  {
+   "code": "UZ",
+   "name": "Uzbekistan"
+  },
+  {
+   "code": "VU",
+   "name": "Vanuatu"
+  },
+  {
+   "code": "VA",
+   "name": "Vatican City"
+  },
+  {
+   "code": "VE",
+   "name": "Venezuela"
+  },
+  {
+   "code": "VN",
+   "name": "Vietnam"
+  },
+  {
+   "code": "WF",
+   "name": "Wallis & Futuna"
+  },
+  {
+   "code": "EH",
+   "name": "Western Sahara"
+  },
+  {
+   "code": "YE",
+   "name": "Yemen"
+  },
+  {
+   "code": "ZM",
+   "name": "Zambia"
+  },
+  {
+   "code": "ZW",
+   "name": "Zimbabwe"
+  }
+ ],
+ "arabCountries": [
+  "AE",
+  "BH",
+  "DJ",
+  "DZ",
+  "EG",
+  "IQ",
+  "JO",
+  "KM",
+  "KW",
+  "LB",
+  "LY",
+  "MA",
+  "MR",
+  "OM",
+  "PS",
+  "QA",
+  "SA",
+  "SD",
+  "SO",
+  "SY",
+  "TN",
+  "YE"
+ ],
+ "videos": {
+  "copy": {
+   "eyebrow": "For healthcare professionals",
+   "h1": "Educational videos for healthcare professionals",
+   "lead": "A library of educational videos for physicians, nurses, pharmacists and physiotherapists, organised by wound-care topic. Find the topic you need, and book the full course to master the practical side step by step.",
+   "book": "Book the professional course now",
+   "abwm": "ABWM exam preparation",
+   "pitch": [
+    [
+     "award",
+     "Learn with Aissar Shawaqfeh, American Board–Certified Wound Specialist (CWS®), or one of our certified wound specialists"
+    ],
+    [
+     "shield",
+     "Content based on international wound-care guidelines"
+    ],
+    [
+     "globe",
+     "In English, online or in person, from anywhere in the world"
+    ]
+   ],
+   "libH": "The library by topic",
+   "libP": "The first videos are in production. Every topic here is also a module of the professional course, so there is no need to wait: book your place and start learning now.",
+   "bandH": "From knowledge to skill",
+   "bandP": "A video gives you the idea; the professional course gives you the practice: real cases, assessment, dressing choice and follow-up.",
+   "bookH": "Book your place on the professional course",
+   "bookP": "Leave your name and preferred contact method, and the Speranza Health team will send you the details of the next course: topics, duration, dates, fees, and the venue or online link.",
+   "bookTopic": "Topic: booking the professional wound-care course",
+   "bookSubmit": "Book my place",
+   "moreH": "More for healthcare professionals"
+  },
+  "topics": [
+   {
+    "id": "pro-assessment",
+    "icon": "ruler",
+    "title": "Wound assessment and documentation",
+    "desc": "Measurement, describing tissue, exudate and edges, and documentation that shows progress.",
+    "related": {
+     "url": "https://speranzahealth.net/en/articles/how-to-measure-a-wound/",
+     "label": "How to measure a wound"
+    }
+   },
+   {
+    "id": "pro-time",
+    "icon": "layers",
+    "title": "Wound bed preparation and TIME",
+    "desc": "Dead tissue, infection, moisture and the wound edge, step by step.",
+    "related": {
+     "url": "https://speranzahealth.net/en/chronic-wound-care-jordan/",
+     "label": "Chronic wounds"
+    }
+   },
+   {
+    "id": "pro-dressings",
+    "icon": "bandage",
+    "title": "Choosing advanced dressings",
+    "desc": "Matching the dressing to tissue, exudate and surrounding skin.",
+    "related": {
+     "url": "https://speranzahealth.net/en/advanced-wound-dressings/",
+     "label": "Dressings"
+    }
+   },
+   {
+    "id": "pro-pressure",
+    "icon": "bed",
+    "title": "Pressure injuries: prevention and staging",
+    "desc": "Risk assessment, repositioning, support surfaces and accurate staging.",
+    "related": {
+     "url": "https://speranzahealth.net/en/pressure-injury-care/",
+     "label": "Pressure injuries"
+    }
+   },
+   {
+    "id": "pro-dfu",
+    "icon": "foot",
+    "title": "Diabetic foot and offloading",
+    "desc": "Foot examination, ulcer classification, offloading and urgent referral.",
+    "related": {
+     "url": "https://speranzahealth.net/en/diabetic-foot-wounds/",
+     "label": "Diabetic foot"
+    }
+   },
+   {
+    "id": "pro-npwt",
+    "icon": "pump",
+    "title": "Negative pressure wound therapy",
+    "desc": "Indications, contraindications, application, sealing and alarms.",
+    "related": {
+     "url": "https://speranzahealth.net/en/negative-pressure-wound-therapy/",
+     "label": "NPWT / VAC"
+    }
+   },
+   {
+    "id": "pro-infection",
+    "icon": "shield",
+    "title": "Wound infection and biofilm",
+    "desc": "Local and systemic signs, sampling, and when to inform the physician.",
+    "related": {
+     "url": "https://speranzahealth.net/en/articles/inflammation-and-infection-in-chronic-wounds/",
+     "label": "Local and systemic inflammation"
+    }
+   },
+   {
+    "id": "pro-compression",
+    "icon": "leg",
+    "title": "Venous ulcers, compression and ABPI",
+    "desc": "Measuring the ankle–brachial index, compression systems, and when they are unsafe.",
+    "related": {
+     "url": "https://speranzahealth.net/en/articles/venous-vs-arterial-leg-ulcers/",
+     "label": "Venous vs arterial leg ulcers"
+    }
+   },
+   {
+    "id": "pro-labs",
+    "icon": "food",
+    "title": "Nutrition and laboratory tests",
+    "desc": "Reading wound-related tests and imaging, and the role of nutrition.",
+    "related": {
+     "url": "https://speranzahealth.net/en/articles/lab-tests-and-imaging-for-wounds/",
+     "label": "Lab tests and imaging for wounds"
+    }
+   },
+   {
+    "id": "pro-ostomy",
+    "icon": "stoma",
+    "title": "Stoma care",
+    "desc": "Choosing appliances, peristomal skin care and common complications.",
+    "related": {
+     "url": "https://speranzahealth.net/en/articles/stoma-complications/",
+     "label": "Stoma complications"
+    }
+   },
+   {
+    "id": "pro-education",
+    "icon": "chat",
+    "title": "Educating patients and families",
+    "desc": "Explaining a home-care plan clearly and safely.",
+    "related": {
+     "url": "https://speranzahealth.net/en/wound-care-education/",
+     "label": "Education and training"
+    }
+   }
+  ],
+  "list": []
+ },
+ "abwm": {
+  "checked": "2026-11-23",
+  "card": "A training programme to help you prepare for the Certified Wound Specialist (CWS®) exam and the other ABWM certifications.",
+  "eligibilityUrl": "https://abwmcertified.org/eligibility/",
+  "verifyUrl": "https://speranzahealth.net/en/about-aissar-shawaqfeh/#credentials",
+  "eyebrow": "For healthcare professionals · ABWM",
+  "h1": "Preparing for the American Board of Wound Management (ABWM) exam",
+  "lead": "A training programme that helps healthcare professionals worldwide prepare for the Certified Wound Specialist (CWS®) exam and the other ABWM certifications, led by Aissar Shawaqfeh, CWS®.",
+  "register": "Register for the programme",
+  "eligibility": "Who can apply?",
+  "whyH": "Why an American Board wound certification?",
+  "why": [
+   [
+    "award",
+    "An accredited credential",
+    "The American Board of Wound Management states that the CWS® is accredited by the National Commission for Certifying Agencies (NCCA)."
+   ],
+   [
+    "team",
+    "A shared language for the team",
+    "Physicians, nurses, physical and occupational therapists, pharmacists and dietitians all sit the same exam, which supports teamwork and the exchange of expertise across disciplines."
+   ],
+   [
+    "shield",
+    "A high standard of practice",
+    "It shows commitment to high standards in wound care, based on an exam of clinical knowledge."
+   ],
+   [
+    "search",
+    "Verifiable",
+    "Patients and employers can check certified professionals in the public directory on the ABWM website."
+   ],
+   [
+    "clock",
+    "Continuous learning",
+    "The credential is renewed each year with 6 hours of continuing education, and the exam is retaken every 10 years, so knowledge stays current."
+   ]
+  ],
+  "certsH": "ABWM certifications and who can apply",
+  "certs": [
+   {
+    "code": "CWS®",
+    "full": "Certified Wound Specialist",
+    "who": "A licensed healthcare professional with a bachelor’s, master’s or doctoral degree, or a licensed RN with an associate degree, with 3 or more years of clinical wound-care experience.",
+    "list": [
+     "Physicians (MD, DO) and podiatrists (DPM)",
+     "Registered nurses (RN) and nurse practitioners (NP)",
+     "Physician assistants (PA)",
+     "Physical (PT) and occupational therapists (OT)",
+     "Pharmacists (PharmD) and registered dietitians (RD)",
+     "Veterinarians (DVM)"
+    ]
+   },
+   {
+    "code": "CWCA®",
+    "full": "Certified Wound Care Associate",
+    "who": "For people working in wound care with 3 or more years of experience who do not meet the CWS® requirements, such as:",
+    "list": [
+     "Associate-degree LPNs / LVNs",
+     "Physical therapist assistants (PTA)",
+     "Certified healthcare assistants",
+     "Healthcare administrators and dietitians",
+     "Academic researchers and sales and marketing professionals in the field"
+    ]
+   },
+   {
+    "code": "CWSP®",
+    "full": "Certified Wound Specialist Physician",
+    "who": "For licensed physicians with 3 or more years of wound-care experience:",
+    "list": [
+     "Physicians (MD, DO)",
+     "Podiatrists (DPM)"
+    ]
+   }
+  ],
+  "candidate": "Less than 3 years of experience? ABWM offers a “Candidate” route for each of the three certifications, and candidate status can be kept for up to 3 years while you complete the required experience.",
+  "detailsH": "Important details before you apply",
+  "details": [
+   [
+    "Experience",
+    "A cumulative 3 years in wound-care-related roles. The years do not need to be consecutive, and wound care does not need to have been your primary responsibility."
+   ],
+   [
+    "Licence",
+    "A full and unrestricted professional licence to practise."
+   ],
+   [
+    "Outside the United States",
+    "ABWM states that it offers its exams to any healthcare professional with the required experience. To sit an exam outside the United States, contact ABWM to arrange it and pay the international testing fee."
+   ],
+   [
+    "CWS® exam format",
+    "150 computer-based multiple-choice questions in 3 hours: 125 scored and 25 unscored pre-test questions, delivered through Pearson VUE test centres."
+   ],
+   [
+    "Keeping the credential",
+    "Annual renewal with 6 hours of continuing education, and recertification by exam 10 years after the initial certification date."
+   ]
+  ],
+  "source": "Source: the official American Board of Wound Management website (abwmcertified.org), checked on",
+  "sourceTail": "Requirements and fees can change; confirm them on the ABWM website before applying.",
+  "sourceLink": "Eligibility on the ABWM website",
+  "progH": "What the preparation programme offers",
+  "prog": [
+   "A structured review plan for the wound-care topics the exam requires.",
+   "Multiple-choice practice questions with explained answers.",
+   "Practical cases that connect knowledge to everyday clinical work.",
+   "Guidance on checking eligibility, applying and booking the exam."
+  ],
+  "progBy": "Led by Aissar Shawaqfeh, American Board–Certified Wound Specialist (CWS®) since 2026.",
+  "verify": "Verify the credential",
+  "stepsH": "How to join",
+  "steps": [
+   [
+    "Register your interest",
+    "Through the form on this page or WhatsApp."
+   ],
+   [
+    "Check eligibility",
+    "We confirm the right certification for your profession and experience."
+   ],
+   [
+    "Cohort details",
+    "You receive the next cohort’s dates, duration, fees and format."
+   ],
+   [
+    "Start preparing",
+    "A clear plan up to exam day."
+   ]
+  ],
+  "regH": "Register for the preparation programme",
+  "regP": "Leave your name, profession and preferred contact method, and the team will contact you with the details of the next cohort.",
+  "topic": "Topic: registering for the ABWM exam preparation programme",
+  "submit": "Register my interest",
+  "independent": "An independent preparation programme, not affiliated with or endorsed by the American Board of Wound Management (ABWM). CWS®, CWCA® and CWSP® are registered marks of ABWM. No preparation programme can guarantee an exam result."
+ },
+ "community": {
+  "eyebrow": "For healthcare professionals",
+  "h1": "Wound-care community",
+  "lead": "An Arabic professional space that brings together healthcare professionals interested in wound care from different specialties and countries, to share knowledge and experience, discuss de-identified cases and keep up with evidence-based practice.",
+  "join": "Apply to join",
+  "rulesCta": "Membership terms",
+  "offerH": "What the community offers",
+  "offer": [
+   [
+    "chat",
+    "Professional discussion",
+    "Educational questions and de-identified cases, with views from different specialties."
+   ],
+   [
+    "layers",
+    "Practical summaries",
+    "Summaries of international guidelines, assessment tools and checklists you can apply."
+   ],
+   [
+    "award",
+    "Training news first",
+    "Dates of courses, workshops and the ABWM exam preparation programme."
+   ],
+   [
+    "doc",
+    "Tools for daily work",
+    "Including the wound report tool for structured assessment documentation."
+   ]
+  ],
+  "rulesH": "Membership terms",
+  "rulesLead": "Membership is by application and is subject to these terms:",
+  "rules": [
+   [
+    "You work in healthcare",
+    "A physician, nurse, pharmacist, physiotherapist, dietitian or other health professional, or a student of a health profession."
+   ],
+   [
+    "Proof of profession on request",
+    "Such as a practising licence or an employer or university card, so the community stays professional."
+   ],
+   [
+    "Protect patient privacy",
+    "Never share patients’ names, faces or anything that identifies them. Educational cases are shared de-identified and with the patient’s consent."
+   ],
+   [
+    "Discussion is educational",
+    "Views shared in the community do not replace clinical assessment or the treating team’s decision; every member works within their own scope of practice and local regulations."
+   ],
+   [
+    "Base it on evidence",
+    "Cite sources when sharing scientific information, and keep evidence and personal opinion clearly apart."
+   ],
+   [
+    "Respect and professionalism",
+    "Respectful discussion across professions, without disparaging any of them."
+   ],
+   [
+    "No commercial promotion",
+    "No promotion of products, services or brands without prior approval from the community team, and disclose any conflict of interest."
+   ],
+   [
+    "The team’s discretion",
+    "The community team may accept or decline applications and may end a membership if these terms are broken."
+   ]
+  ],
+  "howH": "How to join",
+  "how": [
+   [
+    "Send your application",
+    "Through the form on this page, with your profession and preferred contact method."
+   ],
+   [
+    "Application review",
+    "We get in touch to introduce ourselves and may ask for proof of profession."
+   ],
+   [
+    "Joining link",
+    "Once accepted and the terms are agreed, you receive the joining link."
+   ]
+  ],
+  "formH": "Membership application",
+  "formP": "By sending the application you confirm that you have read and accept the membership terms.",
+  "topic": "Topic: application to join the wound-care community for healthcare professionals",
+  "submit": "Send my application",
+  "toolH": "Try the wound report tool",
+  "toolP": "Create a structured wound assessment report, ready to print or save as PDF, in minutes.",
+  "tool": "Open the tool"
+ },
+ "report": {
+  "copy": {
+   "eyebrow": "For healthcare professionals",
+   "h1": "Wound report tool",
+   "lead": "Create a structured wound assessment report in minutes: measurements with area and percentage change, wound-bed tissue, exudate, signs of infection and the care plan. Print it, save it as PDF or copy it as text.",
+   "howH": "How to use it",
+   "how": [
+    [
+     "Fill in what you need",
+     "Every field is optional; empty fields are left out of the report."
+    ],
+    [
+     "Create the report",
+     "The report appears below the form, organised by section."
+    ],
+    [
+     "Print or save",
+     "Choose “Save as PDF” in the print dialog, or copy the text."
+    ]
+   ],
+   "generate": "Create report",
+   "print": "Print / save PDF",
+   "copy": "Copy text",
+   "clear": "Clear form",
+   "copied": "Report text copied.",
+   "confirmClear": "Clear every field and the report?",
+   "reportH": "Wound assessment report",
+   "area": "Approximate area (length × width)",
+   "change": "Change since previous assessment",
+   "down": "decrease",
+   "up": "increase",
+   "same": "no change",
+   "tissueSum": "Total",
+   "tissueWarn": "The percentages should add up to 100%.",
+   "empty": "Fill in at least one field to create the report.",
+   "signature": "Signature",
+   "stamp": "Stamp / facility",
+   "foot": "Created with the Speranza Health wound report tool (speranzahealth.net). A documentation aid; it does not replace clinical judgement or your facility’s policies.",
+   "noteH": "Professional note",
+   "note": "This tool supports structured documentation. It does not replace clinical judgement or your facility’s protocols; every treatment decision stays within your scope of practice and is coordinated with the treating team.",
+   "communityH": "Join the wound-care community",
+   "communityP": "Discuss de-identified cases and share experience with healthcare professionals from different specialties.",
+   "community": "Membership terms",
+   "noscript": "This tool needs JavaScript to be enabled in your browser.",
+   "privacyH": "Privacy: everything stays on your device",
+   "privacy": [
+    "Data is processed in your browser only: no field or photo is sent over the internet, and nothing is kept after you close or refresh the page.",
+    "The photo is shown from your device inside the report and is never uploaded.",
+    "If you accept analytics cookies, only the fact that a report was created is counted, never its content.",
+    "Use a code instead of the patient’s name, and do not add identifying photos."
+   ],
+   "navLabel": "Form sections",
+   "start": "Start a new report",
+   "startP": "The tool opens in one window, organised step by step: one section at a time, then the report ready to print.",
+   "dlgTitle": "New wound assessment report",
+   "close": "Close",
+   "prev": "Previous",
+   "next": "Next",
+   "step": "Step {n} of {t}",
+   "edit": "Edit the details",
+   "closeConfirm": "Close the tool? Your entries stay on this page until you close or refresh it.",
+   "errRange": "Enter a number between {min} and {max}.",
+   "errMin": "Enter a number of at least {min}.",
+   "errNum": "Enter a valid number.",
+   "invalid": "Correct the fields marked in red, then try again."
+  },
+  "sections": [
+   {
+    "id": "who",
+    "title": "Assessment details",
+    "calc": null,
+    "fields": [
+     {
+      "id": "pcode",
+      "type": "text",
+      "label": "Patient code or initials",
+      "hint": "Use a code instead of the full name.",
+      "options": null,
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "age",
+      "type": "number",
+      "label": "Age",
+      "hint": null,
+      "options": null,
+      "unit": null,
+      "min": 0,
+      "max": 120,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "sex",
+      "type": "select",
+      "label": "Sex",
+      "hint": null,
+      "options": [
+       "Male",
+       "Female"
+      ],
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "date",
+      "type": "date",
+      "label": "Assessment date",
+      "hint": null,
+      "options": null,
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "clinician",
+      "type": "text",
+      "label": "Assessed by",
+      "hint": null,
+      "options": null,
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "role",
+      "type": "text",
+      "label": "Profession",
+      "hint": null,
+      "options": null,
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "setting",
+      "type": "select",
+      "label": "Setting",
+      "hint": null,
+      "options": [
+       "Hospital",
+       "Clinic or centre",
+       "Home visit",
+       "Remote consultation",
+       "Other"
+      ],
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": false
+     }
+    ]
+   },
+   {
+    "id": "wound",
+    "title": "Wound and health history",
+    "calc": null,
+    "fields": [
+     {
+      "id": "location",
+      "type": "text",
+      "label": "Wound location",
+      "hint": "e.g. right heel",
+      "options": null,
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "etiology",
+      "type": "select",
+      "label": "Wound type",
+      "hint": null,
+      "options": [
+       "Pressure injury",
+       "Diabetic foot ulcer",
+       "Venous leg ulcer",
+       "Arterial ulcer",
+       "Mixed ulcer",
+       "Surgical wound",
+       "Traumatic wound",
+       "Burn",
+       "Moisture-associated skin damage",
+       "Other"
+      ],
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "stage",
+      "type": "text",
+      "label": "Stage or classification",
+      "hint": "e.g. Stage 3 or Wagner 2",
+      "options": null,
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "duration",
+      "type": "text",
+      "label": "Wound duration",
+      "hint": null,
+      "options": null,
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "abpi",
+      "type": "number",
+      "label": "ABPI (if measured)",
+      "hint": null,
+      "options": null,
+      "unit": null,
+      "min": 0,
+      "max": 2,
+      "step": "0.01",
+      "span": false
+     },
+     {
+      "id": "comorb",
+      "type": "checks",
+      "label": "Contributing factors",
+      "hint": null,
+      "options": [
+       "Diabetes",
+       "Peripheral arterial disease",
+       "Venous insufficiency",
+       "Kidney disease",
+       "Heart failure",
+       "Malnutrition",
+       "Smoking",
+       "Reduced mobility",
+       "Incontinence"
+      ],
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": true
+     }
+    ]
+   },
+   {
+    "id": "size",
+    "title": "Measurements",
+    "calc": "area",
+    "fields": [
+     {
+      "id": "length",
+      "type": "number",
+      "label": "Length",
+      "hint": null,
+      "options": null,
+      "unit": "cm",
+      "min": 0,
+      "max": null,
+      "step": "0.1",
+      "span": false
+     },
+     {
+      "id": "width",
+      "type": "number",
+      "label": "Width",
+      "hint": null,
+      "options": null,
+      "unit": "cm",
+      "min": 0,
+      "max": null,
+      "step": "0.1",
+      "span": false
+     },
+     {
+      "id": "depth",
+      "type": "number",
+      "label": "Depth",
+      "hint": null,
+      "options": null,
+      "unit": "cm",
+      "min": 0,
+      "max": null,
+      "step": "0.1",
+      "span": false
+     },
+     {
+      "id": "prevArea",
+      "type": "number",
+      "label": "Area at previous assessment",
+      "hint": null,
+      "options": null,
+      "unit": "cm²",
+      "min": 0,
+      "max": null,
+      "step": "0.1",
+      "span": false
+     },
+     {
+      "id": "tunnel",
+      "type": "text",
+      "label": "Undermining or tunnelling",
+      "hint": "e.g. 1.5 cm at 12 o’clock",
+      "options": null,
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": true
+     }
+    ]
+   },
+   {
+    "id": "bed",
+    "title": "Wound bed (percentage of each tissue)",
+    "calc": "tissue",
+    "fields": [
+     {
+      "id": "gran",
+      "type": "number",
+      "label": "Granulation",
+      "hint": null,
+      "options": null,
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "epi",
+      "type": "number",
+      "label": "Epithelial",
+      "hint": null,
+      "options": null,
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "slough",
+      "type": "number",
+      "label": "Slough",
+      "hint": null,
+      "options": null,
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "necrotic",
+      "type": "number",
+      "label": "Necrotic",
+      "hint": null,
+      "options": null,
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "exposed",
+      "type": "checks",
+      "label": "Exposed structures",
+      "hint": null,
+      "options": [
+       "Bone",
+       "Tendon",
+       "None"
+      ],
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": true
+     }
+    ]
+   },
+   {
+    "id": "exudate",
+    "title": "Exudate and odour",
+    "calc": null,
+    "fields": [
+     {
+      "id": "exAmount",
+      "type": "select",
+      "label": "Exudate amount",
+      "hint": null,
+      "options": [
+       "None",
+       "Low",
+       "Moderate",
+       "High"
+      ],
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "exType",
+      "type": "select",
+      "label": "Exudate type",
+      "hint": null,
+      "options": [
+       "Serous",
+       "Serosanguineous",
+       "Sanguineous",
+       "Purulent",
+       "Other"
+      ],
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "odour",
+      "type": "select",
+      "label": "Odour",
+      "hint": null,
+      "options": [
+       "None",
+       "Mild",
+       "Strong"
+      ],
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": false
+     }
+    ]
+   },
+   {
+    "id": "edge",
+    "title": "Edges and surrounding skin",
+    "calc": null,
+    "fields": [
+     {
+      "id": "edges",
+      "type": "checks",
+      "label": "Edges",
+      "hint": null,
+      "options": [
+       "Attached",
+       "Not attached",
+       "Rolled (epibole)",
+       "Callused",
+       "Macerated"
+      ],
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": true
+     },
+     {
+      "id": "peri",
+      "type": "checks",
+      "label": "Surrounding skin",
+      "hint": null,
+      "options": [
+       "Intact",
+       "Erythema",
+       "Maceration",
+       "Dry or scaly",
+       "Induration",
+       "Oedema",
+       "Dermatitis",
+       "Pigmentation"
+      ],
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": true
+     }
+    ]
+   },
+   {
+    "id": "infect",
+    "title": "Signs of infection and pain",
+    "calc": null,
+    "fields": [
+     {
+      "id": "signs",
+      "type": "checks",
+      "label": "Signs of infection",
+      "hint": null,
+      "options": [
+       "Spreading redness",
+       "Local warmth",
+       "Swelling",
+       "Increasing pain",
+       "Purulent exudate",
+       "Malodour",
+       "Delayed healing",
+       "Friable granulation",
+       "Fever",
+       "None"
+      ],
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": true
+     },
+     {
+      "id": "pain",
+      "type": "number",
+      "label": "Pain score (0–10)",
+      "hint": null,
+      "options": null,
+      "unit": null,
+      "min": 0,
+      "max": 10,
+      "step": null,
+      "span": false
+     }
+    ]
+   },
+   {
+    "id": "plan",
+    "title": "Care plan",
+    "calc": null,
+    "fields": [
+     {
+      "id": "cleanse",
+      "type": "text",
+      "label": "Cleansing",
+      "hint": null,
+      "options": null,
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "debride",
+      "type": "select",
+      "label": "Debridement",
+      "hint": null,
+      "options": [
+       "Not needed",
+       "Autolytic",
+       "Enzymatic",
+       "Mechanical",
+       "Conservative sharp",
+       "Surgical (referral)"
+      ],
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "primary",
+      "type": "text",
+      "label": "Primary dressing",
+      "hint": null,
+      "options": null,
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "secondary",
+      "type": "text",
+      "label": "Secondary dressing",
+      "hint": null,
+      "options": null,
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "freq",
+      "type": "text",
+      "label": "Change frequency",
+      "hint": "e.g. every 3 days",
+      "options": null,
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "next",
+      "type": "date",
+      "label": "Next assessment",
+      "hint": null,
+      "options": null,
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": false
+     },
+     {
+      "id": "adj",
+      "type": "checks",
+      "label": "Supporting measures",
+      "hint": null,
+      "options": [
+       "Offloading",
+       "Repositioning",
+       "Compression therapy",
+       "Negative pressure therapy",
+       "Nutritional support",
+       "Glucose control",
+       "Limb elevation"
+      ],
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": true
+     },
+     {
+      "id": "referral",
+      "type": "text",
+      "label": "Referrals",
+      "hint": null,
+      "options": null,
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": true
+     },
+     {
+      "id": "edu",
+      "type": "text",
+      "label": "Patient and family education",
+      "hint": null,
+      "options": null,
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": true
+     },
+     {
+      "id": "notes",
+      "type": "textarea",
+      "label": "Notes",
+      "hint": null,
+      "options": null,
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": true
+     }
+    ]
+   },
+   {
+    "id": "photo",
+    "title": "Wound photo (optional)",
+    "calc": null,
+    "fields": [
+     {
+      "id": "img",
+      "type": "file",
+      "label": "Add a photo to show in the report",
+      "hint": "Photograph the wound only, without the face or anything identifying.",
+      "options": null,
+      "unit": null,
+      "min": null,
+      "max": null,
+      "step": null,
+      "span": true
+     }
+    ]
+   }
+  ]
+ }
+}

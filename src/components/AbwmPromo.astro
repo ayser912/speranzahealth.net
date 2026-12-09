@@ -6,6 +6,7 @@
  */
 import { person, type Lang } from '../config/site';
 import { path } from '../lib/routes';
+import { abwmPromoLead } from '../content/pro/abwm';
 import { track } from '../lib/links';
 import QuickContact from './QuickContact.astro';
 import TopicIcon from './TopicIcon.astro';
@@ -19,7 +20,7 @@ const L = ar
   ? {
       eyebrow: 'إعلان · للكوادر الصحية',
       h: 'استعد لامتحان البورد الأمريكي للجروح (ABWM)',
-      p: `برنامج تدريبي يساعدك على الاستعداد لامتحان أخصائي الجروح المعتمد CWS® وغيره من شهادات البورد الأمريكي لإدارة الجروح${card ? '' : `، يقدّمه ${person.name.ar}، الحاصل على CWS®`}.`,
+      p: `${abwmPromoLead.ar}${card ? '' : `، يقدّمه ${person.name.ar}، الحاصل على CWS®`}.`,
       facts: [
         ['award', 'شهادة CWS® معتمدة من اللجنة الوطنية الأمريكية لجهات منح الشهادات (NCCA)'],
         ['team', 'متعددة التخصصات: للأطباء والممرضين والصيادلة وأخصائيي العلاج الطبيعي والتغذية وغيرهم'],
@@ -36,7 +37,7 @@ const L = ar
   : {
       eyebrow: 'Announcement · For healthcare professionals',
       h: 'Prepare for the American Board of Wound Management (ABWM) exam',
-      p: `A training programme to help you prepare for the Certified Wound Specialist (CWS®) exam and the other ABWM certifications${card ? '' : `, led by ${person.name.en}, CWS®`}.`,
+      p: `${abwmPromoLead.en}${card ? '' : `, led by ${person.name.en}, CWS®`}.`,
       facts: [
         ['award', 'The CWS® is accredited by the National Commission for Certifying Agencies (NCCA)'],
         ['team', 'Interdisciplinary: physicians, nurses, pharmacists, physiotherapists, dietitians and more'],

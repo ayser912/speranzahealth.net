@@ -295,14 +295,20 @@ async function consultApi(request, seg, method, url) {
  */
 async function portalApi(request, seg, method) {
   const origin = allowedOrigin(request);
-  const cors = origin ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true', Vary: 'Origin', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '600' } : {};
+  const cors = origin ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true', Vary: 'Origin', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Speranza-App', 'Access-Control-Max-Age': '600' } : {};
+  // The Speranza Health mobile app (9 Dec 2026) sends `X-Speranza-App: 1` and a Bearer token instead of the cookie.
+  // A web page on another site cannot send that header (the browser's preflight is refused), so it replaces the
+  // origin check for the app, and the app never gets or uses the cookie.
+  const app = request.headers.get('x-speranza-app') === '1';
   const out = (data, status = 200, cookies = []) => {
     const h = new Headers({ ...SEC_HEADERS, 'Content-Type': 'application/json; charset=utf-8', ...cors });
-    for (const c of cookies) h.append('Set-Cookie', c);
+    if (!app) for (const c of cookies) h.append('Set-Cookie', c);
     return new Response(JSON.stringify(data), { status, headers: h });
   };
+  /** Signed in: the website gets the cookie, the app gets the same signed session as a token in the answer. */
+  const signedIn = (u, extra = {}) => out({ ...extra, user: P.publicUser(u), ...(app ? { token: P.sessionToken(u) } : {}) }, 200, [P.sessionCookie(u)]);
   if (method === 'OPTIONS') return res(null, 204, cors);
-  if (method === 'POST' && !origin && !A.sameOrigin(request)) return out({ error: 'forbidden' }, 403);
+  if (method === 'POST' && !origin && !app && !A.sameOrigin(request)) return out({ error: 'forbidden' }, 403);
   let body = {};
   if (method === 'POST') {
     const text = await request.text();
@@ -315,18 +321,19 @@ async function portalApi(request, seg, method) {
   const [a] = seg;
   const code = (e) => ({ invalid: 400, wrong: 401, auth: 401, link: 400, locked: 423, busy: 429, closed: 403 }[e] || 400);
   try {
-    if (a === 'status' && method === 'GET') return out({ ok: true, mail: mailConfigured() });
+    // `open`: whether sign-ups are open (the app shows the "sign-up not available yet" notice when false).
+    if (a === 'status' && method === 'GET') return out({ ok: true, mail: mailConfigured(), open: P.PORTAL_OPEN });
 
     if (a === 'register' && method === 'POST') {
       if (String(body.website || '')) return out({ error: 'invalid' }, 400); // honeypot
       const r = await P.register(body, { ipHash, lang });
       if (r.error) return out(r, code(r.error));
-      return out({ user: P.publicUser(r.user) }, 200, [P.sessionCookie(r.user)]);
+      return signedIn(r.user);
     }
     if (a === 'login' && method === 'POST') {
       const r = await P.login(body, { ipHash });
       if (r.error) return out(r, code(r.error));
-      return out({ user: P.publicUser(r.user) }, 200, [P.sessionCookie(r.user)]);
+      return signedIn(r.user);
     }
     if (a === 'logout' && method === 'POST') return out({ ok: true }, 200, [P.clearSession()]);
     if (a === 'forgot' && method === 'POST') {
@@ -336,13 +343,14 @@ async function portalApi(request, seg, method) {
     if (a === 'reset' && method === 'POST') {
       const r = await P.reset(body);
       if (r.error) return out(r, code(r.error));
-      return out({ user: P.publicUser(r.user) }, 200, [P.sessionCookie(r.user)]);
+      return signedIn(r.user);
     }
 
     // Everything below needs a signed-in account.
-    const u = await P.currentUser(request);
+    const u = await P.currentUser(request, { app });
     // Signed out is a normal answer here (200, user: null), so the browser console stays clean.
-    if (a === 'me' && method === 'GET') return out({ user: u ? P.publicUser(u) : null, mail: mailConfigured() });
+    // The app gets a fresh token each time it opens, so an account in use is never signed out after 30 days.
+    if (a === 'me' && method === 'GET') return u ? signedIn(u, { mail: mailConfigured() }) : out({ user: null, mail: mailConfigured() });
     if (!u) return out({ error: 'auth' }, 401, [P.clearSession()]);
     if (a === 'progress' && method === 'POST') {
       const r = await P.progress(u, body);
@@ -351,6 +359,10 @@ async function portalApi(request, seg, method) {
     if (a === 'enrol' && method === 'POST') {
       const r = await P.enrol(u, body, { lang });
       return out(r.error ? r : { ...r, user: P.publicUser(u) }, r.error ? code(r.error) : 200);
+    }
+    if (a === 'push' && method === 'POST') {
+      const r = await P.setPush(u, body);
+      return out(r, r.error ? code(r.error) : 200);
     }
     if (a === 'delete' && method === 'POST') {
       const r = await P.deleteAccount(u, body);

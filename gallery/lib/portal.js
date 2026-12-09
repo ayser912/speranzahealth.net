@@ -26,6 +26,7 @@ import { readJson, writeJson, createJsonExclusive, listPaths, remove } from './s
 import { randomId, safeEqual, signToken, verifyToken, parseCookies, hashCode } from './auth.js';
 import { sendMail, mailConfigured } from './mail.js';
 import * as PM from './portal-mail.js';
+import { sendPush, isPushToken } from './push.js';
 
 export const SITE = (process.env.SITE_URL || 'https://speranzahealth.net').replace(/\/$/, '');
 const scrypt = promisify(crypto.scrypt);
@@ -106,14 +107,19 @@ export function publicUser(u) {
 
 /* ---------------- sessions ---------------- */
 const secure = () => (process.env.STORE === 'fs' ? '' : '; Secure');
+/** The signed session: the website keeps it in the `sp` cookie, the mobile app as a Bearer token (9 Dec 2026). */
+export const sessionToken = (u) => signToken({ p: u.id, v: u.sv || 1, exp: Date.now() + SESSION_DAYS * 86400000 });
 export function sessionCookie(u) {
-  const exp = Date.now() + SESSION_DAYS * 86400000;
-  return `sp=${encodeURIComponent(signToken({ p: u.id, v: u.sv || 1, exp }))}; Path=/portal; HttpOnly; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}${secure()}`;
+  return `sp=${encodeURIComponent(sessionToken(u))}; Path=/portal; HttpOnly; SameSite=Lax; Max-Age=${SESSION_DAYS * 86400}${secure()}`;
 }
 export const clearSession = () => `sp=; Path=/portal; HttpOnly; SameSite=Lax; Max-Age=0${secure()}`;
-/** The signed-in account, or null. A password reset or deletion ends every older session (sv). */
-export async function currentUser(req) {
-  const s = verifyToken(parseCookies(req).sp);
+/**
+ * The signed-in account, or null. A password reset or deletion ends every older session (sv).
+ * The mobile app (`app: true`) is identified only by its `Authorization: Bearer` token, never by the cookie.
+ */
+export async function currentUser(req, { app = false } = {}) {
+  const raw = app ? (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '') : parseCookies(req).sp;
+  const s = verifyToken(raw);
   if (!s?.p) return null;
   const u = await getUser(s.p);
   if (!u || (u.sv || 1) !== s.v || !accountAllowed(u.email)) return null;
@@ -137,7 +143,8 @@ const saveBucket = (ipHash, b) => writeJson(`data/portal/ip/${ipHash}.json`, b).
  * base64url), so no address is written in the code. To open the portal for everyone, set PORTAL_OPEN to true.
  * The site shows the matching notice on the sign-up screen (src/components/EduAuth.astro).
  */
-const PORTAL_OPEN = false;
+// Local testing only (STORE=fs, never on the live server): PORTAL_DEV_OPEN=1 lets test accounts sign up.
+export const PORTAL_OPEN = false || (process.env.STORE === 'fs' && process.env.PORTAL_DEV_OPEN === '1');
 const ALLOWED = new Set([
   'XW6LvCLNEcsyI-gdPSB53bVCSWHk46HbchdppTURZWY', // Aissar (owner) — preparing the platform and the courses
 ]);
@@ -319,6 +326,29 @@ export async function enrol(u, body, { lang }) {
   return { ok: true, request: u.requests.at(-1), mail: mailConfigured() };
 }
 
+/* ---------------- mobile app notifications (9 Dec 2026) ----------------
+ * The app registers its Expo push token after sign-in and removes it on sign-out. Up to 5 devices per account;
+ * the tokens are kept on the account record only, and go with it when the account is deleted.
+ */
+export async function setPush(u, body) {
+  const token = String(body?.token || '');
+  if (!isPushToken(token)) return { error: 'invalid' };
+  const list = (u.push || []).filter((t) => t !== token);
+  u.push = body.on === false ? list : [token, ...list].slice(0, 5);
+  await saveUser(u);
+  return { ok: true };
+}
+const statusNames = { new: 'Received', coordinating: 'Being coordinated', confirmed: 'Confirmed', cancelled: 'Cancelled' };
+async function notifyStatus(u, r) {
+  if (!u.push?.length) return;
+  const dead = await sendPush(u.push, {
+    title: `Request ${r.ref}: ${statusNames[r.status] || r.status}`,
+    body: `${r.courseTitle || 'Advanced course'}. Open the app to see your request.`,
+    data: { screen: 'requests', ref: r.ref },
+  }).catch((e) => { console.error('portal push', e); return []; });
+  if (dead.length) { u.push = u.push.filter((t) => !dead.includes(t)); await saveUser(u); }
+}
+
 /** Admin: change a request's status; the account summary follows, and the client is emailed on confirm / cancel. */
 export async function setStatus(reqId, status) {
   if (!STATUSES.includes(status)) return null;
@@ -330,6 +360,7 @@ export async function setStatus(reqId, status) {
   if (u) {
     const s = (u.requests || []).find((x) => x.id === r.id);
     if (s) { s.status = status; await saveUser(u); }
+    if (status !== 'new') await notifyStatus(u, r);
     if ((status === 'confirmed' || status === 'cancelled') && mailConfigured()) {
       const cat = await catalogue().catch(() => null);
       await sendMail({ to: u.email, replyTo: cat?.platform?.support, ...PM.statusEmail({ lang: r.lang, r, cat }) }).catch(() => false);
