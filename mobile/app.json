@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Speranza Health",
-    "slug": "speranza-health",
+    "slug": "speranzahealthedu",
     "description": "Wound-care education and training for healthcare professionals: free courses, advanced courses, ABWM exam preparation, the wound-care community and the wound report tool.",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -75,7 +75,10 @@
     ],
     "extra": {
       "router": {},
-      "eas": {}
-    }
+      "eas": {
+        "projectId": "e4ef3701-82a6-4294-b9e9-07eb81a41564"
+      }
+    },
+    "owner": "speranzahealthedu"
   }
 }
