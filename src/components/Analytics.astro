@@ -5,6 +5,8 @@
  * Conversion events (fired only after consent):
  *   whatsapp_click, phone_click, email_click, cta_click, outbound_profile  → from [data-track] links
  *   generate_lead                                                           → contact form submit
+ * Owner opt-out: ?internal=1 on any page marks that browser as internal (no analytics, no banner);
+ * ?internal=0 undoes it.
  */
 import { analytics, type Lang } from '../config/site';
 import { path } from '../lib/routes';
@@ -50,6 +52,19 @@ const id = analytics.ga4Id;
     });
     if (!id) return;
     var banner = document.getElementById('consent');
+    // Owner/team opt-out (Aissar, 14 Dec 2026): open any page once with ?internal=1 on a
+    // device/browser and analytics never loads there again; ?internal=0 undoes it.
+    // Keeps the owner's own visits out of the GA4 reports.
+    var IKEY = 'sh-internal';
+    try {
+      var q = new URLSearchParams(location.search), iv = q.get('internal');
+      if (iv === '1') localStorage.setItem(IKEY, '1');
+      if (iv === '0') localStorage.removeItem(IKEY);
+      if (iv !== null) { q.delete('internal'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); }
+    } catch (e) {}
+    var internal = false;
+    try { internal = localStorage.getItem(IKEY) === '1'; } catch (e) {}
+    if (internal) return;
     var choice = read();
     if (choice === 'granted') load();
     else if (choice !== 'denied' && banner) banner.hidden = false;
