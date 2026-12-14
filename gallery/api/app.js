@@ -15,6 +15,8 @@ import { mailConfigured } from '../lib/mail.js';
 import * as CV from '../lib/consult-admin.js';
 import * as P from '../lib/portal.js';
 import * as PV from '../lib/portal-admin.js';
+import * as CH from '../lib/chat.js';
+import * as CHV from '../lib/chat-admin.js';
 
 const SEC_HEADERS = {
   'Content-Security-Policy': "default-src 'self'; img-src 'self' data: blob: https://speranzahealth.net; media-src 'self' blob: https://*.blob.vercel-storage.com; connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com https://blob.vercel-storage.com; style-src 'self'; script-src 'self'; font-src 'self' https://speranzahealth.net; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
@@ -294,6 +296,7 @@ async function consultApi(request, seg, method, url) {
  * main site only. Requests are text/plain JSON (no preflight); every POST must come from an allowed origin.
  */
 async function portalApi(request, seg, method) {
+  const base = new URL(request.url).origin;
   const origin = allowedOrigin(request);
   const cors = origin ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true', Vary: 'Origin', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Speranza-App', 'Access-Control-Max-Age': '600' } : {};
   // The Speranza Health mobile app (9 Dec 2026) sends `X-Speranza-App: 1` and a Bearer token instead of the cookie.
@@ -306,20 +309,31 @@ async function portalApi(request, seg, method) {
     return new Response(JSON.stringify(data), { status, headers: h });
   };
   /** Signed in: the website gets the cookie, the app gets the same signed session as a token in the answer. */
-  const signedIn = (u, extra = {}) => out({ ...extra, user: P.publicUser(u), ...(app ? { token: P.sessionToken(u) } : {}) }, 200, [P.sessionCookie(u)]);
+  const pub = (u) => ({ ...P.publicUser(u), avatar: CH.avatarUrl(base, u) });
+  const signedIn = (u, extra = {}) => out({ ...extra, user: pub(u), ...(app ? { token: P.sessionToken(u) } : {}) }, 200, [P.sessionCookie(u)]);
   if (method === 'OPTIONS') return res(null, 204, cors);
+  // Profile and chat photos: private, reachable only through a signed link the server gave a signed-in member.
+  if (seg[0] === 'media' && method === 'GET') {
+    const [, kind, id] = seg;
+    const t = new URL(request.url).searchParams.get('t');
+    if (!CH.mediaAllowed(kind, id, t)) return res('Not found', 404);
+    const buf = await CH.mediaFile(kind, id);
+    if (!buf) return res('Not found', 404);
+    return res(buf, 200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=86400', 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin' });
+  }
   if (method === 'POST' && !origin && !app && !A.sameOrigin(request)) return out({ error: 'forbidden' }, 403);
   let body = {};
   if (method === 'POST') {
     const text = await request.text();
-    if (text.length > 8000) return out({ error: 'invalid' }, 413);
+    const big = seg[0] === 'avatar' || seg[0] === 'chat'; // photos (base64), resized on the phone first
+    if (text.length > (big ? 4_000_000 : 8000)) return out({ error: 'invalid' }, 413);
     try { body = JSON.parse(text || '{}') || {}; } catch { return out({ error: 'invalid' }, 400); }
   }
   const lang = body.lang === 'en' ? 'en' : 'ar';
   const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'unknown';
   const ipHash = A.hashCode('ip', ip).slice(0, 16);
   const [a] = seg;
-  const code = (e) => ({ invalid: 400, wrong: 401, auth: 401, link: 400, locked: 423, busy: 429, closed: 403 }[e] || 400);
+  const code = (e) => ({ invalid: 400, wrong: 401, auth: 401, link: 400, locked: 423, busy: 429, closed: 403, blocked: 403, forbidden: 403, privacy: 400, image: 400 }[e] || 400);
   try {
     // `open`: whether sign-ups are open (the app shows the "sign-up not available yet" notice when false).
     if (a === 'status' && method === 'GET') return out({ ok: true, mail: mailConfigured(), open: P.PORTAL_OPEN });
@@ -358,11 +372,30 @@ async function portalApi(request, seg, method) {
     }
     if (a === 'enrol' && method === 'POST') {
       const r = await P.enrol(u, body, { lang });
-      return out(r.error ? r : { ...r, user: P.publicUser(u) }, r.error ? code(r.error) : 200);
+      return out(r.error ? r : { ...r, user: pub(u) }, r.error ? code(r.error) : 200);
     }
     if (a === 'push' && method === 'POST') {
       const r = await P.setPush(u, body);
       return out(r, r.error ? code(r.error) : 200);
+    }
+    if (a === 'avatar' && method === 'POST') {
+      const r = await CH.setAvatar(u, body, P.saveUser);
+      if (r.error) return out(r, code(r.error));
+      return out({ ok: true, user: pub({ ...u, avatarV: r.avatarV }) });
+    }
+    // Community chat rooms (app only).
+    if (a === 'chat') {
+      const [, b, c] = seg;
+      if (!b && method === 'GET') return out({ ...(await CH.rooms()), blocked: !!u.chatBlocked });
+      if (b === 'delete' && method === 'POST') { const r = await CH.deleteMessage(u, body.id); return out(r, r.error ? code(r.error) : 200); }
+      if (b === 'report' && method === 'POST') { const r = await CH.report(u, body.id, body.reason); return out(r, r.error ? code(r.error) : 200); }
+      if (b && CH.isRoom(b) && !c && method === 'GET') {
+        const q = new URL(request.url).searchParams;
+        const r = await CH.messages(u, b, { before: q.get('before'), after: q.get('after') }, base);
+        return out(r, r.error ? code(r.error) : 200);
+      }
+      if (b && CH.isRoom(b) && !c && method === 'POST') { const r = await CH.post(u, b, body, base); return out(r, r.error ? code(r.error) : 200); }
+      return out({ error: 'not-found' }, 404);
     }
     if (a === 'delete' && method === 'POST') {
       const r = await P.deleteAccount(u, body);
@@ -436,6 +469,21 @@ async function handleAdmin(request, url, seg, method) {
     }
     const [users, requests, cat] = await Promise.all([P.allUsers(), P.allRequests(), P.catalogue().catch(() => null)]);
     return html(PV.portalPage({ users, requests, cat, mail: mailConfigured() }));
+  }
+
+  if (a === 'chat') {
+    if (b === 'messages' && c2 && method === 'POST') {
+      if (d === 'delete') await CH.deleteMessage(null, c2, { admin: true });
+      if (d === 'keep') await CH.dismissReports(c2);
+      return redirect('/admin/chat');
+    }
+    if (b === 'users' && c2 && ID.test(c2) && (d === 'block' || d === 'unblock') && method === 'POST') {
+      const u = await P.getUser(c2);
+      if (u) await P.saveUser({ ...u, chatBlocked: d === 'block' });
+      return redirect('/admin/chat');
+    }
+    const [lists, users] = await Promise.all([CH.adminLists(), P.allUsers()]);
+    return html(CHV.chatPage({ ...lists, users, rooms: CH.ROOMS, supabase: CH.usesSupabase() }));
   }
 
   if (a === 'requests') {

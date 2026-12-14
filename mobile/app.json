@@ -67,8 +67,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Speranza Health uses your photos only to add a wound photo to a report on your phone. The photo is never uploaded.",
-          "cameraPermission": "Speranza Health uses the camera only to add a wound photo to a report on your phone. The photo is never uploaded.",
+          "photosPermission": "Speranza Health uses your photos for your profile photo, for photos you choose to send in the community chat rooms, and for wound reports, which stay on your phone.",
+          "cameraPermission": "Speranza Health uses the camera for your profile photo, for photos you choose to send in the community chat rooms, and for wound reports, which stay on your phone.",
           "microphonePermission": false
         }
       ]

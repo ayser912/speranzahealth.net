@@ -92,6 +92,16 @@ Admin: **/admin/portal** (بوابة الكورسات).
 Uses the same `SESSION_SECRET`, `SMTP_*` and `SITE_URL` as above. Local test: `STORE=fs SESSION_SECRET=… SITE_URL=http://localhost:4331 MAIL_TRANSPORT=file node dev-server.mjs`
 with the site running as `PUBLIC_PORTAL_API=http://localhost:4600/portal/api npm run dev -- --port 4331`.
 
+## Community chat rooms of the mobile app (added 14 Dec 2026)
+`lib/chat.js` (+ `lib/chat-admin.js`, admin page **/admin/chat**). Routes under `/portal/api/`: `chat` (rooms), `chat/<room>` GET (`?before=` / `?after=`) and POST (`text`, `image` base64, `privacy: true` required with a photo), `chat/delete`, `chat/report`, `avatar` (profile photo), `media/a|c/<id>?t=` (signed, 7-day links to profile and chat photos). Deleting an account deletes its messages, chat photos and profile photo.
+
+| Variable | Where from | Purpose |
+| --- | --- | --- |
+| `SUPABASE_URL` | Supabase → Project Settings → API | Chat messages database |
+| `SUPABASE_SERVICE_KEY` | Supabase → Project Settings → API keys → secret / service_role (server only, never in the app) | Chat messages database |
+
+Create the table once with `supabase/chat.sql` (Supabase → SQL Editor). Without these two variables the chat keeps its messages in the private Blob store, which is fine for testing only.
+
 ## Plan
 The Hobby (free) plan is fine while the gallery is "under construction". Upgrade to **Pro** before publishing real
 cases, because Hobby is for non-commercial use.

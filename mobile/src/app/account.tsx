@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, Switch, View } from 'react-native';
+import { ActionSheetIOS, ActivityIndicator, Platform, Pressable, Switch, View } from 'react-native';
 import { confirm, inform } from '@/lib/confirm';
 import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
@@ -8,17 +8,18 @@ import { useAuth } from '@/lib/auth';
 import { useContent } from '@/lib/content';
 import { openWeb } from '@/lib/links';
 import { pushEnabled, pushSupported, registerPush, unregisterPush } from '@/lib/push';
-import { Card, Icon, Row, Screen, SectionTitle, Txt } from '@/ui/kit';
+import { pickPhoto } from '@/lib/photo';
+import { Avatar, Card, Icon, Row, Screen, SectionTitle, Txt } from '@/ui/kit';
 import { C, F } from '@/ui/theme';
 
-/** Account: profile, requests, notifications, help (email only), privacy, sign out, delete account. */
+/** Account (opened from the photo on Home): profile photo, profile, requests, notifications, help (email only), privacy, sign out, delete account. */
 export default function Account() {
-  const { user, token, signOut } = useAuth();
+  const { user, token, signOut, setAvatar } = useAuth();
+  const [photoBusy, setPhotoBusy] = useState(false);
   const { content } = useContent();
   const [notif, setNotif] = useState(false);
   const [notifBusy, setNotifBusy] = useState(false);
   useEffect(() => { pushEnabled().then(setNotif); }, []);
-  const initials = (user?.name || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   const openCount = (user?.requests ?? []).filter((r) => r.status === 'new' || r.status === 'coordinating').length;
 
   async function toggleNotif(on: boolean) {
@@ -31,6 +32,31 @@ export default function Account() {
     } else { await unregisterPush(token); setNotif(false); }
     setNotifBusy(false);
   }
+
+  async function choosePhoto(camera: boolean) {
+    const p = await pickPhoto({ camera, square: true, max: 800 });
+    if (!p) return;
+    setPhotoBusy(true);
+    const r = await setAvatar(p.base64);
+    setPhotoBusy(false);
+    if (!r.ok) inform('Photo not saved', r.data.error === 'image' ? 'This photo could not be read. Try another one.' : 'Something went wrong. Please try again in a moment.');
+  }
+  async function removePhoto() {
+    if (!(await confirm('Remove your profile photo?', 'Your initials will show instead.', 'Remove', true))) return;
+    setPhotoBusy(true); await setAvatar(null); setPhotoBusy(false);
+  }
+  /** Take photo / Choose from library / Remove. */
+  function changePhoto() {
+    const has = !!user?.avatar;
+    if (Platform.OS === 'ios') {
+      const opts = ['Take photo', 'Choose from library', ...(has ? ['Remove photo'] : []), 'Cancel'];
+      ActionSheetIOS.showActionSheetWithOptions({ options: opts, cancelButtonIndex: opts.length - 1, destructiveButtonIndex: has ? 2 : undefined },
+        (i) => { if (i === 0) choosePhoto(true); else if (i === 1) choosePhoto(false); else if (has && i === 2) removePhoto(); });
+      return;
+    }
+    setSheet(true);
+  }
+  const [sheet, setSheet] = useState(false);
 
   const Item = ({ icon, title, sub, onPress, danger, right }: { icon: string; title: string; sub?: string; onPress?: () => void; danger?: boolean; right?: React.ReactNode }) => (
     <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined} accessibilityLabel={sub ? `${title}, ${sub}` : title}
@@ -50,15 +76,31 @@ export default function Account() {
     <Screen>
       <Card tone="dark" style={{ padding: 18 }}>
         <Row gap={14}>
-          <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: C.mint, alignItems: 'center', justifyContent: 'center' }}>
-            <Txt v="h2" color={C.noir}>{initials}</Txt>
-          </View>
+          <Pressable onPress={changePhoto} disabled={photoBusy} accessibilityRole="button" accessibilityLabel={user?.avatar ? 'Change profile photo' : 'Add a profile photo'}>
+            <Avatar uri={user?.avatar} name={user?.name} size={72} ring={C.mint} />
+            <View style={{ position: 'absolute', right: -2, bottom: -2, width: 28, height: 28, borderRadius: 14, backgroundColor: C.white, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: C.noir }}>
+              {photoBusy ? <ActivityIndicator size="small" color={C.emerald} /> : <Icon name="image" size={15} color={C.emerald} width={2} />}
+            </View>
+          </Pressable>
           <View style={{ flex: 1 }}>
             <Txt v="h2" color={C.white} numberOfLines={1}>{user?.name}</Txt>
             <Txt v="small" color={C.onDark} numberOfLines={1}>@{user?.username} · {content.professions[user?.profession ?? ''] ?? user?.profession}</Txt>
           </View>
         </Row>
       </Card>
+
+      {sheet ? (
+        <Card style={{ marginTop: 12, padding: 0, overflow: 'hidden' }}>
+          <Item icon="image" title="Take photo" onPress={() => { setSheet(false); choosePhoto(true); }} />
+          <Sep />
+          <Item icon="file" title="Choose from library" onPress={() => { setSheet(false); choosePhoto(false); }} />
+          {user?.avatar ? (<><Sep /><Item icon="lock" title="Remove photo" danger onPress={() => { setSheet(false); removePhoto(); }} /></>) : null}
+          <Sep />
+          <Item icon="arrow" title="Cancel" onPress={() => setSheet(false)} />
+        </Card>
+      ) : (
+        <Txt v="caption" style={{ marginTop: 8, textAlign: 'center' }}>Tap your photo to change it. Members see it in the chat rooms.</Txt>
+      )}
 
       <SectionTitle title="Learning" />
       <Group>

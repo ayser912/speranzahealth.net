@@ -27,6 +27,7 @@ import { randomId, safeEqual, signToken, verifyToken, parseCookies, hashCode } f
 import { sendMail, mailConfigured } from './mail.js';
 import * as PM from './portal-mail.js';
 import { sendPush, isPushToken } from './push.js';
+import { forgetUser } from './chat.js';
 
 export const SITE = (process.env.SITE_URL || 'https://speranzahealth.net').replace(/\/$/, '');
 const scrypt = promisify(crypto.scrypt);
@@ -88,7 +89,7 @@ function normPhone(raw) {
 /* ---------------- records ---------------- */
 const userPath = (id) => `data/portal/users/${id}.json`;
 export const getUser = (id) => (/^[A-Za-z0-9_-]{10,40}$/.test(String(id || '')) ? readJson(userPath(id)) : null);
-const saveUser = (u) => writeJson(userPath(u.id), { ...u, updatedAt: now() });
+export const saveUser = (u) => writeJson(userPath(u.id), { ...u, updatedAt: now() });
 async function findUser(identifier) {
   const raw = String(identifier || '').trim();
   const idx = raw.includes('@') ? await readJson(`data/portal/emails/${emailKey(raw)}.json`)
@@ -100,7 +101,7 @@ async function findUser(identifier) {
 export function publicUser(u) {
   return {
     name: u.name, username: u.username, email: u.email, profession: u.profession, country: u.country,
-    lang: u.lang, createdAt: u.createdAt, progress: u.progress || {},
+    lang: u.lang, createdAt: u.createdAt, progress: u.progress || {}, avatarV: u.avatarV || null, chatBlocked: !!u.chatBlocked,
     requests: (u.requests || []).slice().sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
   };
 }
@@ -372,6 +373,7 @@ export async function setStatus(reqId, status) {
 /* ---------------- account deletion ---------------- */
 export async function deleteAccount(u, body, { admin = false } = {}) {
   if (!admin && !(await checkPassword(String(body?.password || ''), u.pw))) return { error: 'wrong' };
+  await forgetUser(u); // chat messages, chat photos, profile photo
   await remove([
     userPath(u.id),
     `data/portal/emails/${emailKey(u.email)}.json`,

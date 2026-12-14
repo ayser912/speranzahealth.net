@@ -14,6 +14,8 @@ Built with Expo (SDK 58, React Native, Expo Router). Built and signed in the clo
 | Accounts, progress, enrolment requests | The same portal server as the website (`gallery/`, `https://cases.speranzahealth.net/portal/api`). The app sends `X-Speranza-App: 1` and signs in with a **Bearer token** (kept in the phone's Keychain / Keystore), never a cookie. |
 | All texts and course data | The website builds `https://speranzahealth.net/portal/app.json` (`src/pages/portal/app.json.ts`) from the same files the pages use: `src/content/portal.ts`, `videos.ts`, `countries.ts`, `report-tool.ts`, `src/content/pro/*.ts`. The app downloads it on start, caches it, and falls back to the copy bundled in `src/content/fallback.json`. **Change the website files, push, and the app picks it up — no new app release needed.** |
 | Icons and logo | Copied from `TopicIcon.astro`, `PortalIcon.astro` and `public/brand/` by `npm run sync`. |
+| Community chat rooms (14 Dec 2026) | Tab «Community»: 7 fixed rooms (`gallery/lib/chat.js` → `ROOMS`) for any signed-in account, text and photos. New messages arrive by polling every 4 s while a room is open. Photos are shrunk on the phone (`src/lib/photo.ts`), re-encoded on the server without EXIF/GPS, kept private and shown through signed links; the app shows a privacy warning before a photo is sent. Members report a message with a long press (or delete their own); the team moderates in **/admin/chat** (delete, keep, block an account from posting). Messages go to Supabase when `SUPABASE_URL` + `SUPABASE_SERVICE_KEY` are set on Vercel (table: `gallery/supabase/chat.sql`), otherwise to the private store. |
+| Profile photo (14 Dec 2026) | Account opens from the photo at the top of Home (no Account tab). Tap the photo: take / choose / remove. Stored 512×512 without metadata, shown to members in the chat. |
 | Request-status notifications | When the team changes a request status in `/admin/portal`, the server also sends an Expo push notification (`gallery/lib/push.js`). Tapping it opens «My requests». |
 | Password reset | The app sends the reset email; the new password is chosen on the website (the link in the email). |
 | Opening sign-ups | The app follows the server: while `PORTAL_OPEN = false` in `gallery/lib/portal.js`, the app shows "sign-up is not available yet" and only allowed accounts can sign in. |
@@ -62,11 +64,13 @@ Aissar signs in himself to every account below; never put passwords or tokens in
 
 ### Store checklist
 - Privacy policy URL: https://speranzahealth.net/en/privacy-and-disclaimer/ (should mention the app: account data,
-  push-notification token, nothing from the report tool is collected).
+  push-notification token, profile photo, chat messages and chat photos; nothing from the report tool is collected).
 - Account deletion: in the app (Account → Delete account) and on the web (sign in at
   https://speranzahealth.net/en/wound-care-education/ → Account → delete). Google Play asks for the web link.
 - Data safety / App privacy: name, email, username, profession, country (account); course progress and
-  enrolment requests; push token. No tracking, no ads, no payments.
+  enrolment requests; push token; profile photo; chat messages and photos (user content, visible to members,
+  deleted with the account). No tracking, no ads, no payments. Apple guideline 1.2 (user-generated content):
+  report, delete and block are in place; the community rules are shown in the Community tab.
 - Review account: Apple and Google need a working demo account. While the portal is closed, the reviewer's
   account must be added to `ALLOWED` in `gallery/lib/portal.js` (or open the portal first).
 - Google Play, new personal developer accounts: a closed test with at least 12 testers for 14 days before production.

@@ -6,7 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/lib/auth';
 import { useContent } from '@/lib/content';
 import { doneCount, firstName, nextCourse, stateOf, shortDate } from '@/lib/progress';
-import { Button, Card, Icon, IconTile, Logo, Pill, Row, Screen, SectionTitle, Txt } from '@/ui/kit';
+import { Avatar, Button, Card, Icon, IconTile, Logo, Pill, Row, Screen, SectionTitle, Txt } from '@/ui/kit';
+import { Pressable } from 'react-native';
 import { ProgressRing } from '@/ui/ProgressRing';
 import { C, R, statusLook } from '@/ui/theme';
 
@@ -30,7 +31,7 @@ export default function Home() {
     { icon: 'reel', title: 'Educational videos', sub: `${content.videos.topics.length} topics`, go: () => router.navigate('/videos') },
     { icon: 'doc', title: 'Wound report tool', sub: 'Structured report, PDF', go: () => router.navigate('/report') },
     { icon: 'award', title: 'ABWM exam preparation', sub: 'CWS®, CWCA®, CWSP®', go: () => router.push('/abwm'), tone: 'gold' },
-    { icon: 'team', title: 'Wound-care community', sub: 'Membership terms', go: () => router.push('/community') },
+    { icon: 'team', title: 'Wound-care community', sub: 'Chat rooms', go: () => router.navigate('/rooms') },
   ];
 
   return (
@@ -39,9 +40,12 @@ export default function Home() {
       <View style={[st.hero, { paddingTop: insets.top + 16 }]}>
         <Row style={{ justifyContent: 'space-between' }}>
           <Logo light width={132} />
-          <Pill label="Education and training" tone="dark" />
+          <Pressable onPress={() => router.push('/account')} accessibilityRole="button" accessibilityLabel="Your profile and account" hitSlop={8}>
+            <Avatar uri={user?.avatar} name={user?.name} size={42} ring={C.mint} />
+          </Pressable>
         </Row>
-        <Txt v="h1" color={C.white} style={{ marginTop: 26 }}>Hello, {firstName(user?.name)}</Txt>
+        <View style={{ marginTop: 18 }}><Pill label="Education and training" tone="dark" /></View>
+        <Txt v="h1" color={C.white} style={{ marginTop: 12 }}>Hello, {firstName(user?.name)}</Txt>
         <Txt v="body" color={C.onDark} style={{ marginTop: 4 }}>Continue your wound-care learning.</Txt>
       </View>
 

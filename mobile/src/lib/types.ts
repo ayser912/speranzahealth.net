@@ -70,4 +70,7 @@ export interface User {
   name: string; username: string; email: string; profession: string; country: string; lang: string; createdAt: string;
   progress: Record<string, { s: string; d?: string }>;
   requests: RequestSummary[];
+  /** signed link to the profile photo, or null */
+  avatar?: string | null;
+  chatBlocked?: boolean;
 }

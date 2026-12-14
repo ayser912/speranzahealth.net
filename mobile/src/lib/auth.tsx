@@ -28,6 +28,8 @@ interface Auth {
   setProgress(course: string, done?: boolean): Promise<Result>;
   enrol(fields: Record<string, unknown>): Promise<Result>;
   deleteAccount(password: string): Promise<Result>;
+  /** base64 JPEG sets the profile photo, null removes it */
+  setAvatar(image: string | null): Promise<Result>;
 }
 const Ctx = createContext<Auth | null>(null);
 
@@ -100,6 +102,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     enrol: async (fields) => {
       const r = await api('enrol', { body: fields, token: tokenRef.current });
+      if (r.status === 401) await clear(); else await accept(r);
+      return r;
+    },
+    setAvatar: async (image) => {
+      const r = await api('avatar', { body: image ? { image } : { remove: true }, token: tokenRef.current });
       if (r.status === 401) await clear(); else await accept(r);
       return r;
     },

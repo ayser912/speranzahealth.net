@@ -1,6 +1,6 @@
 import { forwardRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
-  ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
+  ActivityIndicator, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View,
   type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle, FlatList,
 } from 'react-native';
 import { SvgXml } from 'react-native-svg';
@@ -311,6 +311,19 @@ export function Empty({ icon = 'inbox', title, text, action, onAction }: { icon?
       <Txt v="h3" style={{ textAlign: 'center', marginTop: 6 }}>{title}</Txt>
       {text ? <Txt v="small" style={{ textAlign: 'center' }}>{text}</Txt> : null}
       {action ? <Button title={action} onPress={onAction} kind="secondary" small style={{ marginTop: 8 }} /> : null}
+    </View>
+  );
+}
+
+/** Profile photo, or the initials on mint when there is none. */
+export function Avatar({ uri, name, size = 44, ring }: { uri?: string | null; name?: string; size?: number; ring?: string }) {
+  const [failed, setFailed] = useState(false);
+  const initials = (name || "?").trim().split(/s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  const box = { width: size, height: size, borderRadius: size / 2, ...(ring ? { borderWidth: 2, borderColor: ring } : null) };
+  if (uri && !failed) return <Image source={{ uri }} style={[box, { backgroundColor: C.sage }]} onError={() => setFailed(true)} accessibilityIgnoresInvertColors />;
+  return (
+    <View style={[box, { backgroundColor: C.mint, alignItems: "center", justifyContent: "center" }]}>
+      <Text style={{ fontFamily: F.bold, fontSize: size * 0.38, color: C.noir }}>{initials}</Text>
     </View>
   );
 }

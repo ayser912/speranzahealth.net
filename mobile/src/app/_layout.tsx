@@ -51,6 +51,8 @@ function Navigator() {
         <Stack.Screen name="community" options={{ title: 'Wound-care community' }} />
         <Stack.Screen name="interest" options={{ title: 'Send your request', presentation: 'modal' }} />
         <Stack.Screen name="report-builder" options={{ title: 'New wound report', presentation: 'fullScreenModal' }} />
+        <Stack.Screen name="account" options={{ title: 'Account' }} />
+        <Stack.Screen name="room/[id]" options={{ title: 'Chat room' }} />
         <Stack.Screen name="profile" options={{ title: 'Account details' }} />
         <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />
       </Stack.Protected>

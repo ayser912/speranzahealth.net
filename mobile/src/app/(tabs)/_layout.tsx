@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import { Icon } from '@/ui/kit';
 import { C, F } from '@/ui/theme';
 
-/** Five tabs: Home · Courses · Videos · Report tool · Account. ABWM and the community open from Home. */
+/** Five tabs: Home · Courses · Videos · Report tool · Community (chat rooms). Account opens from the photo on Home; ABWM from Home. */
 export default function TabsLayout() {
   const icon = (name: string) => ({ color, focused }: { color: unknown; focused: boolean }) => <Icon name={name} size={24} color={String(color)} width={focused ? 2.1 : 1.7} />;
   return (
@@ -23,7 +23,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="courses" options={{ title: 'Courses', tabBarIcon: icon('cap') }} />
       <Tabs.Screen name="videos" options={{ title: 'Videos', tabBarIcon: icon('reel') }} />
       <Tabs.Screen name="report" options={{ title: 'Report tool', tabBarIcon: icon('doc') }} />
-      <Tabs.Screen name="account" options={{ title: 'Account', tabBarIcon: icon('user') }} />
+      <Tabs.Screen name="rooms" options={{ title: 'Community', tabBarIcon: icon('chat') }} />
     </Tabs>
   );
 }
