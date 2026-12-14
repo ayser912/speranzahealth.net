@@ -17,3 +17,7 @@ create table if not exists public.chat_messages (
 create index if not exists chat_messages_room_time on public.chat_messages (room, created_at desc);
 create index if not exists chat_messages_user_time on public.chat_messages (user_id, created_at desc);
 alter table public.chat_messages enable row level security;
+-- Only the server's secret (service_role) key may use the table through the Data API. Nothing is granted
+-- to anon or authenticated (needed when "Grant API access to new tables automatically" is off).
+revoke all on public.chat_messages from anon, authenticated;
+grant select, insert, update, delete on public.chat_messages to service_role;
