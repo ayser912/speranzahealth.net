@@ -79,6 +79,12 @@
         "projectId": "e4ef3701-82a6-4294-b9e9-07eb81a41564"
       }
     },
-    "owner": "speranzahealthedu"
+    "owner": "speranzahealthedu",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/e4ef3701-82a6-4294-b9e9-07eb81a41564"
+    }
   }
 }

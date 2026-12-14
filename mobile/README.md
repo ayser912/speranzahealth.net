@@ -62,6 +62,17 @@ Aissar signs in himself to every account below; never put passwords or tokens in
    `npx eas-cli@latest submit -p ios` / `-p android`.
 5. Version: raise `expo.version` in `app.json` for each store release (build numbers increase automatically).
 
+### Updates without a new download (EAS Update, 14 Dec 2026)
+The app has `expo-updates`. Changes to screens, text in the app code and behaviour (JavaScript only) are sent over the air:
+
+```bash
+npx eas-cli@latest update --channel preview --message "what changed"      # test APKs
+npx eas-cli@latest update --channel production --message "what changed"   # store builds
+```
+
+The phone downloads the update when the app opens and uses it from the next opening. Builds get their channel from `eas.json` (`preview`, `production`).
+`runtimeVersion` follows `expo.version`, so an update only reaches builds with the same version. **A new build is needed** (and `expo.version` must be raised first) when the change is native: a new package with native code, a new permission or plugin in `app.json`, an icon/splash change, or an Expo SDK upgrade. Course and page content never needs either: it comes from `/portal/app.json`.
+
 ### Store checklist
 - Privacy policy URL: https://speranzahealth.net/en/privacy-and-disclaimer/ (should mention the app: account data,
   push-notification token, profile photo, chat messages and chat photos; nothing from the report tool is collected).
