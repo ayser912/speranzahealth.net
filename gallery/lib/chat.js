@@ -100,7 +100,8 @@ async function sb(path, { method = 'GET', body, prefer } = {}) {
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!r.ok) throw new Error(`supabase ${r.status} ${(await r.text()).slice(0, 200)}`);
-  return r.status === 204 ? null : r.json();
+  const out = await r.text(); // inserts with return=minimal answer 201 with an empty body
+  return out ? JSON.parse(out) : null;
 }
 const fromRow = (r) => ({ id: r.id, room: r.room, userId: r.user_id, name: r.name, username: r.username, profession: r.profession, avatarV: r.avatar_v, text: r.text, photo: r.photo, createdAt: r.created_at, reports: r.reports || [] });
 const toRow = (m) => ({ id: m.id, room: m.room, user_id: m.userId, name: m.name, username: m.username, profession: m.profession, avatar_v: m.avatarV, text: m.text, photo: m.photo, created_at: m.createdAt, reports: m.reports || [] });
